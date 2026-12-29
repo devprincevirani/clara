@@ -1,0 +1,42 @@
+/*
+ * Clara design tokens: the only place where colours, fonts and shapes are set.
+ *
+ * There is no green or red on purpose. On Indian packs green means vegetarian,
+ * and shoppers read red and green as a verdict. Clara never gives a verdict.
+ */
+@theme {
+  /* Remove Tailwind's default colours, so only the ones below can be used. */
+  --color-*: initial;
+
+  --color-paper: #ffffff;
+  --color-surface: #f4f6f9;
+  --color-line: #d5dae3;
+  --color-control: #7b8496;
+
+  --color-ink: #14171f;
+  --color-ink-soft: #505867;
+
+  --color-action: #17408b;
+  --color-action-strong: #0f2f69;
+  --color-on-action: #ffffff;
+
+  /* Allergens and cautions only. */
+  --color-notice: #fff3d6;
+  --color-notice-line: #d99a1c;
+  --color-notice-ink: #5c3a00;
+
+  --font-sans: var(--font-anek), system-ui, sans-serif;
+
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-title: clamp(2.125rem, 1.6rem + 2.4vw, 3.5rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.02em;
+
+  --radius-control: 0.625rem;
+  --radius-panel: 1rem;
+
+  /* Smallest comfortable size for a finger. */
+  --spacing-touch: 2.75rem;
+  --spacing-gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+}

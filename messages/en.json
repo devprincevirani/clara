@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "title": "Clara: ingredient lists in simple words",
+    "description": "Clara explains the ingredient list on packaged food in simple words and shows where each fact comes from."
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "scanLabel": "Scan a label",
+    "backHome": "Back to home"
+  },
+  "home": {
+    "title": "Know what is in your packaged food",
+    "intro": "Clara explains the ingredient list in simple words and shows where each fact comes from."
+  },
+  "scan": {
+    "title": "Scan a label",
+    "notReady": "We are still building this part. Soon you will be able to type an ingredient list here or take a photo of one."
+  },
+  "notFound": {
+    "title": "We could not find this page",
+    "body": "The link may be old, or the address may have a typing mistake."
+  },
+  "footer": {
+    "disclaimer": "Clara explains information in simpler words. It is not medical advice and it can make mistakes. Always check the original label, above all if you have an allergy."
+  }
+}

@@ -1,0 +1,30 @@
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# TypeScript
+*.tsbuildinfo
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+
+# Generated database client
+src/generated/
+
+# Label photos used for local accuracy tests
+tests/reading-accuracy/photos/
+
+# System and logs
+.DS_Store
+*.log

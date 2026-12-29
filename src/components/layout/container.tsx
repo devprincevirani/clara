@@ -1,0 +1,12 @@
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/cn";
+
+/** Keeps the same left and right edges on every page. */
+export function Container({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("mx-auto w-full max-w-6xl px-gutter", className)}
+      {...props}
+    />
+  );
+}

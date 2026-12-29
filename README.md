@@ -1,74 +1,96 @@
 # Clara
 
-**Understand labels and complex documents in simple words.**
+**Understand food labels in simple words.**
 
-Clara turns difficult terms into plain language. Scan or upload a food label or document to get a short summary, key points to watch out for and detailed explanations when you want them.
+Clara explains the ingredient list on packaged food. Take a photo of the list, check that the text was read correctly, and see what each ingredient is, why it is used and what to look out for, with the source.
 
-> **Status:** early development. The features below are planned.
+> **Status:** early development. The app shell is ready. Scanning and explanations are not built yet.
 
 ## The problem
 
-People often buy, sign or pay without fully understanding what they are reading. Scientific ingredient names, legal clauses and medical terms need knowledge most of us don't have.
+People often buy packaged food without understanding the ingredient list. Scientific names and additive numbers need knowledge most of us don't have.
 
-## Features (planned)
+## Version 1: food labels
 
-- Scan with the camera, or upload an image or PDF
-- Short summary in simple language
-- Highlights such as allergens, charges, penalties and deadlines
-- Tap any point to see details and the original text
-- English, Hindi and Gujarati
+- Take or upload a photo of an ingredient list, or type it
+- Check and correct the text before seeing the result
+- See allergens, sources of added sugar, additives and cautions
+- Tap any ingredient for details, the original text and the source
+- English first, with the app ready for Hindi and Gujarati
 
-## Roadmap
+Not in version 1: other documents, shopper accounts, payments and a native app.
 
-- [ ] **Phase 1:** Food labels (ingredients, allergens, sugar, additives)
-- [ ] **Phase 2:** Rent, loan and insurance documents
-- [ ] **Phase 3:** Medical reports and government letters
+## What Clara will not do
+
+- Call a product "safe", "good" or "bad", or give it a score
+- Guess. If an ingredient is not in the database, Clara says "not enough information"
+- Invent a source
 
 ## How it works
 
-1. The user uploads a photo or document.
-2. A vision-capable AI model reads the text.
-3. The user checks that the text was read correctly.
-4. Clara matches it with trusted reference data.
-5. AI explains it in the chosen language and says when it is unsure.
+1. The user takes a photo of the ingredient list.
+2. A vision-capable AI model reads the text. This is the only job AI does.
+3. The user checks and corrects the text.
+4. Clara matches each ingredient with its own database.
+5. Clara builds the explanation from those records.
 
 ## Tech stack
 
 | Part | Choice |
 |---|---|
-| App | Next.js, TypeScript |
-| Database | PostgreSQL, Prisma |
-| AI | Vision-capable LLM API |
-| File storage | S3-compatible storage |
+| App | Next.js, React, TypeScript |
+| Styling | Tailwind CSS |
+| Languages | next-intl |
+| Tests | Vitest, Playwright |
+| Database (next step) | PostgreSQL, Prisma |
+| AI (later step) | AI SDK, with the platform chosen in the admin area |
 
 ## Getting started
 
-Requires Node.js and PostgreSQL. Setup steps will work once the initial code is added.
+Requires Node.js 22.18 or newer.
 
 ```bash
 git clone <your-repo-url>
 cd <repo-folder>
 npm install
-npx prisma migrate dev
 npm run dev
 ```
 
-Create a `.env` file (never commit it):
+Open http://localhost:3100.
 
-```env
-DATABASE_URL=
-LLM_API_KEY=
-STORAGE_BUCKET=
-STORAGE_ACCESS_KEY=
-STORAGE_SECRET_KEY=
-```
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the app while you work on it |
+| `npm run build` | Builds the app for release |
+| `npm run lint` | Checks code style and common mistakes |
+| `npm run typecheck` | Checks types |
+| `npm test` | Runs the logic tests |
+| `npm run test:e2e` | Builds the app and tests it in a browser at four screen sizes |
+
+The first browser test run may need `npx playwright install chromium`.
+
+## Where to change things
+
+| To change | Edit |
+|---|---|
+| Colours, fonts, spacing | `src/styles/tokens.css` |
+| Any text on screen | `messages/en.json` |
+| App name and links | `src/config/site.ts` |
+| Buttons and other shared parts | `src/components/ui/` |
+| Languages | `src/i18n/routing.ts`, plus one file in `messages/` |
 
 ## Privacy (design goals)
 
-- Encrypt uploaded files
-- Let users delete their data at any time
-- Tell users which outside AI services process their files
+- Do not store uploaded photos
+- Tell users which outside AI service reads their photo
+- No account needed to use Clara
+
+## Later ideas
+
+- The nutrition table, including the amount of added sugar
+- Rent, loan and insurance documents
+- Medical reports and government letters
 
 ## Disclaimer
 
-Clara explains information in simpler words. It is not medical, legal or financial advice, and it can make mistakes. Check the original label or document, and consult a qualified professional for important decisions.
+Clara explains information in simpler words. It is not medical, legal or financial advice, and it can make mistakes. Check the original label, above all if you have an allergy, and consult a qualified professional for important decisions.
