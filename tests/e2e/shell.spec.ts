@@ -1,16 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { expectNoSidewaysScroll } from "./helpers";
 
-async function expectNoSidewaysScroll(page: Page) {
-  const overflow = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-}
-
-for (const path of ["/", "/scan", "/no-such-page"]) {
+for (const path of ["/", "/scan", "/scan/result", "/no-such-page"]) {
   test(`${path} fits the screen and is accessible`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -21,9 +13,9 @@ for (const path of ["/", "/scan", "/no-such-page"]) {
   });
 }
 
-test("the main button opens the scan page", async ({ page }) => {
+test("the main button opens the form", async ({ page }) => {
   await page.goto("/");
-  const button = page.getByRole("link", { name: "Scan a label" });
+  const button = page.getByRole("link", { name: "Type the ingredients" });
 
   const box = await button.boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(56);
@@ -31,7 +23,7 @@ test("the main button opens the scan page", async ({ page }) => {
   await button.click();
   await expect(page).toHaveURL(/\/scan$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Scan a label" }),
+    page.getByRole("textbox", { name: "Ingredient list" }),
   ).toBeVisible();
 });
 

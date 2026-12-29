@@ -3,6 +3,7 @@ import type { Locale } from "next-intl";
 import { PageIntro } from "@/components/layout/page-intro";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
+import { ExampleButton } from "@/features/scan/example-button";
 import { Link } from "@/i18n/navigation";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
@@ -10,13 +11,17 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   setRequestLocale(locale as Locale);
 
   const t = await getTranslations("home");
-  const common = await getTranslations("common");
 
   return (
     <PageIntro title={t("title")} body={t("intro")}>
-      <Button asChild size="large" className="w-full sm:w-auto">
-        <Link href={site.links.scan}>{common("scanLabel")}</Link>
-      </Button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button asChild size="large">
+          <Link href={site.links.scan}>{t("type")}</Link>
+        </Button>
+        <ExampleButton variant="secondary" size="large">
+          {t("example")}
+        </ExampleButton>
+      </div>
     </PageIntro>
   );
 }

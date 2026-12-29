@@ -1,5 +1,8 @@
+import type { AdditiveClass } from "@/config/additive-classes";
+import { routing } from "@/i18n/routing";
 import type { Database } from "@/lib/prisma-client";
 import { buildIngredientIndex } from "./match";
+import type { IngredientDetails } from "./result";
 
 /** Loads what matching needs from every record. */
 export async function loadIngredientIndex(db: Database) {
@@ -15,4 +18,68 @@ export async function loadIngredientIndex(db: Database) {
     },
   });
   return buildIngredientIndex(records);
+}
+
+/** Loads what the shopper reads, in their language or else in English. */
+export async function loadIngredientDetails(
+  db: Database,
+  ids: string[],
+  locale: string,
+): Promise<Record<string, IngredientDetails>> {
+  const records = await db.ingredient.findMany({
+    where: { id: { in: ids } },
+    include: {
+      texts: { where: { locale: { in: [locale, routing.defaultLocale] } } },
+      sources: { orderBy: { id: "asc" } },
+    },
+  });
+
+  return Object.fromEntries(
+    records.flatMap((record): [string, IngredientDetails][] => {
+      const text =
+        record.texts.find((row) => row.locale === locale) ?? record.texts[0];
+      if (!text) return [];
+
+      return [
+        [
+          record.id,
+          {
+            id: record.id,
+            kind: record.kind,
+            displayName: text.displayName,
+            insNumber: record.insNumber,
+            // Checked against the same list before a record is stored.
+            functionalClasses: record.functionalClasses as AdditiveClass[],
+            allergens: record.allergens,
+            isAddedSugar: record.isAddedSugar,
+            explanation: text.explanation,
+            purpose: text.purpose,
+            caution: text.caution,
+            status: record.status,
+            verifiedAt: record.verifiedAt?.toISOString() ?? null,
+            sources: record.sources.map(({ publisher, title, url, section }) => ({
+              publisher,
+              title,
+              url,
+              section,
+            })),
+          },
+        ],
+      ];
+    }),
+  );
+}
+
+/** Adds names to the to-do list, or counts them again. */
+export async function saveUnknownNames(
+  db: Database,
+  names: { normalized: string; sample: string }[],
+) {
+  for (const { normalized, sample } of names) {
+    await db.unknownIngredient.upsert({
+      where: { normalized },
+      create: { normalized, sample },
+      update: { timesSeen: { increment: 1 } },
+    });
+  }
 }

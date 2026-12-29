@@ -12,6 +12,7 @@
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+    overflow-wrap: break-word;
     -webkit-text-size-adjust: 100%;
   }
 

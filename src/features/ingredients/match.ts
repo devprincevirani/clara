@@ -1,4 +1,5 @@
 import type { AdditiveClass } from "@/config/additive-classes";
+import { foodCategories } from "@/config/food-categories";
 import type { AllergenGroup } from "@/generated/prisma/enums";
 import { findAllergenWords } from "./allergen-words";
 import { findClassHeading } from "./class-heading";
@@ -164,6 +165,14 @@ function splitPair(name: string, index: IngredientIndex): MatchedItem[] {
   return parts.every((part) => part.match.status === "matched") ? parts : [];
 }
 
+/** "Edible vegetable oils" is a heading when the oil itself follows it. */
+function isFoodCategory(name: string) {
+  const normalized = normalizeName(name);
+  return foodCategories.some(
+    (category) => normalized === category || normalized === `${category}s`,
+  );
+}
+
 function allNames(item: LabelItem): string {
   return [item.name, ...item.parts.map(allNames)].join(" ");
 }
@@ -242,6 +251,7 @@ function combine(
     const pair = parts.length === 0 ? splitPair(item.name, index) : [];
     const isMixture =
       parts.length >= 2 ||
+      (parts.length === 1 && isFoodCategory(item.name)) ||
       parts.some(
         ({ match }) => match.status === "matched" && match.by === "name",
       );

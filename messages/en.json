@@ -5,16 +5,23 @@
   },
   "common": {
     "skipToContent": "Skip to content",
-    "scanLabel": "Scan a label",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "close": "Close"
   },
   "home": {
     "title": "Know what is in your packaged food",
-    "intro": "Clara explains the ingredient list in simple words and shows where each fact comes from."
+    "intro": "Clara explains the ingredient list in simple words and shows where each fact comes from.",
+    "type": "Type the ingredients",
+    "example": "Try an example"
   },
   "scan": {
-    "title": "Scan a label",
-    "notReady": "We are still building this part. Soon you will be able to type an ingredient list here or take a photo of one."
+    "title": "What does the ingredient list say?",
+    "intro": "Type it from the pack, or paste it from a shop website. Keep the numbers and brackets, they help us read it correctly.",
+    "field": "Ingredient list",
+    "submit": "Explain these ingredients",
+    "empty": "Type at least one ingredient.",
+    "tooLong": "This text is too long. Use up to {max, number} characters.",
+    "privacy": "We do not keep your list. If we do not know an ingredient, we note its name so that we can add it."
   },
   "notFound": {
     "title": "We could not find this page",
@@ -22,5 +29,136 @@
   },
   "footer": {
     "disclaimer": "Clara explains information in simpler words. It is not medical advice and it can make mistakes. Always check the original label, above all if you have an allergy."
+  },
+  "result": {
+    "title": "What this label says",
+    "loading": "Reading the list",
+    "change": "Change the text",
+    "another": "Check another label",
+    "exampleNote": "This is an example that we wrote. It is not a real product.",
+    "none": {
+      "title": "No ingredient list yet",
+      "body": "Type or paste an ingredient list first, and we will explain it here.",
+      "action": "Type the ingredients"
+    },
+    "noIngredients": {
+      "title": "We could not find ingredients in this text",
+      "body": "Check that the text is the ingredient list from the pack."
+    },
+    "failed": {
+      "title": "We could not read the list right now",
+      "body": "Your text is still here. Check your internet connection and try again.",
+      "retry": "Try again"
+    },
+    "allergens": {
+      "title": "Allergens",
+      "foundIn": "Found in {names}.",
+      "declared": "The allergen line on the label names it too.",
+      "declaredOnly": "Named in the allergen line on the label.",
+      "possible": "The label says it may contain: {names}.",
+      "noneFound": "We did not find an allergen in this text. That does not prove that the food is free of them.",
+      "unsure": "{count, plural, one {We are not sure about # ingredient on this label, so it could also contain an allergen.} other {We are not sure about # ingredients on this label, so they could also contain an allergen.}}",
+      "always": "If you have an allergy, always check the original label.",
+      "scope": "We look for the 8 groups that FSSAI requires on packs. Sesame and mustard are not among them."
+    },
+    "summary": {
+      "title": "In short",
+      "first": "{name} is first on the list. Labels list ingredients from most to least.",
+      "single": "The label has one ingredient: {name}.",
+      "sugar": "Added sugar comes from {names}.",
+      "noSugar": "We did not recognise an added sugar.",
+      "additives": "{count, plural, one {We recognised # additive.} other {We recognised # additives.}}",
+      "noAdditives": "We did not recognise an additive."
+    },
+    "check": {
+      "title": "Please compare with the pack",
+      "intro": "We are not sure about these. A small spelling mistake can change the meaning.",
+      "didYouMean": "Did you mean {names}?"
+    },
+    "sugar": {
+      "title": "Added sugar",
+      "intro": "The ingredient list does not say how much. Look for “Added sugars” in the nutrition table on the pack.",
+      "position": "Number {position, number} of {total, number} on the list"
+    },
+    "additives": {
+      "title": "Additives",
+      "intro": "Each additive has a job in the food. Tap one to read what it does."
+    },
+    "cautions": {
+      "title": "Points to check"
+    },
+    "unknown": {
+      "title": "Not enough information",
+      "intro": "We have no record of these yet, and we do not guess.",
+      "listedAs": "The label lists it as: {name}",
+      "classOnly": "The label does not say which one."
+    },
+    "label": {
+      "title": "The full list",
+      "heading": "Ingredients",
+      "hint": "Tap a word to read about it. Allergens are in bold. A dotted line means not enough information."
+    }
+  },
+  "details": {
+    "onLabel": "On the label",
+    "whatItIs": "What it is",
+    "whyUsed": "Why it is used",
+    "job": "Its job in food",
+    "allergen": "Allergen",
+    "caution": "Point to check",
+    "addedSugar": "This is an added sugar.",
+    "sources": "Sources",
+    "ins": "INS {number}",
+    "notChecked": "Not checked yet. A person on our team still has to compare this with the source.",
+    "checked": "Checked by our team on {date, date, long}.",
+    "unknownTitle": "Not enough information",
+    "unknownBody": "We have no record of this ingredient yet, and we do not guess.",
+    "classOnlyBody": "The label names only the job, not the ingredient that does it.",
+    "nameSaysAllergen": "The name itself points to this allergen.",
+    "suggestionTitle": "Did you mean this?",
+    "suggestionBody": "This name is not in our records, but it looks close to another one. Compare it with the pack.",
+    "useSuggestion": "Yes, it is {name}",
+    "changeText": "Change the text",
+    "conflictTitle": "The name and the number do not match",
+    "conflictBody": "The name and the number belong to different ingredients: {names}. Compare them with the pack and correct the text."
+  },
+  "allergenGroups": {
+    "GLUTEN_CEREAL": "Cereals with gluten",
+    "CRUSTACEAN": "Crustaceans, such as prawn and crab",
+    "MILK": "Milk",
+    "EGG": "Egg",
+    "FISH": "Fish",
+    "NUT": "Nuts and peanuts",
+    "SOY": "Soy",
+    "SULPHITE": "Sulphite"
+  },
+  "additiveClasses": {
+    "acidity-regulator": "Acidity regulator",
+    "anticaking-agent": "Anticaking agent",
+    "antifoaming-agent": "Antifoaming agent",
+    "antioxidant": "Antioxidant",
+    "bleaching-agent": "Bleaching agent",
+    "bulking-agent": "Bulking agent",
+    "carbonating-agent": "Carbonating agent",
+    "carrier": "Carrier",
+    "colour": "Colour",
+    "colour-retention-agent": "Colour retention agent",
+    "emulsifier": "Emulsifier",
+    "emulsifying-salt": "Emulsifying salt",
+    "firming-agent": "Firming agent",
+    "flavour-enhancer": "Flavour enhancer",
+    "flour-treatment-agent": "Flour treatment agent",
+    "foaming-agent": "Foaming agent",
+    "gelling-agent": "Gelling agent",
+    "glazing-agent": "Glazing agent",
+    "humectant": "Humectant",
+    "packaging-gas": "Packaging gas",
+    "preservative": "Preservative",
+    "propellant": "Propellant",
+    "raising-agent": "Raising agent",
+    "sequestrant": "Sequestrant",
+    "stabilizer": "Stabilizer",
+    "sweetener": "Sweetener",
+    "thickener": "Thickener"
   }
 }

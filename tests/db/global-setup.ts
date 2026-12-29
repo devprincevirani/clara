@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { testDatabaseUrl } from "./test-database";
+import { testDatabaseUrl } from "./test-database-url";
 
 /** Brings the test database up to date before the tests run. */
 export default function setup() {

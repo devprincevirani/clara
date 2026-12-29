@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { testDatabaseUrl } from "./tests/db/test-database-url";
 
 const port = 3190;
 const chrome = devices["Desktop Chrome"];
@@ -26,7 +27,8 @@ export default defineConfig({
   })),
   webServer: {
     // Do not add --hostname 127.0.0.1: the language rewrites then loop forever.
-    command: `npm run build && npx next start --port ${port}`,
+    command: `npm run build && npx tsx tests/e2e/prepare-database.ts && npx next start --port ${port}`,
+    env: { DATABASE_URL: testDatabaseUrl() },
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
     timeout: 60_000,

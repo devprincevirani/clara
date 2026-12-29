@@ -189,7 +189,7 @@
           "displayName": "Soy lecithin",
           "explanation": "Lecithin made from soybeans. It helps oil and water stay mixed.",
           "purpose": "Keeps oil and water evenly mixed. It can also improve flour and slow down spoiling caused by air.",
-          "caution": "Soy is on the FSSAI allergen list, so the pack must declare it."
+          "caution": null
         }
       },
       "sources": [
@@ -471,7 +471,7 @@
           "displayName": "Refined wheat flour (maida)",
           "explanation": "Wheat flour that has been refined. It is commonly called maida.",
           "purpose": "Used as the base of foods such as white bread.",
-          "caution": "Wheat is on the FSSAI allergen list, so the pack must declare it."
+          "caution": null
         }
       },
       "sources": [
@@ -506,7 +506,7 @@
           "displayName": "Whole wheat flour (atta)",
           "explanation": "Flour made from whole wheat. It is commonly called atta.",
           "purpose": "Used as the base of foods such as whole wheat bread.",
-          "caution": "Wheat is on the FSSAI allergen list, so the pack must declare it."
+          "caution": null
         }
       },
       "sources": [
@@ -535,7 +535,7 @@
           "displayName": "Milk solids",
           "explanation": "Milk, or ingredients made only from milk. The label may also name the exact source.",
           "purpose": null,
-          "caution": "Milk is on the FSSAI allergen list, so the pack must declare it."
+          "caution": null
         }
       },
       "sources": [
@@ -593,7 +593,7 @@
           "displayName": "Peanut",
           "explanation": "Peanuts, also called groundnuts.",
           "purpose": null,
-          "caution": "Peanut is on the FSSAI allergen list. The pack may declare it with the word \"Nut\"."
+          "caution": null
         }
       },
       "sources": [

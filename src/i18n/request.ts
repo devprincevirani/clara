@@ -9,5 +9,5 @@ export default getRequestConfig(async ({ requestLocale }) => {
     : routing.defaultLocale;
 
   const messages = await import(`../../messages/${locale}.json`);
-  return { locale, messages: messages.default };
+  return { locale, messages: messages.default, timeZone: "Asia/Kolkata" };
 });

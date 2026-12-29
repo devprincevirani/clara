@@ -4,5 +4,6 @@ export const site = {
   links: {
     home: "/",
     scan: "/scan",
+    result: "/scan/result",
   },
 } as const;

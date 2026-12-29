@@ -4,7 +4,7 @@
 
 Clara explains the ingredient list on packaged food. Take a photo of the list, check that the text was read correctly, and see what each ingredient is, why it is used and what to look out for, with the source.
 
-> **Status:** early development. The app shell, the ingredient database and ingredient matching are ready. The scan and result screens are not built yet.
+> **Status:** early development. You can type an ingredient list and get the full result. Reading a photo is not built yet.
 
 ## The problem
 
@@ -71,7 +71,7 @@ Open http://localhost:3100.
 | `npm run typecheck` | Checks types |
 | `npm test` | Runs the logic tests |
 | `npm run test:db` | Runs the database tests. They empty `clara_test`, never `clara` |
-| `npm run test:e2e` | Builds the app and tests it in a browser at four screen sizes |
+| `npm run test:e2e` | Builds the app and tests it in a browser at four screen sizes. Uses `clara_test` too, so do not run it together with `test:db` |
 | `npm run try -- "Sugar, INS 322"` | Shows how Clara understands an ingredient list |
 | `npm run db:studio` | Opens the database in your browser |
 | `npm run db:seed` | Adds new starting ingredients. Never changes existing ones |
@@ -94,6 +94,9 @@ The first browser test run may need `npx playwright install chromium`.
 | Words Clara must not use | `src/config/wording.ts` |
 | Words that name an allergen | `src/config/allergens.ts` |
 | Names of additive classes on labels | `src/config/additive-classes.ts` |
+| Food groups such as "edible vegetable oil" | `src/config/food-categories.ts` |
+| Longest list Clara accepts | `src/config/limits.ts` |
+| The example label | `src/config/example-label.ts` |
 
 ## Ingredient data
 

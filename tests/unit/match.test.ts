@@ -58,6 +58,14 @@ describe("known ingredients", () => {
     ]);
   });
 
+  it("treats a food category as a heading", () => {
+    const item = only("Edible Vegetable Oil (Palm oil)");
+    expect(show(item)).toBe("group");
+    expect(item.parts.map(show)).toEqual(["unknown"]);
+    // Without brackets, the category is all we know about the ingredient.
+    expect(show(only("Edible vegetable oil"))).toBe("unknown");
+  });
+
   it("splits a pair only when it knows both", () => {
     expect(only("Sugar and salt").parts.map(show)).toEqual([
       "matched:sugar", "matched:salt",

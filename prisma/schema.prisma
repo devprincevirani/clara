@@ -32,6 +32,12 @@ enum AllergenGroup {
   SULPHITE
 }
 
+enum UnknownStatus {
+  NEW
+  ADDED
+  IGNORED
+}
+
 model Ingredient {
   id                String          @id @default(uuid(7))
   slug              String          @unique
@@ -106,4 +112,18 @@ model IngredientSource {
   ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
 
   @@unique([ingredientId, url, section])
+}
+
+/// Names that shoppers looked up and we could not explain. The to-do list for
+/// new records. Only the name is kept, never the rest of the label.
+model UnknownIngredient {
+  id          String        @id @default(uuid(7))
+  normalized  String        @unique
+  sample      String
+  timesSeen   Int           @default(1)
+  status      UnknownStatus @default(NEW)
+  firstSeenAt DateTime      @default(now())
+  lastSeenAt  DateTime      @updatedAt
+
+  @@index([status, timesSeen])
 }

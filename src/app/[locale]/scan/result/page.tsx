@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import type { Locale } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ResultView } from "@/features/scan/result/result-view";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/scan/result">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: locale as Locale,
+    namespace: "result",
+  });
+  return { title: t("title"), robots: { index: false } };
+}
+
+export default async function ResultPage({
+  params,
+}: PageProps<"/[locale]/scan/result">) {
+  const { locale } = await params;
+  setRequestLocale(locale as Locale);
+  return <ResultView />;
+}

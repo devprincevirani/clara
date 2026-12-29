@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageIntro } from "@/components/layout/page-intro";
-import { Button } from "@/components/ui/button";
-import { site } from "@/config/site";
-import { Link } from "@/i18n/navigation";
+import { LabelForm } from "@/features/scan/label-form";
 
 export async function generateMetadata({
   params,
@@ -22,13 +20,10 @@ export default async function ScanPage({ params }: PageProps<"/[locale]/scan">) 
   setRequestLocale(locale as Locale);
 
   const t = await getTranslations("scan");
-  const common = await getTranslations("common");
 
   return (
-    <PageIntro title={t("title")} body={t("notReady")}>
-      <Button asChild variant="secondary">
-        <Link href={site.links.home}>{common("backHome")}</Link>
-      </Button>
+    <PageIntro title={t("title")} body={t("intro")}>
+      <LabelForm />
     </PageIntro>
   );
 }
