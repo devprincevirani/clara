@@ -1,0 +1,102 @@
+// Clara database. Tables are added in the build step that first uses them.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum IngredientKind {
+  FOOD
+  ADDITIVE
+}
+
+enum ReviewStatus {
+  UNVERIFIED
+  VERIFIED
+}
+
+/// The 8 groups in FSSAI Labelling and Display Regulations, 5(14).
+/// Sesame and mustard are not in that list.
+enum AllergenGroup {
+  GLUTEN_CEREAL
+  CRUSTACEAN
+  MILK
+  EGG
+  FISH
+  NUT
+  SOY
+  SULPHITE
+}
+
+model Ingredient {
+  id                String          @id @default(uuid(7))
+  slug              String          @unique
+  name              String
+  kind              IngredientKind
+  /// International number as Codex writes it, for example "211" or "500(ii)".
+  insNumber         String?         @unique
+  /// Codex functional classes. The allowed values are in config/additive-classes.ts.
+  functionalClasses String[]
+  isAddedSugar      Boolean         @default(false)
+  allergens         AllergenGroup[]
+  /// UNVERIFIED until a person has compared the record with its sources.
+  status            ReviewStatus    @default(UNVERIFIED)
+  verifiedAt        DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  texts   IngredientText[]
+  aliases IngredientAlias[]
+  sources IngredientSource[]
+
+  @@index([status])
+}
+
+/// What the shopper reads. One row for each language.
+model IngredientText {
+  id           String  @id @default(uuid(7))
+  ingredientId String
+  locale       String
+  displayName  String
+  explanation  String
+  /// Empty when no source says why the ingredient is used.
+  purpose      String?
+  caution      String?
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([ingredientId, locale])
+}
+
+/// Every name a label may use. The main name is stored here too.
+model IngredientAlias {
+  id           String @id @default(uuid(7))
+  ingredientId String
+  alias        String
+  /// The alias after normalizeName(). Unique, so one name finds one record.
+  normalized   String @unique
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@index([ingredientId])
+}
+
+model IngredientSource {
+  id           String   @id @default(uuid(7))
+  ingredientId String
+  publisher    String
+  title        String
+  url          String
+  /// Where to look inside the document, for example "Regulation 5(14)(iii)".
+  section      String
+  /// The day the source was opened and read.
+  accessedAt   DateTime @db.Date
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([ingredientId, url, section])
+}

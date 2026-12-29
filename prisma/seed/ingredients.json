@@ -1,0 +1,627 @@
+{
+  "documents": {
+    "fssai-labelling": {
+      "publisher": "FSSAI",
+      "title": "Food Safety and Standards (Labelling and Display) Regulations, 2020, Version IX (04.12.2026)",
+      "url": "https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf",
+      "accessedAt": "2026-12-29"
+    },
+    "codex-gsfa": {
+      "publisher": "Codex Alimentarius (FAO and WHO)",
+      "title": "General Standard for Food Additives database",
+      "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list",
+      "accessedAt": "2026-12-29"
+    }
+  },
+  "ingredients": [
+    {
+      "slug": "citric-acid",
+      "name": "Citric acid",
+      "kind": "ADDITIVE",
+      "insNumber": "330",
+      "functionalClasses": [
+        "acidity-regulator",
+        "antioxidant",
+        "colour-retention-agent",
+        "sequestrant"
+      ],
+      "aliases": [],
+      "texts": {
+        "en": {
+          "displayName": "Citric acid",
+          "explanation": "A sour-tasting acid used in many packaged foods and drinks.",
+          "purpose": "Controls how acidic the food is. It can also help the food keep its colour and slow down spoiling caused by air.",
+          "caution": null
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=d8e9e6be-249a-f111-b8dc-70a8a5613865",
+          "section": "Citric acid, INS 330"
+        }
+      ]
+    },
+    {
+      "slug": "sodium-benzoate",
+      "name": "Sodium benzoate",
+      "kind": "ADDITIVE",
+      "insNumber": "211",
+      "functionalClasses": [
+        "preservative"
+      ],
+      "aliases": [
+        "Benzoate of soda"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Sodium benzoate",
+          "explanation": "A preservative used in packaged foods and drinks.",
+          "purpose": "Helps the food last longer by protecting it from spoiling caused by microbes.",
+          "caution": null
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=0deae6be-249a-f111-b8dc-70a8a5613865",
+          "section": "Sodium benzoate, INS 211"
+        }
+      ]
+    },
+    {
+      "slug": "potassium-sorbate",
+      "name": "Potassium sorbate",
+      "kind": "ADDITIVE",
+      "insNumber": "202",
+      "functionalClasses": [
+        "preservative"
+      ],
+      "aliases": [],
+      "texts": {
+        "en": {
+          "displayName": "Potassium sorbate",
+          "explanation": "A preservative used in packaged foods and drinks.",
+          "purpose": "Helps the food last longer by protecting it from spoiling caused by microbes.",
+          "caution": null
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=d379e6b8-249a-f111-b8dc-70a8a5613865",
+          "section": "Potassium sorbate, INS 202"
+        }
+      ]
+    },
+    {
+      "slug": "sodium-metabisulphite",
+      "name": "Sodium metabisulphite",
+      "kind": "ADDITIVE",
+      "insNumber": "223",
+      "functionalClasses": [
+        "antioxidant",
+        "bleaching-agent",
+        "flour-treatment-agent",
+        "preservative"
+      ],
+      "allergens": [
+        "SULPHITE"
+      ],
+      "aliases": [
+        "Sodium metabisulfite"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Sodium metabisulphite",
+          "explanation": "An additive from the sulphite group.",
+          "purpose": "Slows down spoiling caused by microbes and air. It is also used to treat flour.",
+          "caution": "Sulphite is on the FSSAI allergen list. The pack must declare it when the food has 10 mg or more in each kg."
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=05eae6be-249a-f111-b8dc-70a8a5613865",
+          "section": "Sodium metabisulfite, INS 223"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(14)(viii)"
+        }
+      ]
+    },
+    {
+      "slug": "lecithin",
+      "name": "Lecithin",
+      "kind": "ADDITIVE",
+      "insNumber": "322(i)",
+      "functionalClasses": [
+        "antioxidant",
+        "emulsifier",
+        "flour-treatment-agent"
+      ],
+      "aliases": [
+        "Lecithins"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Lecithin",
+          "explanation": "An additive that helps oil and water stay mixed.",
+          "purpose": "Keeps oil and water evenly mixed. It can also improve flour and slow down spoiling caused by air.",
+          "caution": "The name or number alone does not tell you what the lecithin was made from. Soy products must be declared as an allergen, so look for the word \"Soy\" on the pack."
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=117ae6b8-249a-f111-b8dc-70a8a5613865",
+          "section": "Lecithin, INS 322(i)"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(14)(vii)"
+        }
+      ]
+    },
+    {
+      "slug": "soy-lecithin",
+      "name": "Soy lecithin",
+      "kind": "ADDITIVE",
+      "functionalClasses": [
+        "antioxidant",
+        "emulsifier",
+        "flour-treatment-agent"
+      ],
+      "allergens": [
+        "SOY"
+      ],
+      "aliases": [
+        "Soya lecithin",
+        "Soybean lecithin",
+        "Lecithin (soy)",
+        "Lecithin of soya origin"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Soy lecithin",
+          "explanation": "Lecithin made from soybeans. It helps oil and water stay mixed.",
+          "purpose": "Keeps oil and water evenly mixed. It can also improve flour and slow down spoiling caused by air.",
+          "caution": "Soy is on the FSSAI allergen list, so the pack must declare it."
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=117ae6b8-249a-f111-b8dc-70a8a5613865",
+          "section": "Lecithin, INS 322(i)"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(14)(vii)"
+        }
+      ]
+    },
+    {
+      "slug": "tartrazine",
+      "name": "Tartrazine",
+      "kind": "ADDITIVE",
+      "insNumber": "102",
+      "functionalClasses": [
+        "colour"
+      ],
+      "aliases": [],
+      "texts": {
+        "en": {
+          "displayName": "Tartrazine",
+          "explanation": "A yellow food colour.",
+          "purpose": "Adds colour to the food, or brings back colour that was lost.",
+          "caution": null
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=1b7ae6b8-249a-f111-b8dc-70a8a5613865",
+          "section": "Tartrazine, INS 102"
+        }
+      ]
+    },
+    {
+      "slug": "caramel-iv",
+      "name": "Caramel IV",
+      "kind": "ADDITIVE",
+      "insNumber": "150d",
+      "functionalClasses": [
+        "colour"
+      ],
+      "aliases": [
+        "Caramel IV - sulfite ammonia caramel",
+        "Sulphite ammonia caramel",
+        "Sulfite ammonia caramel",
+        "Caramel colour IV"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Caramel IV (sulphite ammonia caramel)",
+          "explanation": "A brown food colour. It is one of several types of caramel colour, and each type has its own number.",
+          "purpose": "Adds colour to the food, or brings back colour that was lost.",
+          "caution": null
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=247ae6b8-249a-f111-b8dc-70a8a5613865",
+          "section": "Caramel IV - sulfite ammonia caramel, INS 150d"
+        }
+      ]
+    },
+    {
+      "slug": "monosodium-glutamate",
+      "name": "Monosodium glutamate",
+      "kind": "ADDITIVE",
+      "insNumber": "621",
+      "functionalClasses": [
+        "flavour-enhancer"
+      ],
+      "aliases": [
+        "MSG",
+        "Monosodium L-glutamate",
+        "Mono sodium glutamate"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Monosodium glutamate (MSG)",
+          "explanation": "A flavour enhancer, often called MSG.",
+          "purpose": "Makes the taste the food already has stronger.",
+          "caution": "FSSAI requires a pack with added MSG to say: \"Not recommended for infants below 12 months and pregnant women.\""
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=31eae6be-249a-f111-b8dc-70a8a5613865",
+          "section": "Monosodium L-glutamate, INS 621"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Schedule II, 1(4), item 4"
+        }
+      ]
+    },
+    {
+      "slug": "sodium-bicarbonate",
+      "name": "Sodium bicarbonate",
+      "kind": "ADDITIVE",
+      "insNumber": "500(ii)",
+      "functionalClasses": [
+        "acidity-regulator",
+        "anticaking-agent",
+        "raising-agent",
+        "stabilizer",
+        "thickener"
+      ],
+      "aliases": [
+        "Sodium hydrogen carbonate",
+        "Baking soda",
+        "Bicarbonate of soda"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Sodium bicarbonate (baking soda)",
+          "explanation": "The same thing as the baking soda used at home.",
+          "purpose": "Releases gas, which makes dough or batter rise. It can also control how acidic the food is.",
+          "caution": null
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=f2e9e6be-249a-f111-b8dc-70a8a5613865",
+          "section": "Sodium hydrogen carbonate, INS 500(ii)"
+        }
+      ]
+    },
+    {
+      "slug": "aspartame",
+      "name": "Aspartame",
+      "kind": "ADDITIVE",
+      "insNumber": "951",
+      "functionalClasses": [
+        "flavour-enhancer",
+        "sweetener"
+      ],
+      "aliases": [
+        "Aspartame (methyl ester)"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Aspartame",
+          "explanation": "A sweetener that is not a sugar.",
+          "purpose": "Gives the food a sweet taste.",
+          "caution": "FSSAI requires a pack with aspartame to say: \"Not recommended for phenylketonurics; for children suffering from seizure disorders; pregnant and lactating mothers.\" Phenylketonurics are people who have a condition called PKU."
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=1f7ae6b8-249a-f111-b8dc-70a8a5613865",
+          "section": "Aspartame, INS 951"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Schedule II, 1(4), item 1(ii)"
+        }
+      ]
+    },
+    {
+      "slug": "acesulfame-potassium",
+      "name": "Acesulfame potassium",
+      "kind": "ADDITIVE",
+      "insNumber": "950",
+      "functionalClasses": [
+        "flavour-enhancer",
+        "sweetener"
+      ],
+      "aliases": [
+        "Acesulfame K",
+        "Ace-K",
+        "Acesulphame potassium"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Acesulfame potassium",
+          "explanation": "A sweetener that is not a sugar.",
+          "purpose": "Gives the food a sweet taste.",
+          "caution": "FSSAI requires a pack with acesulfame potassium to say: \"Not recommended for children; pregnant and lactating mothers.\""
+        }
+      },
+      "sources": [
+        {
+          "document": "codex-gsfa",
+          "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=96e9e6be-249a-f111-b8dc-70a8a5613865",
+          "section": "Acesulfame potassium, INS 950"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Schedule II, 1(4), item 1(iii)"
+        }
+      ]
+    },
+    {
+      "slug": "sugar",
+      "name": "Sugar",
+      "kind": "FOOD",
+      "isAddedSugar": true,
+      "aliases": [
+        "Sucrose",
+        "Cane sugar",
+        "Refined sugar"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Sugar",
+          "explanation": "Table sugar. Its scientific name is sucrose.",
+          "purpose": "Makes the food sweet.",
+          "caution": null
+        }
+      },
+      "sources": [
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(2)(d), class title 11"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(3)(a)(i) and (ii)"
+        }
+      ]
+    },
+    {
+      "slug": "dextrose",
+      "name": "Dextrose",
+      "kind": "FOOD",
+      "isAddedSugar": true,
+      "aliases": [
+        "Glucose",
+        "Dextrose monohydrate",
+        "Anhydrous dextrose"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Dextrose (glucose)",
+          "explanation": "A simple sugar. Dextrose and glucose are two names for it.",
+          "purpose": "Makes the food sweet.",
+          "caution": "Dextrose can be made from wheat. When certain conditions are met, FSSAI does not require the pack to declare that wheat."
+        }
+      },
+      "sources": [
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(2)(d), class title 10"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(3)(a)(i) and (ii)"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(14)(i), exception (a)"
+        }
+      ]
+    },
+    {
+      "slug": "refined-wheat-flour",
+      "name": "Refined wheat flour",
+      "kind": "FOOD",
+      "allergens": [
+        "GLUTEN_CEREAL"
+      ],
+      "aliases": [
+        "Maida",
+        "Refined wheat flour (maida)",
+        "Wheat flour (maida)",
+        "Refined flour (maida)"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Refined wheat flour (maida)",
+          "explanation": "Wheat flour that has been refined. It is commonly called maida.",
+          "purpose": "Used as the base of foods such as white bread.",
+          "caution": "Wheat is on the FSSAI allergen list, so the pack must declare it."
+        }
+      },
+      "sources": [
+        {
+          "document": "fssai-labelling",
+          "section": "Schedule II, 1(2), item 1"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Schedule II, 2.6, white bread"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(14)(i)"
+        }
+      ]
+    },
+    {
+      "slug": "whole-wheat-flour",
+      "name": "Whole wheat flour",
+      "kind": "FOOD",
+      "allergens": [
+        "GLUTEN_CEREAL"
+      ],
+      "aliases": [
+        "Atta",
+        "Whole wheat flour (atta)",
+        "Wheat flour (atta)"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Whole wheat flour (atta)",
+          "explanation": "Flour made from whole wheat. It is commonly called atta.",
+          "purpose": "Used as the base of foods such as whole wheat bread.",
+          "caution": "Wheat is on the FSSAI allergen list, so the pack must declare it."
+        }
+      },
+      "sources": [
+        {
+          "document": "fssai-labelling",
+          "section": "Schedule II, 2.6, whole wheat bread"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(14)(i)"
+        }
+      ]
+    },
+    {
+      "slug": "milk-solids",
+      "name": "Milk solids",
+      "kind": "FOOD",
+      "allergens": [
+        "MILK"
+      ],
+      "aliases": [
+        "Milk solid"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Milk solids",
+          "explanation": "Milk, or ingredients made only from milk. The label may also name the exact source.",
+          "purpose": null,
+          "caution": "Milk is on the FSSAI allergen list, so the pack must declare it."
+        }
+      },
+      "sources": [
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(2)(d), class title 15"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(14)(iii)"
+        }
+      ]
+    },
+    {
+      "slug": "salt",
+      "name": "Salt",
+      "kind": "FOOD",
+      "aliases": [
+        "Common salt",
+        "Edible common salt",
+        "Iodised salt",
+        "Iodized salt",
+        "Edible salt"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Salt",
+          "explanation": "Common salt, which contains sodium.",
+          "purpose": null,
+          "caution": "FSSAI labels use 2,000 mg of sodium a day for an average adult, which equals 5 g of salt. The nutrition table on the pack shows the sodium."
+        }
+      },
+      "sources": [
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(3)(b)"
+        }
+      ]
+    },
+    {
+      "slug": "peanut",
+      "name": "Peanut",
+      "kind": "FOOD",
+      "allergens": [
+        "NUT"
+      ],
+      "aliases": [
+        "Peanuts",
+        "Groundnut",
+        "Groundnuts",
+        "Ground nut"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Peanut",
+          "explanation": "Peanuts, also called groundnuts.",
+          "purpose": null,
+          "caution": "Peanut is on the FSSAI allergen list. The pack may declare it with the word \"Nut\"."
+        }
+      },
+      "sources": [
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(14)(vi)"
+        }
+      ]
+    },
+    {
+      "slug": "cocoa-solids",
+      "name": "Cocoa solids",
+      "kind": "FOOD",
+      "aliases": [
+        "Cocoa solid"
+      ],
+      "texts": {
+        "en": {
+          "displayName": "Cocoa solids",
+          "explanation": "Ingredients made from the cocoa bean, such as cocoa powder and cocoa mass.",
+          "purpose": null,
+          "caution": null
+        }
+      },
+      "sources": [
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(2)(d), class title 16"
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 
 Clara explains the ingredient list on packaged food. Take a photo of the list, check that the text was read correctly, and see what each ingredient is, why it is used and what to look out for, with the source.
 
-> **Status:** early development. The app shell is ready. Scanning and explanations are not built yet.
+> **Status:** early development. The app shell and the ingredient database are ready. Scanning and explanations are not built yet.
 
 ## The problem
 
@@ -42,17 +42,22 @@ Not in version 1: other documents, shopper accounts, payments and a native app.
 | Styling | Tailwind CSS |
 | Languages | next-intl |
 | Tests | Vitest, Playwright |
-| Database (next step) | PostgreSQL, Prisma |
+| Database | PostgreSQL, Prisma |
 | AI (later step) | AI SDK, with the platform chosen in the admin area |
 
 ## Getting started
 
-Requires Node.js 22.18 or newer.
+Requires Node.js 22.18 or newer and PostgreSQL.
 
 ```bash
 git clone <your-repo-url>
 cd <repo-folder>
 npm install
+createdb clara
+createdb clara_test
+cp .env.example .env      # then replace YOUR_USER with your PostgreSQL user
+npx prisma migrate dev    # creates the tables
+npm run db:seed           # adds the starting ingredients
 npm run dev
 ```
 
@@ -65,7 +70,11 @@ Open http://localhost:3100.
 | `npm run lint` | Checks code style and common mistakes |
 | `npm run typecheck` | Checks types |
 | `npm test` | Runs the logic tests |
+| `npm run test:db` | Runs the database tests. They empty `clara_test`, never `clara` |
 | `npm run test:e2e` | Builds the app and tests it in a browser at four screen sizes |
+| `npm run db:studio` | Opens the database in your browser |
+| `npm run db:seed` | Adds new starting ingredients. Never changes existing ones |
+| `npm run db:migrate` | Updates the tables after a change in `schema.prisma` |
 
 The first browser test run may need `npx playwright install chromium`.
 
@@ -78,6 +87,14 @@ The first browser test run may need `npx playwright install chromium`.
 | App name and links | `src/config/site.ts` |
 | Buttons and other shared parts | `src/components/ui/` |
 | Languages | `src/i18n/routing.ts`, plus one file in `messages/` |
+| Database tables | `prisma/schema.prisma` |
+| Starting ingredients | `prisma/seed/ingredients.json` |
+| Rules an ingredient must pass | `src/features/ingredients/record.ts` |
+| Words Clara must not use | `src/config/wording.ts` |
+
+## Ingredient data
+
+Every ingredient has at least one official source, such as FSSAI or Codex (FAO and WHO), with the exact section. New records start as "not checked" and stay that way until a person compares them with the source.
 
 ## Privacy (design goals)
 

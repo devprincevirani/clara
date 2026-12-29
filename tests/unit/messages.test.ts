@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { verdictWords } from "@/config/wording";
 import { routing } from "@/i18n/routing";
 
 type Messages = { [key: string]: string | Messages };
@@ -18,10 +19,6 @@ function flatten(messages: Messages, prefix = ""): [string, string][] {
       : flatten(value, `${prefix}${key}.`),
   );
 }
-
-/** Clara explains ingredients. It never gives a verdict on a product. */
-const verdictWords =
-  /\b(safe|unsafe|good|bad|healthy|unhealthy|harmful|toxic|dangerous)\b/i;
 
 describe("interface text", () => {
   it("never uses a verdict word", () => {
