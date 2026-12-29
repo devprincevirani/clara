@@ -4,7 +4,7 @@
 
 Clara explains the ingredient list on packaged food. Take a photo of the list, check that the text was read correctly, and see what each ingredient is, why it is used and what to look out for, with the source.
 
-> **Status:** early development. The app shell and the ingredient database are ready. Scanning and explanations are not built yet.
+> **Status:** early development. The app shell, the ingredient database and ingredient matching are ready. The scan and result screens are not built yet.
 
 ## The problem
 
@@ -56,7 +56,7 @@ npm install
 createdb clara
 createdb clara_test
 cp .env.example .env      # then replace YOUR_USER with your PostgreSQL user
-npx prisma migrate dev    # creates the tables
+npm run db:migrate        # creates the tables
 npm run db:seed           # adds the starting ingredients
 npm run dev
 ```
@@ -72,6 +72,7 @@ Open http://localhost:3100.
 | `npm test` | Runs the logic tests |
 | `npm run test:db` | Runs the database tests. They empty `clara_test`, never `clara` |
 | `npm run test:e2e` | Builds the app and tests it in a browser at four screen sizes |
+| `npm run try -- "Sugar, INS 322"` | Shows how Clara understands an ingredient list |
 | `npm run db:studio` | Opens the database in your browser |
 | `npm run db:seed` | Adds new starting ingredients. Never changes existing ones |
 | `npm run db:migrate` | Updates the tables after a change in `schema.prisma` |
@@ -91,6 +92,8 @@ The first browser test run may need `npx playwright install chromium`.
 | Starting ingredients | `prisma/seed/ingredients.json` |
 | Rules an ingredient must pass | `src/features/ingredients/record.ts` |
 | Words Clara must not use | `src/config/wording.ts` |
+| Words that name an allergen | `src/config/allergens.ts` |
+| Names of additive classes on labels | `src/config/additive-classes.ts` |
 
 ## Ingredient data
 

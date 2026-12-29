@@ -26,8 +26,12 @@ export async function importRecords(db: Database, records: IngredientRecord[]) {
     const known = new Set(existing.map(({ slug }) => slug));
     const added = records.filter((record) => !known.has(record.slug));
 
+    const variants = new Map<string, string>();
+
     for (const record of added) {
-      const { texts, sources, ...fields } = record;
+      const { texts, sources, variantOf, ...fields } = record;
+      if (variantOf) variants.set(record.slug, variantOf);
+
       await tx.ingredient.create({
         data: {
           ...fields,
@@ -45,6 +49,14 @@ export async function importRecords(db: Database, records: IngredientRecord[]) {
             })),
           },
         },
+      });
+    }
+
+    // Connect variants last, when every record they can point to exists.
+    for (const [slug, general] of variants) {
+      await tx.ingredient.update({
+        where: { slug },
+        data: { variantOf: { connect: { slug: general } } },
       });
     }
     return { added: added.length, skipped: known.size };

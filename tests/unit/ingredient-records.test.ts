@@ -24,6 +24,12 @@ describe("starting ingredients", () => {
     ).toEqual([]);
   });
 
+  it("links every variant to a general record", () => {
+    const slugs = new Set(records.map((record) => record.slug));
+    const wrong = records.filter((r) => r.variantOf && !slugs.has(r.variantOf));
+    expect(wrong).toEqual([]);
+  });
+
   it("uses only official sources", () => {
     const hosts = records.flatMap((record) =>
       record.sources.map((source) => new URL(source.url).hostname),

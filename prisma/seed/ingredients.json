@@ -142,7 +142,8 @@
         "flour-treatment-agent"
       ],
       "aliases": [
-        "Lecithins"
+        "Lecithins",
+        "INS 322"
       ],
       "texts": {
         "en": {
@@ -168,6 +169,7 @@
       "slug": "soy-lecithin",
       "name": "Soy lecithin",
       "kind": "ADDITIVE",
+      "variantOf": "lecithin",
       "functionalClasses": [
         "antioxidant",
         "emulsifier",

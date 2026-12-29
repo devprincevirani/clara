@@ -6,6 +6,8 @@ import { routing } from "@/i18n/routing";
 
 const line = z.string().trim().min(1);
 
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
 const shopperText = line.refine((text) => !verdictWords.test(text), {
   error: "Clara explains, it does not judge. Remove the verdict word.",
 });
@@ -28,7 +30,7 @@ const sourceSchema = z.strictObject({
 /** The rules every ingredient must pass before it enters the database. */
 export const ingredientRecordSchema = z
   .strictObject({
-    slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+    slug,
     name: line,
     kind: z.enum(IngredientKind),
     insNumber: z
@@ -36,6 +38,8 @@ export const ingredientRecordSchema = z
       .regex(/^\d{3,4}[a-z]?(\([ivx]+\))?$/)
       .optional(),
     functionalClasses: z.array(z.enum(additiveClasses)).default([]),
+    /** Slug of the general record, for example "lecithin" for soy lecithin. */
+    variantOf: slug.optional(),
     isAddedSugar: z.boolean().default(false),
     allergens: z.array(z.enum(AllergenGroup)).default([]),
     aliases: z.array(line).default([]),

@@ -49,11 +49,18 @@ model Ingredient {
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
+  /// The general record this one is a kind of, for example soy lecithin is a
+  /// kind of lecithin. Lets the name and the INS number on a label agree.
+  variantOfId String?
+  variantOf   Ingredient?  @relation("Variants", fields: [variantOfId], references: [id], onDelete: SetNull)
+  variants    Ingredient[] @relation("Variants")
+
   texts   IngredientText[]
   aliases IngredientAlias[]
   sources IngredientSource[]
 
   @@index([status])
+  @@index([variantOfId])
 }
 
 /// What the shopper reads. One row for each language.
