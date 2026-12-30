@@ -3,6 +3,7 @@ import { additiveClasses } from "@/config/additive-classes";
 import { verdictWords } from "@/config/wording";
 import { AllergenGroup, IngredientKind } from "@/generated/prisma/enums";
 import { routing } from "@/i18n/routing";
+import { normalizeName } from "./normalize";
 
 const line = z.string().trim().min(1);
 
@@ -73,3 +74,13 @@ export const ingredientRecordSchema = z
   });
 
 export type IngredientRecord = z.output<typeof ingredientRecordSchema>;
+
+/** All names of a record, without repeats after normalizing. */
+export function recordAliases(record: Pick<IngredientRecord, "name" | "aliases">) {
+  const aliases = new Map<string, string>();
+  for (const alias of [record.name, ...record.aliases]) {
+    const normalized = normalizeName(alias);
+    if (!aliases.has(normalized)) aliases.set(normalized, alias);
+  }
+  return [...aliases].map(([normalized, alias]) => ({ alias, normalized }));
+}

@@ -1,0 +1,439 @@
+/* Words Clara did not know: a stack of paper slips, with one word on each. */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+}
+.work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 var(--spacing-gutter) 1.75rem;
+}
+.title {
+  font-size: clamp(1.625rem, 8.2vw, 2.625rem);
+  line-height: 1;
+}
+
+/* The stack. It turns a little towards the mouse. */
+.stack {
+  position: relative;
+  height: clamp(11.5rem, 33svh, 24rem);
+  margin: 1.25rem 0 1.5rem;
+  perspective: 1400px;
+}
+.paper {
+  position: absolute;
+  inset: 0;
+  background: #fbf8f1;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 18px 34px rgb(0 0 0 / 0.34);
+}
+.lowest {
+  background: #b9b5aa;
+  transform: translateY(5px) rotate(-1.9deg);
+}
+.lower {
+  background: #dcd8cd;
+  transform: translateY(3px) rotate(1.3deg);
+}
+.slip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: clamp(0.875rem, 2.4vw, 2.25rem) clamp(1rem, 2.6vw, 2.5rem);
+  color: #12141b;
+  transform: rotateX(calc(var(--my, 0) * -3deg)) rotateY(calc(var(--mx, 0) * 4deg))
+    rotate(-0.5deg);
+}
+.room {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  min-height: 0;
+  container-type: size;
+}
+/*
+ * As large as possible: for one line, for two lines, and so on. The largest of
+ * them wins. The widths come from line-widths.ts.
+ */
+.word {
+  font-size: max(
+    1.25rem,
+    min(102cqh, 97cqw / var(--line-1)),
+    min(54cqh, 97cqw / var(--line-2)),
+    min(36.5cqh, 97cqw / var(--line-3)),
+    min(27.5cqh, 97cqw / var(--line-4)),
+    min(22cqh, 97cqw / var(--line-5)),
+    min(18.2cqh, 97cqw / var(--line-6)),
+    min(15.6cqh, 97cqw / var(--line-7)),
+    min(13.7cqh, 97cqw / var(--line-8))
+  );
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.018em;
+  line-height: 0.9;
+  outline: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.word:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
+}
+.seen {
+  flex: none;
+  color: #505867;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.3;
+}
+
+/* The next slip was lying below, a little turned. */
+.comes {
+  animation: comes 420ms var(--ease-out-soft);
+}
+@keyframes comes {
+  from {
+    transform: translateY(3px) rotate(1.3deg);
+  }
+}
+.returns {
+  animation: returns 480ms var(--ease-out-soft);
+}
+@keyframes returns {
+  from {
+    transform: translate(60%, -40%) rotate(16deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+.leaves {
+  pointer-events: none;
+}
+.named {
+  animation: named 520ms cubic-bezier(0.4, 0, 0.7, 0.4) both;
+}
+/* To the photos of the records. */
+@keyframes named {
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(40%, -70%) rotate(9deg) scale(0.4);
+    opacity: 0;
+  }
+}
+.ignored {
+  animation: ignored 520ms cubic-bezier(0.4, 0, 0.7, 0.4) both;
+}
+/* It falls down behind the answers. */
+@keyframes ignored {
+  75% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-4%, 125%) rotate(-12deg);
+    opacity: 0;
+  }
+}
+.aside {
+  animation: aside 420ms cubic-bezier(0.4, 0, 0.7, 0.4) both;
+}
+@keyframes aside {
+  to {
+    transform: translate(-108%, 4%) rotate(-7deg);
+  }
+}
+
+/* Three answers. Their places never change, so a second tap hits the same one. */
+.answers {
+  position: relative;
+  display: grid;
+  gap: 0.625rem;
+}
+.answer {
+  position: relative;
+  justify-content: space-between;
+  text-align: left;
+}
+.answers button {
+  background: var(--color-paper);
+}
+.answers button:hover {
+  background: var(--color-tint);
+}
+/* Only for a moment, until the page can answer. Nothing flashes then. */
+.answers button:disabled {
+  opacity: 1;
+}
+.hint {
+  display: none;
+}
+/* The photos of our own records: here you pick one of them. */
+.withPhotos {
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+}
+.photos {
+  position: absolute;
+  z-index: -1;
+  inset: 2px 2px 2px auto;
+  display: grid;
+  grid-template-columns: repeat(4, 3.25rem);
+  overflow: hidden;
+  border-radius: 0 0.625rem 0.625rem 0;
+}
+.photos > span {
+  position: relative;
+}
+.photos img {
+  transition: scale 400ms var(--ease-out-soft);
+}
+.withPhotos:hover img {
+  scale: 1.05;
+}
+.answers kbd {
+  display: none;
+  min-width: 1.75em;
+  padding: 0.1em 0.4em;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: 0.375rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.keys {
+  display: none;
+  color: var(--color-ink-soft);
+}
+
+/* What happened with the last word. On a phone it is at the thumb. */
+.said {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.said p {
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.undo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.undo:hover {
+  text-decoration-thickness: 4px;
+}
+/* On the page without words. */
+.saidLast {
+  justify-content: start;
+}
+.saidLast[data-bottom-bar] {
+  margin-bottom: 1.5rem;
+}
+
+/* All words. */
+.list {
+  position: relative;
+  padding: 1.5rem 0 2.5rem;
+  background: var(--color-surface);
+}
+.listTitle {
+  padding: 0 var(--spacing-gutter) 0.75rem;
+  font-size: clamp(1.375rem, 6vw, 1.625rem);
+  line-height: 1.1;
+}
+.list button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem var(--spacing-gutter);
+  border-top: 1px solid var(--color-line);
+  text-align: left;
+}
+.list button span:first-child {
+  min-width: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.list button span:last-child {
+  flex: none;
+  color: var(--color-ink-soft);
+}
+.list button:hover {
+  background: var(--color-tint);
+}
+.list button[aria-current="true"],
+.list button[aria-current="true"] span:last-child {
+  background: #fbf8f1;
+  color: #12141b;
+}
+.list button:focus-visible {
+  outline-offset: -4px;
+}
+.list button[aria-current="true"]:focus-visible {
+  outline-color: #17408b;
+}
+
+@media (max-width: 59.99rem) {
+  .foot .said[data-bottom-bar] {
+    position: fixed;
+    z-index: 5;
+    inset: auto 0 0;
+    padding: 0.625rem var(--spacing-gutter) max(0.625rem, env(safe-area-inset-bottom));
+    background: #fff;
+    color: #12141b;
+    box-shadow: 0 -10px 30px rgb(0 0 0 / 0.4);
+    animation: rises 320ms var(--ease-out-soft);
+  }
+  .desk:has(.said[data-bottom-bar]) .list {
+    padding-bottom: 8rem;
+  }
+}
+@keyframes rises {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (max-width: 39.99rem) {
+  /* Two of them on the smallest phones, and all four when there is room. */
+  .photos {
+    grid-template-columns: repeat(auto-fill, 3.25rem);
+    grid-auto-rows: 100%;
+    justify-content: end;
+    width: calc(100% - 13.25rem);
+  }
+}
+/* Large areas, so that the photos can be seen. */
+@media (min-width: 40rem) {
+  .answers {
+    grid-template-columns: 1fr 1.45fr 1fr;
+  }
+  .answer {
+    align-items: flex-end;
+    justify-content: flex-start;
+    line-height: 1.05;
+    min-height: clamp(6.5rem, 17svh, 9.5rem);
+    padding: 0.875rem 1.125rem;
+    font-size: clamp(1.375rem, 1.95vw, 1.875rem);
+    font-stretch: 84%;
+  }
+  .photos {
+    inset: 2px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-radius: 0.625rem;
+  }
+  /* White words stay easy to read on every photo. */
+  .photos::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgb(12 14 20 / 0.94) 0,
+      rgb(12 14 20 / 0.82) 40%,
+      rgb(12 14 20 / 0) 90%
+    );
+  }
+}
+
+/* Only when the areas are large enough for two lines more. */
+@media (min-width: 48rem) and (max-width: 59.99rem) and (min-height: 44rem),
+  (min-width: 80rem) and (min-height: 44rem) {
+  .hint {
+    position: absolute;
+    top: 0.875rem;
+    left: 1.125rem;
+    display: block;
+    max-width: calc(100% - 4.5rem);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    font-stretch: 100%;
+    line-height: 1.3;
+  }
+}
+
+/* Side by side: the stack fills the screen, and the list scrolls beside it. */
+@media (min-width: 60rem) {
+  .desk {
+    grid-template-columns: minmax(0, 1.85fr) minmax(19rem, 1fr);
+  }
+  .work {
+    position: sticky;
+    top: 0;
+    height: max(calc(100svh - 4rem), 30rem);
+    padding-right: clamp(2rem, 4vw, 4rem);
+    padding-bottom: 1.25rem;
+  }
+  .title {
+    font-size: clamp(2.125rem, 3vw, 3.25rem);
+  }
+  .stack {
+    flex: 1;
+    height: auto;
+    margin: 1.75rem 0 2rem;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    min-height: 4.25rem;
+  }
+  .foot .said {
+    justify-content: start;
+    gap: 1.25rem;
+    font-size: 1.1875rem;
+  }
+  .foot .said:not([data-bottom-bar]) {
+    display: none;
+  }
+  .list {
+    height: max(calc(100svh - 4rem), 30rem);
+    padding-top: 0.5rem;
+    overflow-y: auto;
+  }
+  .listTitle {
+    padding-inline: 1.75rem;
+  }
+  .list button {
+    padding-inline: 1.75rem var(--spacing-gutter);
+  }
+}
+/* The keys are for somebody who has a keyboard. */
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  .answers kbd {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: block;
+  }
+  .withPhotos kbd {
+    background: var(--color-night);
+  }
+  .keys {
+    display: block;
+  }
+}

@@ -1,30 +1,41 @@
 import type { Database } from "@/lib/prisma-client";
-import { normalizeName } from "./normalize";
-import type { IngredientRecord } from "./record";
+import { recordAliases, type IngredientRecord } from "./record";
+import { findTaken } from "./records/taken";
+import { refreshUnknown } from "./records/unknown";
 
-/** All names of a record, without repeats after normalizing. */
-export function recordAliases(record: IngredientRecord) {
-  const aliases = new Map<string, string>();
-  for (const alias of [record.name, ...record.aliases]) {
-    const normalized = normalizeName(alias);
-    if (!aliases.has(normalized)) aliases.set(normalized, alias);
-  }
-  return [...aliases].map(([normalized, alias]) => ({ alias, normalized }));
-}
+export type ImportResult = {
+  added: number;
+  /** Already there, with the same slug. */
+  skipped: number;
+  /** Not added, because another record already has this name or number. */
+  taken: { slug: string; value: string; by: string }[];
+};
 
 /**
  * Adds the records that are not in the database yet. A record that is already
- * there is never changed, because a person may have edited or checked it.
- * Either every new record is added or none.
+ * there is never changed, because a person may have edited or checked it. The
+ * same is true when staff wrote a record with one of these names themselves.
+ * Either every other new record is added or none.
  */
-export async function importRecords(db: Database, records: IngredientRecord[]) {
+export async function importRecords(
+  db: Database,
+  records: IngredientRecord[],
+): Promise<ImportResult> {
   return db.$transaction(async (tx) => {
     const existing = await tx.ingredient.findMany({
       where: { slug: { in: records.map((record) => record.slug) } },
       select: { slug: true },
     });
     const known = new Set(existing.map(({ slug }) => slug));
-    const added = records.filter((record) => !known.has(record.slug));
+    const added: IngredientRecord[] = [];
+    const taken: ImportResult["taken"] = [];
+    const isTaken = await findTaken(tx);
+    for (const record of records) {
+      if (known.has(record.slug)) continue;
+      const answer = isTaken(record, null);
+      if (answer) taken.push({ slug: record.slug, value: answer.value, by: answer.by });
+      else added.push(record);
+    }
 
     const variants = new Map<string, string>();
 
@@ -53,12 +64,15 @@ export async function importRecords(db: Database, records: IngredientRecord[]) {
     }
 
     // Connect variants last, when every record they can point to exists.
+    const left = new Set(taken.map(({ slug }) => slug));
     for (const [slug, general] of variants) {
+      if (left.has(general)) continue;
       await tx.ingredient.update({
         where: { slug },
         data: { variantOf: { connect: { slug: general } } },
       });
     }
-    return { added: added.length, skipped: known.size };
+    if (added.length > 0) await refreshUnknown(tx);
+    return { added: added.length, skipped: known.size, taken };
   });
 }

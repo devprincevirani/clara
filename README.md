@@ -84,7 +84,7 @@ To make your own staff login, open http://localhost:3100/admin/sign-up. It asks 
 | `npm run sample-label` | Makes the picture for the AI test again, after a change of the example label |
 | `npm run pictures` | Makes the small food photos in `public/pictures` from the originals in `design/pictures`. That folder is not in git, so ask the team for it |
 | `npm run db:studio` | Opens the database in your browser |
-| `npm run db:seed` | Adds new starting ingredients. Never changes existing ones |
+| `npm run db:seed` | Adds new starting ingredients. Never changes existing ones, and leaves out a name that staff already used |
 | `npm run db:migrate` | Updates the tables after a change in `schema.prisma`. Restart `npm run dev` after it |
 
 The first browser test run may need `npx playwright install chromium`.
@@ -119,6 +119,22 @@ The first browser test run may need `npx playwright install chromium`.
 ## Ingredient data
 
 Every ingredient has at least one official source, such as FSSAI or Codex (FAO and WHO), with the exact section. New records start as "not checked" and stay that way until a person compares them with the source.
+
+Staff check, change and add records at http://localhost:3100/admin. Names that shoppers looked up and Clara did not know wait there too. The rules:
+
+- A record without a source cannot be checked
+- After any change, a person has to check the record again
+- One name belongs to one record
+- Shoppers see the date of the check, never who did it
+
+Records that staff write exist only in the database, not in `ingredients.json`. Make a backup before you delete or move the database:
+
+```bash
+pg_dump clara > clara-backup.sql                       # saves everything
+createdb clara_copy && psql clara_copy < clara-backup.sql   # puts it into a new database
+```
+
+The backup holds staff logins and locked AI keys, so keep it private and never commit it.
 
 ## Pictures
 

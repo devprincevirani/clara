@@ -16,7 +16,7 @@ afterAll(async () => {
 describe("importRecords", () => {
   it("adds every record with its text, names and sources", async () => {
     const result = await importRecords(db, records);
-    expect(result).toEqual({ added: records.length, skipped: 0 });
+    expect(result).toEqual({ added: records.length, skipped: 0, taken: [] });
 
     const lecithin = await db.ingredient.findUniqueOrThrow({
       where: { slug: "soy-lecithin" },
@@ -47,7 +47,7 @@ describe("importRecords", () => {
     });
 
     const result = await importRecords(db, records);
-    expect(result).toEqual({ added: 0, skipped: records.length });
+    expect(result).toEqual({ added: 0, skipped: records.length, taken: [] });
 
     const sugar = await db.ingredient.findUniqueOrThrow({
       where: { slug: "sugar" },
@@ -56,6 +56,19 @@ describe("importRecords", () => {
       name: "Edited by a person",
       status: "VERIFIED",
     });
+  });
+
+  it("leaves out a record whose name staff have already used", async () => {
+    const [sugar] = records.filter(({ slug }) => slug === "sugar");
+    await importRecords(db, [{ ...sugar!, slug: "written-by-staff" }]);
+
+    const result = await importRecords(db, records);
+    expect(result).toEqual({
+      added: records.length - 1,
+      skipped: 0,
+      taken: [{ slug: "sugar", value: "Sugar", by: "Sugar" }],
+    });
+    expect(await db.ingredient.count({ where: { slug: "sugar" } })).toBe(0);
   });
 
   it("adds nothing when one record is wrong", async () => {

@@ -46,6 +46,18 @@ it("counts the records and the ones that a person has checked", async () => {
   ]);
 });
 
+it("names the first record that nobody has checked, in the order of the names", async () => {
+  expect((await loadOverview(db, "en")).next).toMatchObject({ slug: "acesulfame-potassium" });
+  await check("acesulfame-potassium");
+  expect((await loadOverview(db, "en")).next).toMatchObject({ slug: "aspartame" });
+
+  await db.ingredient.updateMany({
+    data: { status: "VERIFIED", verifiedAt: new Date() },
+  });
+  const all = await loadOverview(db, "en");
+  expect(all).toMatchObject({ total: records.length, checked: records.length, next: null });
+});
+
 it("has every record once, with its name and its sources", async () => {
   const { records: shown } = await loadOverview(db, "en");
   expect(shown.map(({ slug }) => slug).sort()).toEqual(
@@ -69,8 +81,8 @@ it("counts the words Clara did not know, the most seen one first", async () => {
   expect(unknown).toEqual({
     count: 2,
     words: [
-      { word: "Palm oil", times: 2 },
-      { word: "Vanillin", times: 1 },
+      { id: expect.any(String), word: "Palm oil", times: 2 },
+      { id: expect.any(String), word: "Vanillin", times: 1 },
     ],
   });
 });
@@ -83,7 +95,7 @@ it("counts all unknown words, also the ones that are not shown", async () => {
   );
   const { unknown } = await loadOverview(db, "en");
   expect(unknown.count).toBe(12);
-  expect(unknown.words).toHaveLength(5);
+  expect(unknown.words).toHaveLength(3);
 });
 
 it("names the models that read photos, the main one first, and never a key", async () => {

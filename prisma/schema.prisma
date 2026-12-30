@@ -52,6 +52,8 @@ model Ingredient {
   /// UNVERIFIED until a person has compared the record with its sources.
   status            ReviewStatus    @default(UNVERIFIED)
   verifiedAt        DateTime?
+  /// Only staff see who it was. Empty when that person has left the team.
+  verifiedById      String?
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
@@ -60,6 +62,7 @@ model Ingredient {
   variantOfId String?
   variantOf   Ingredient?  @relation("Variants", fields: [variantOfId], references: [id], onDelete: SetNull)
   variants    Ingredient[] @relation("Variants")
+  verifiedBy  User?        @relation(fields: [verifiedById], references: [id], onDelete: SetNull)
 
   texts   IngredientText[]
   aliases IngredientAlias[]
@@ -150,6 +153,7 @@ model User {
 
   sessions Session[]
   accounts Account[]
+  verified Ingredient[]
 }
 
 model Session {

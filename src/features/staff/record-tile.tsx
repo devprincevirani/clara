@@ -11,8 +11,13 @@ import styles from "./start.module.css";
 
 type RecordProps = { record: IngredientDetails };
 
+type TileFrontProps = RecordProps & {
+  /** Names the allergens on the tile. On the wall only its filter does it. */
+  withAllergens?: boolean;
+};
+
 /** What everybody sees first: the photo or the job, and the name. */
-export function TileFront({ record }: RecordProps) {
+export function TileFront({ record, withAllergens = false }: TileFrontProps) {
   const t = useTranslations("staff.wall");
   const tags = useTranslations("result.tags");
   const jobs = useTranslations("additiveClasses");
@@ -34,8 +39,13 @@ export function TileFront({ record }: RecordProps) {
       )}
       <span className={photo ? styles.onPhoto : styles.caption}>
         {record.allergens.length > 0 ? (
-          <span className={styles.allergens}>
-            <Tag tone="notice">{record.allergens.map((g) => groups(g)).join(", ")}</Tag>
+          <span className={withAllergens ? undefined : styles.allergens}>
+            <Tag tone="notice">
+              {withAllergens ? (
+                <span className="sr-only">{tags("allergen")}: </span>
+              ) : null}
+              {record.allergens.map((group) => groups(group)).join(", ")}
+            </Tag>
           </span>
         ) : null}
         {record.status === "VERIFIED" ? (

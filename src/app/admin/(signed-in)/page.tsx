@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { ingredientPhotos } from "@/config/pictures";
 import type { IngredientDetails } from "@/features/ingredients/result";
 import { AiState } from "@/features/staff/ai-state";
+import { NextRecord } from "@/features/staff/next-record";
 import { loadOverview, loadPhotoReaders } from "@/features/staff/overview";
 import { TileBack, TileFront } from "@/features/staff/record-tile";
 import { RecordWall, type WallTile } from "@/features/staff/record-wall";
@@ -20,6 +21,7 @@ const longWall = 24;
 function toTile(record: IngredientDetails): WallTile {
   return {
     id: record.id,
+    slug: record.slug,
     name: record.displayName,
     kinds: [
       "all",
@@ -41,7 +43,7 @@ export default async function StaffHomePage() {
     // Nothing about AI is loaded for somebody who may not manage it.
     can(staff.role, "ai.manage") ? loadPhotoReaders(db) : null,
   ]);
-  const { total, checked, records, unknown } = overview;
+  const { total, checked, records, next, unknown } = overview;
   const hasPhoto = ({ slug }: IngredientDetails) => slug in ingredientPhotos;
   const long = records.length > longWall;
 
@@ -60,8 +62,9 @@ export default async function StaffHomePage() {
           })}
         </p>
       </section>
+      {total > 0 ? <NextRecord record={next} /> : null}
+      <UnknownWords {...unknown} isMain={!next} />
       {readers ? <AiState readers={readers} /> : null}
-      <UnknownWords {...unknown} />
       <StaffTexts of={["wall"]}>
         <RecordWall
           tiles={spread(

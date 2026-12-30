@@ -1,4 +1,4 @@
-import { recordAliases } from "@/features/ingredients/import-records";
+import { recordAliases } from "@/features/ingredients/record";
 import { buildIngredientIndex } from "@/features/ingredients/match";
 import { loadSeedRecords } from "../../prisma/seed/load";
 

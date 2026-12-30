@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, expectNoSidewaysScroll } from "./helpers";
+import { expectAccessible, expectNoSidewaysScroll, explain } from "./helpers";
 import { admin, reviewer, signUpCode } from "./staff-accounts";
 
 /** Attempts are counted for each address, so every test gets its own. */
@@ -10,6 +10,10 @@ test.use({
     await provide({ "x-forwarded-for": `10.${part()}.${part()}.${part()}` });
   },
 });
+
+/** For words that no other test uses. A number could be read as an additive. */
+const randomLetters = () =>
+  Array.from({ length: 9 }, () => String.fromCharCode(97 + randomInt(26))).join("");
 
 /** Not the button beside it, which is called "Show password". */
 const passwordField = (page: Page) => page.getByLabel("Password", { exact: true });
@@ -146,10 +150,12 @@ test("guessing passwords is stopped", async ({ page }) => {
 });
 
 test("the start page shows every record and who reads photos", async ({ page }) => {
+  // So there is at least one word that Clara does not know.
+  await explain(page, `Salt, Testword ${randomLetters()}`);
   await signIn(page, admin);
   await page.goto("/admin");
   await expect(page.getByText(/^\d+ of \d+ ingredients checked by a person$/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Clara did not know|No unknown words/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /\d+ words? Clara did not know$/ })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
 
@@ -178,11 +184,55 @@ test("the start page shows every record and who reads photos", async ({ page }) 
   const back = wall.getByRole("group", { name: "Milk solids" });
   await expect(back).toContainText("Allergen: Milk");
   await expect(back).toContainText("Not checked yet");
+  await expect(back.getByRole("link", { name: "Open this record" })).toBeFocused();
+  // A click on its text is no reason to close it.
+  await back.getByText("Allergen: Milk").click();
+  await expect(back.getByRole("link", { name: "Open this record" })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
   await page.keyboard.press("Escape");
   await expect(back).toHaveCount(0);
   await expect(tile).toBeFocused();
+});
+
+test("every part of the start page leads to its work", async ({ page }) => {
+  const word = `Testword ${randomLetters()}`;
+  await explain(page, `Salt, ${word}`);
+  await signIn(page, reviewer);
+  await page.goto("/admin");
+
+  // Which record or word comes first can change while other tests run.
+  const next = page.getByRole("link", { name: "Check the next one" });
+  await expect(next).toHaveAttribute("href", /^\/admin\/records\/[a-z0-9-]+$/);
+  await expect(next).toBeInViewport();
+  await expect(page.getByRole("link", { name: "New record" })).toHaveAttribute(
+    "href",
+    "/admin/records/new",
+  );
+  const words = page
+    .getByRole("listitem")
+    .getByRole("link", { name: / \d+ times?$/ });
+  await expect(words.first()).toHaveAttribute("href", /^\/admin\/unknown\?word=[0-9a-f-]{36}$/);
+  expect(await words.count()).toBeLessThanOrEqual(3);
+
+  const wall = page.getByRole("region", { name: "Ingredient records" });
+  await wall.getByRole("listitem").filter({ hasText: "Peanut" }).getByRole("button").click();
+  await wall.getByRole("link", { name: "Open this record" }).click();
+  await expect(page).toHaveURL(/\/admin\/records\/peanut$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Peanut" })).toBeVisible();
+
+  await page.goto("/admin");
+  await page.getByRole("link", { name: "Answer these words" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Clara did not know$/ })).toBeVisible();
+  const top = page.getByRole("heading", { level: 2, name: word });
+  await page.getByRole("region", { name: "All of them" }).getByRole("button", { name: word }).click();
+  await expect(top).toBeVisible();
+
+  // A link to one word, as on the start page, puts this word on top at once.
+  const write = page.getByRole("link", { name: "Write a record" });
+  const id = new URL((await write.getAttribute("href"))!, page.url()).searchParams.get("word");
+  await page.goto(`/admin/unknown?word=${id}`);
+  await expect(top).toBeVisible();
 });
 
 test("a reviewer sees the start page without anything about AI", async ({ page }) => {

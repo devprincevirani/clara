@@ -33,6 +33,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: [["list"]],
+  // Long tests came close to 30 seconds when all browsers work at once.
+  timeout: 60_000,
   use: {
     baseURL: `http://localhost:${port}`,
     // Every step of a failed test, but no film: our screens always move, and

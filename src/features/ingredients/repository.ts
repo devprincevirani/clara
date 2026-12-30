@@ -1,11 +1,11 @@
 import type { AdditiveClass } from "@/config/additive-classes";
 import { routing } from "@/i18n/routing";
-import type { Database } from "@/lib/prisma-client";
+import type { Database, Transaction } from "@/lib/prisma-client";
 import { buildIngredientIndex } from "./match";
 import type { IngredientDetails } from "./result";
 
 /** Loads what matching needs from every record. */
-export async function loadIngredientIndex(db: Database) {
+export async function loadIngredientIndex(db: Database | Transaction) {
   const records = await db.ingredient.findMany({
     select: {
       id: true,

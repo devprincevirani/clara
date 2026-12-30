@@ -25,9 +25,13 @@ src/generated/
 # Label photos used for local accuracy tests
 tests/reading-accuracy/photos/
 
+# Database backups. They hold logins and locked keys
+*backup*.sql
+
 # System and logs
 .DS_Store
 *.log
 
 # Design sources: original photos, the preview, and picture tools
 design/
+.neon

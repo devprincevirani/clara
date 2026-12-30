@@ -5,45 +5,58 @@ import type { IngredientDetails } from "@/features/ingredients/result";
 import type { Database } from "@/lib/prisma-client";
 
 /** How many of the words that Clara did not know the start page shows. */
-const mostSeen = 5;
+const mostSeen = 3;
 
 export type Overview = {
   /** All records, and how many of them a person has checked. */
   total: number;
   checked: number;
   records: IngredientDetails[];
+  /** The first record that nobody has checked. Null: all are checked. */
+  next: IngredientDetails | null;
   /** Words from labels that nobody has dealt with yet. */
-  unknown: { count: number; words: { word: string; times: number }[] };
+  unknown: { count: number; words: { id: string; word: string; times: number }[] };
 };
 
-/** The numbers and records of the start page, for every staff member. */
-export async function loadOverview(db: Database, locale: string): Promise<Overview> {
-  const [all, checked, unknownCount, words] = await Promise.all([
-    db.ingredient.findMany({ select: { id: true } }),
-    db.ingredient.count({ where: { status: "VERIFIED" } }),
-    db.unknownIngredient.count({ where: { status: "NEW" } }),
-    db.unknownIngredient.findMany({
-      where: { status: "NEW" },
-      orderBy: [{ timesSeen: "desc" }, { lastSeenAt: "desc" }, { id: "asc" }],
-      take: mostSeen,
-      select: { sample: true, timesSeen: true },
-    }),
-  ]);
+/** Every record as shoppers read it, in the order in which staff check them. */
+export async function loadAllRecords(db: Database, locale: string) {
+  const all = await db.ingredient.findMany({ select: { id: true } });
   const details = await loadIngredientDetails(
     db,
     all.map(({ id }) => id),
     locale,
   );
+  return Object.values(details).sort((a, b) =>
+    a.displayName.localeCompare(b.displayName, locale),
+  );
+}
+
+/** The numbers and records of the start page, for every staff member. */
+export async function loadOverview(db: Database, locale: string): Promise<Overview> {
+  const [records, unknownCount, words] = await Promise.all([
+    loadAllRecords(db, locale),
+    db.unknownIngredient.count({ where: { status: "NEW" } }),
+    db.unknownIngredient.findMany({
+      where: { status: "NEW" },
+      orderBy: [{ timesSeen: "desc" }, { lastSeenAt: "desc" }, { id: "asc" }],
+      take: mostSeen,
+      select: { id: true, sample: true, timesSeen: true },
+    }),
+  ]);
+  const waiting = records.filter(({ status }) => status !== "VERIFIED");
 
   return {
-    total: all.length,
-    checked,
-    records: Object.values(details).sort((a, b) =>
-      a.displayName.localeCompare(b.displayName, locale),
-    ),
+    total: records.length,
+    checked: records.length - waiting.length,
+    records,
+    next: waiting[0] ?? null,
     unknown: {
       count: unknownCount,
-      words: words.map(({ sample, timesSeen }) => ({ word: sample, times: timesSeen })),
+      words: words.map(({ id, sample, timesSeen }) => ({
+        id,
+        word: sample,
+        times: timesSeen,
+      })),
     },
   };
 }

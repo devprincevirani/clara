@@ -13,5 +13,12 @@ export const officialSources = [
     publisher: "Codex Alimentarius (FAO and WHO)",
     title: "General Standard for Food Additives database",
     url: "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list",
+    /** Each additive has a page of its own, so a source needs that address. */
+    ownPages: true,
+  },
+  {
+    publisher: "JECFA (FAO and WHO)",
+    title: "Caramel colours, FAO JECFA Monographs 11 (2011)",
+    url: "https://www.fao.org/fileadmin/user_upload/jecfa_additives/docs/monograph11/additive-102-m11.pdf",
   },
 ] as const;

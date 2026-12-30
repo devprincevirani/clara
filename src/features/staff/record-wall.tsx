@@ -1,6 +1,8 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import {
   useLayoutEffect,
   useRef,
@@ -8,6 +10,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { site } from "@/config/site";
 import { useCalm } from "@/lib/use-calm";
 import styles from "./start.module.css";
 import { TurnedTile, type Place } from "./turned-tile";
@@ -18,6 +21,7 @@ type Kind = (typeof kinds)[number];
 
 export type WallTile = {
   id: string;
+  slug: string;
   name: string;
   kinds: Kind[];
   front: ReactNode;
@@ -110,18 +114,24 @@ export function RecordWall({ tiles, long }: RecordWallProps) {
   const turned = shown.find(({ id }) => id === open?.id);
   return (
     <section aria-label={t("title")} className={styles.records}>
-      <div role="group" aria-label={t("choose")} className={styles.choices}>
-        {kinds.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={value === kind}
-            onClick={() => choose(value)}
-          >
-            {t(`kinds.${value}`)}{" "}
-            <span>{tiles.filter((tile) => tile.kinds.includes(value)).length}</span>
-          </button>
-        ))}
+      <div className={styles.choices}>
+        <div role="group" aria-label={t("choose")}>
+          {kinds.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={value === kind}
+              onClick={() => choose(value)}
+            >
+              {t(`kinds.${value}`)}{" "}
+              <span>{tiles.filter((tile) => tile.kinds.includes(value)).length}</span>
+            </button>
+          ))}
+        </div>
+        <Link href={site.links.recordNew}>
+          <Plus aria-hidden strokeWidth={2.6} />
+          {t("new")}
+        </Link>
       </div>
       {shown.length === 0 ? <p className={styles.none}>{t("none")}</p> : null}
       <div className={styles.hold}>
@@ -156,6 +166,7 @@ export function RecordWall({ tiles, long }: RecordWallProps) {
             place={open.place}
             front={turned.front}
             back={turned.back}
+            open={{ href: site.links.record(turned.slug), label: t("open") }}
             closeLabel={t("turnBack")}
             onClosed={(giveFocus) => {
               if (giveFocus) focusNext.current = open.id;

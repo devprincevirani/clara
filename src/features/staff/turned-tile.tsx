@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useCalm } from "@/lib/use-calm";
@@ -13,6 +14,8 @@ type TurnedTileProps = {
   place: Place;
   front: ReactNode;
   back: ReactNode;
+  /** The page of the record, where somebody checks or changes it. */
+  open: { href: string; label: string };
   closeLabel: string;
   /** "giveFocus" is false when somebody has already gone on to something else. */
   onClosed: (giveFocus: boolean) => void;
@@ -33,6 +36,7 @@ export function TurnedTile({
   place,
   front,
   back,
+  open,
   closeLabel,
   onClosed,
 }: TurnedTileProps) {
@@ -71,7 +75,7 @@ export function TurnedTile({
         timing,
       ),
     ];
-    node.querySelector("button")?.focus({ preventScroll: true });
+    node.querySelector("a")?.focus({ preventScroll: true });
     node.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
     return () => moves.current.forEach((move) => move.cancel());
   }, [place, calm]);
@@ -92,6 +96,9 @@ export function TurnedTile({
       ref={card}
       role="group"
       aria-label={name}
+      // Safari gives a pressed link no focus. This keeps it inside the tile,
+      // so that the tile does not close before the link opens.
+      tabIndex={-1}
       className={styles.card}
       onKeyDown={(event) => event.key === "Escape" && close(true)}
       onBlur={(event) => {
@@ -106,9 +113,14 @@ export function TurnedTile({
         </div>
         <div className={styles.cardBack}>
           {back}
-          <Button variant="secondary" onClick={() => close(true)}>
-            {closeLabel}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link href={open.href}>{open.label}</Link>
+            </Button>
+            <Button variant="secondary" onClick={() => close(true)}>
+              {closeLabel}
+            </Button>
+          </div>
         </div>
       </div>
     </div>

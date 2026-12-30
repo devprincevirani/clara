@@ -6,6 +6,12 @@
       "url": "https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf",
       "accessedAt": "2026-12-29"
     },
+    "jecfa-caramel": {
+      "publisher": "JECFA (FAO and WHO)",
+      "title": "Caramel colours, FAO JECFA Monographs 11 (2011)",
+      "url": "https://www.fao.org/fileadmin/user_upload/jecfa_additives/docs/monograph11/additive-102-m11.pdf",
+      "accessedAt": "2026-12-30"
+    },
     "codex-gsfa": {
       "publisher": "Codex Alimentarius (FAO and WHO)",
       "title": "General Standard for Food Additives database",
@@ -248,7 +254,7 @@
           "displayName": "Caramel IV (sulphite ammonia caramel)",
           "explanation": "A brown food colour. It is one of several types of caramel colour, and each type has its own number.",
           "purpose": "Adds colour to the food, or brings back colour that was lost.",
-          "caution": null
+          "caution": "It is made with sulphites, and a small amount can stay in it. The pack must declare sulphite when the food has 10 mg or more in each kg."
         }
       },
       "sources": [
@@ -256,6 +262,14 @@
           "document": "codex-gsfa",
           "url": "https://codex.fao.org/codex-texts/codex-online-databases/gsfa/food-additives-list/food-additive-details?additiveId=247ae6b8-249a-f111-b8dc-70a8a5613865",
           "section": "Caramel IV - sulfite ammonia caramel, INS 150d"
+        },
+        {
+          "document": "jecfa-caramel",
+          "section": "Definition, Class IV, and Purity, Sulfur dioxide"
+        },
+        {
+          "document": "fssai-labelling",
+          "section": "Regulation 5(14)(viii)"
         }
       ]
     },

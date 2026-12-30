@@ -1,0 +1,232 @@
+/*
+ * One record as a card: the picture above the words, or beside them when the
+ * card is wide. It asks for its own width, because it also stands in the form.
+ */
+.holder {
+  display: grid;
+  height: 100%;
+  container: card / inline-size;
+}
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background: #fff;
+}
+.picture {
+  position: relative;
+  min-height: var(--picture, clamp(10.5rem, 62svh - 13.5rem, 24rem));
+  overflow: hidden;
+  background: var(--color-slate);
+  color: #fff;
+}
+.note {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  max-width: 100%;
+  padding: 0.4375rem 0.875rem 0.4375rem 1.25rem;
+  background: var(--color-night);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* No photo: its jobs and its number, so large that they fill the picture. */
+.poster {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  background: #dcdfe5;
+  color: var(--color-tag-ink);
+}
+.poster > div {
+  --side: 1.25rem;
+  --smallest: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  /* A long card goes on below the screen, but the number is seen at once. */
+  height: min(100cqh, 100svh - 12.5rem);
+  padding: calc(var(--side) - 0.125rem) var(--side) 0;
+  overflow: hidden;
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.02em;
+}
+.poster p {
+  --room: 100cqh - 3rem;
+  font-size: clamp(
+    var(--smallest),
+    min((100cqw - var(--side) * 2) * 1.95 / var(--longest), (var(--room)) / var(--lines)),
+    8.5rem
+  );
+  line-height: 0.92;
+  overflow-wrap: anywhere;
+}
+.poster p + p {
+  margin-top: 0.16em;
+}
+.poster:has(.number) p {
+  --room: min(100cqh, 100svh - 12.5rem) * 0.56 - 2.5rem;
+}
+.poster .number {
+  margin-top: auto;
+  font-size: min((100cqw - var(--side) * 2) / (var(--digits) * 0.5), min(42cqh, 34svh));
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* A small tile, where a long word would not fit in one line. */
+@container (max-width: 10rem) {
+  .poster > div {
+    --side: 0.625rem;
+    --smallest: 0.875rem;
+  }
+}
+
+/* The words. */
+.words {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.words > * {
+  margin-inline: 1.25rem;
+}
+.name {
+  margin-top: 1.25rem;
+  font-size: clamp(1.75rem, (100cqw - 2.5rem) * 1.9 / var(--longest), 6rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.92;
+  letter-spacing: -0.022em;
+  outline: none;
+}
+.name[data-empty] {
+  color: var(--color-control);
+}
+.name span {
+  display: block;
+  margin-top: 0.4375rem;
+  color: var(--color-ink-soft);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  font-stretch: 88%;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.name span::first-letter {
+  text-transform: uppercase;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.875rem;
+}
+
+.allergen {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  margin-top: 1rem;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-notice);
+}
+.allergen > :first-child {
+  position: relative;
+  min-height: 6.5rem;
+}
+.allergen > :last-child {
+  padding: 0.75rem 1rem 0.8125rem;
+  line-height: 1.35;
+}
+.allergen p:first-child {
+  font-weight: 700;
+}
+.allergen .group {
+  margin-bottom: 0.25rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
+.facts {
+  margin-top: 1rem;
+  padding-bottom: 1.125rem;
+}
+.facts > div {
+  padding: 0.75rem 0 0.8125rem;
+  border-top: 1px solid var(--color-line);
+}
+.words dt {
+  font-size: 1.375rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+}
+.words dd {
+  margin-top: 0.1875rem;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+.empty dd {
+  color: var(--color-ink-soft);
+}
+.facts > .caution {
+  margin-block: 0.125rem 0.875rem;
+  padding: 0.75rem 1rem 0.875rem;
+  border: 2px solid var(--color-notice-line);
+  border-radius: var(--radius-panel);
+}
+.facts > .caution + div {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Only for staff: on its own ground at the end of the card. */
+.words > .staff {
+  display: grid;
+  gap: 0.75rem;
+  margin: auto 0 0;
+  padding: 1rem 1.25rem 1.125rem;
+  background: var(--color-surface);
+}
+.staff dt {
+  font-size: 1.125rem;
+}
+.staff dd {
+  margin-top: 0.125rem;
+  font-size: 1.0625rem;
+}
+
+@container card (min-width: 46rem) {
+  .card {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  }
+  .picture {
+    min-height: 0;
+  }
+  .words > *,
+  .words > .staff {
+    margin-inline: 0;
+    padding-inline: 1.75rem;
+  }
+  .words > .allergen {
+    margin-inline: 1.75rem;
+    padding: 0;
+  }
+  .words > .tags {
+    padding-inline: 1.75rem;
+  }
+}

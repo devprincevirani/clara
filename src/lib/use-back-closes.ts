@@ -26,6 +26,7 @@ export function useBackCloses(open: boolean, close: () => void) {
       // Next.js adds its own data to this entry, so its router keeps working.
       window.history.pushState({ [marker]: true }, "");
     }
+    const address = window.location.href;
     let wentBack = false;
     const listener = () => {
       wentBack = true;
@@ -41,7 +42,10 @@ export function useBackCloses(open: boolean, close: () => void) {
       // another page has made a new entry, and that one stays.
       removal = setTimeout(() => {
         removal = undefined;
-        if (!window.history.state?.[marker]) return scrollByItself(true);
+        // Next.js drops our mark when a server action refreshes the page.
+        const isOurs =
+          window.history.state?.[marker] || window.location.href === address;
+        if (!isOurs) return scrollByItself(true);
         const done = () => requestAnimationFrame(() => scrollByItself(true));
         window.addEventListener("popstate", done, { once: true });
         window.history.back();

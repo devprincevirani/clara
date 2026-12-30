@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { officialSources } from "@/config/sources";
-import { recordAliases } from "@/features/ingredients/import-records";
-import { ingredientRecordSchema } from "@/features/ingredients/record";
+import { ingredientRecordSchema, recordAliases } from "@/features/ingredients/record";
 import { loadSeedRecords } from "../../prisma/seed/load";
 
 const records = loadSeedRecords();
@@ -43,6 +42,7 @@ describe("starting ingredients", () => {
     );
     expect([...new Set(hosts)].sort()).toEqual([
       "codex.fao.org",
+      "www.fao.org",
       "www.fssai.gov.in",
     ]);
   });
