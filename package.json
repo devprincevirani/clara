@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev --port 3100",
     "build": "next build",
+    "build:vercel": "prisma migrate deploy && tsx prisma/seed.ts --only-if-empty && next build",
     "start": "next start --port 3100",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",

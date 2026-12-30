@@ -73,6 +73,7 @@ To make your own staff login, open http://localhost:3100/admin/sign-up. It asks 
 |---|---|
 | `npm run dev` | Runs the app while you work on it |
 | `npm run build` | Builds the app for release |
+| `npm run build:vercel` | What Vercel runs: updates the tables, fills an empty database, builds the app |
 | `npm run lint` | Checks code style and common mistakes |
 | `npm run typecheck` | Checks types |
 | `npm test` | Runs the logic tests |
@@ -88,6 +89,28 @@ To make your own staff login, open http://localhost:3100/admin/sign-up. It asks 
 | `npm run db:migrate` | Updates the tables after a change in `schema.prisma`. Restart `npm run dev` after it |
 
 The first browser test run may need `npx playwright install chromium`.
+
+## Hosting on Vercel and Neon
+
+`vercel.json` holds the settings, so you only connect the repository. Every change on the `main` branch goes online. Each time, Vercel updates the tables, adds the starting ingredients if the database is still empty, and builds the app. It runs in Singapore, close to the database.
+
+1. Create a project at https://neon.com in the region AWS Asia Pacific (Singapore).
+2. At https://vercel.com/new, import this repository.
+3. Before the first deploy, add these environment variables for Production:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | The pooled address from Neon |
+| `DATABASE_URL_UNPOOLED` | The direct address from Neon. Only changes of the tables use it |
+| `AUTH_SECRET` | A new one: `openssl rand -base64 32` |
+| `ENCRYPTION_KEY` | Another new one: `openssl rand -base64 32` |
+| `SIGN_UP_CODE` | A new code with at least 12 characters |
+
+4. Deploy, then open `/admin/sign-up` on the new address and make your staff login.
+
+Use other secrets than on your computer. `APP_URL` is not needed, because Vercel knows the address. After you add your own domain, deploy again.
+
+Do not add an AI key online yet: Clara has no limit for photos per visitor, so strangers could spend your AI money. Without a key, typed lists work and photos stay off.
 
 ## Where to change things
 

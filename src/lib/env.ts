@@ -21,5 +21,11 @@ const envSchema = z.object({
   OPENAI_BASE_URL: z.url().optional(),
 });
 
-/** Settings from .env. Stops with a clear error when one is missing. */
-export const env = envSchema.parse(process.env);
+/** Vercel knows the address itself, also when you add your own domain later. */
+const vercelAddress = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
+/** Settings from .env or the hosting. Stops with a clear error when one is missing. */
+export const env = envSchema.parse({
+  ...process.env,
+  APP_URL: process.env.APP_URL || (vercelAddress && `https://${vercelAddress}`),
+});

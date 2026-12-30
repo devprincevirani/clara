@@ -3,6 +3,12 @@ import { recordAliases, type IngredientRecord } from "./record";
 import { findTaken } from "./records/taken";
 import { refreshUnknown } from "./records/unknown";
 
+/**
+ * Prisma stops after 5 seconds. From a computer far from the database every
+ * message takes a moment, and this import sends more than a hundred.
+ */
+const patience = { maxWait: 10_000, timeout: 60_000 };
+
 export type ImportResult = {
   added: number;
   /** Already there, with the same slug. */
@@ -74,5 +80,5 @@ export async function importRecords(
     }
     if (added.length > 0) await refreshUnknown(tx);
     return { added: added.length, skipped: known.size, taken };
-  });
+  }, patience);
 }

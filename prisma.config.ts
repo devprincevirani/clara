@@ -11,6 +11,7 @@ export default defineConfig({
   },
   datasource: {
     // Empty is fine for "prisma generate", which does not open the database.
-    url: process.env.DATABASE_URL ?? "",
+    // Neon has two addresses. Changing tables needs the direct one.
+    url: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || "",
   },
 });
