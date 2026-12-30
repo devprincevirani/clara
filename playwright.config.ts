@@ -8,6 +8,15 @@ const fakeAiPort = 3191;
 const newSecret = () => randomBytes(32).toString("base64");
 const chrome = devices["Desktop Chrome"];
 
+/**
+ * The test browser draws with the processor, which is very slow for screens
+ * that move. On a Mac it can use the graphics chip, as a real browser does.
+ */
+const drawing =
+  process.platform === "darwin"
+    ? { args: ["--enable-gpu", "--use-angle=metal", "--ignore-gpu-blocklist"] }
+    : {};
+
 /** The four widths every screen must work at. */
 const screens = [
   { name: "phone-small", width: 320, height: 640, touch: true },
@@ -26,7 +35,10 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: `http://localhost:${port}`,
-    trace: "retain-on-failure",
+    // Every step of a failed test, but no film: our screens always move, and
+    // filming them made the computer so slow that other tests failed.
+    trace: { mode: "retain-on-failure", screenshots: false },
+    launchOptions: drawing,
   },
   projects: [
     ...screens.map(({ name, width, height, touch }) => ({

@@ -1,15 +1,76 @@
-import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
-import { PageIntro } from "@/components/layout/page-intro";
-import { site } from "@/config/site";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { CSSProperties } from "react";
+import { ingredientPhotos } from "@/config/pictures";
+import type { IngredientDetails } from "@/features/ingredients/result";
+import { AiState } from "@/features/staff/ai-state";
+import { loadOverview, loadPhotoReaders } from "@/features/staff/overview";
+import { TileBack, TileFront } from "@/features/staff/record-tile";
+import { RecordWall, type WallTile } from "@/features/staff/record-wall";
 import { requireStaff } from "@/features/staff/session";
+import { StaffTexts } from "@/features/staff/staff-texts";
+import styles from "@/features/staff/start.module.css";
+import { UnknownWords } from "@/features/staff/unknown-words";
+import { spread } from "@/features/staff/wall-layout";
+import { db } from "@/lib/db";
 import { can } from "@/lib/permissions";
 
-/** Opens the first screen that this person may use. */
+/** More records than this do not fit beside the numbers. */
+const longWall = 24;
+
+function toTile(record: IngredientDetails): WallTile {
+  return {
+    id: record.id,
+    name: record.displayName,
+    kinds: [
+      "all",
+      record.kind === "ADDITIVE" ? "additive" : "food",
+      ...(record.allergens.length > 0 ? (["allergen"] as const) : []),
+      ...(record.status === "VERIFIED" ? [] : (["unchecked"] as const)),
+    ],
+    front: <TileFront record={record} />,
+    back: <TileBack record={record} />,
+  };
+}
+
+/** The start page: how far the work is, and what comes next. */
 export default async function StaffHomePage() {
   const staff = await requireStaff();
-  if (can(staff.role, "ai.manage")) redirect(site.links.aiSettings);
+  const [t, overview, readers] = await Promise.all([
+    getTranslations("staff.home"),
+    loadOverview(db, await getLocale()),
+    // Nothing about AI is loaded for somebody who may not manage it.
+    can(staff.role, "ai.manage") ? loadPhotoReaders(db) : null,
+  ]);
+  const { total, checked, records, unknown } = overview;
+  const hasPhoto = ({ slug }: IngredientDetails) => slug in ingredientPhotos;
+  const long = records.length > longWall;
 
-  const t = await getTranslations("staff.home");
-  return <PageIntro title={t("title", { name: staff.name })} body={t("empty")} />;
+  return (
+    <div className={styles.start} data-long={long}>
+      <section className={styles.checked}>
+        <h1 className="text-[1.875rem] leading-tight">
+          {t("title", { name: staff.name })}
+        </h1>
+        <p style={{ "--letters": `${checked} of ${total}`.length } as CSSProperties}>
+          {t.rich("checked", {
+            checked,
+            total,
+            big: (chunks) => <span className={styles.big}>{chunks}</span>,
+            by: (chunks) => <span className={styles.by}>{chunks}</span>,
+          })}
+        </p>
+      </section>
+      {readers ? <AiState readers={readers} /> : null}
+      <UnknownWords {...unknown} />
+      <StaffTexts of={["wall"]}>
+        <RecordWall
+          tiles={spread(
+            records.filter(hasPhoto),
+            records.filter((record) => !hasPhoto(record)),
+          ).map(toTile)}
+          long={long}
+        />
+      </StaffTexts>
+    </div>
+  );
 }

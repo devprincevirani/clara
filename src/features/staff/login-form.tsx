@@ -3,11 +3,13 @@
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { ErrorText, Field } from "@/components/ui/field";
 import { site } from "@/config/site";
 import { useReady } from "@/lib/use-ready";
+import { looksLikeEmail } from "./looks-like-email";
+import { PasswordInput } from "./password-input";
 
-type Problem = "wrong" | "wait" | "failed";
+type Problem = "email" | "password" | "wrong" | "wait" | "failed";
 
 async function signIn(email: string, password: string): Promise<Problem | null> {
   try {
@@ -32,9 +34,21 @@ export function LoginForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
+    const fields = event.currentTarget.elements;
     const form = new FormData(event.currentTarget);
+    const email = String(form.get("email")).trim();
+    const password = String(form.get("password"));
+
+    const missing = !looksLikeEmail(email) ? "email" : !password ? "password" : null;
+    if (missing) {
+      setProblem(missing);
+      (fields.namedItem(missing) as HTMLInputElement).focus();
+      return;
+    }
+
     setPending(true);
-    const result = await signIn(String(form.get("email")), String(form.get("password")));
+    const result = await signIn(email, password);
     if (result) {
       setProblem(result);
       setPending(false);
@@ -44,35 +58,51 @@ export function LoginForm() {
     window.location.assign(site.links.staff);
   }
 
+  const atPassword = problem === "wrong" || problem === "password";
   return (
-    <form method="post" onSubmit={submit} className="max-w-md space-y-5">
-      <Field name="email" label={t("email")}>
+    // "post", so that a password can never get into the address.
+    <form method="post" noValidate={ready} onSubmit={submit} className="grid gap-5">
+      <Field
+        name="email"
+        label={t("email")}
+        error={problem === "email" ? t("emailMissing") : null}
+      >
         {(props) => (
-          <input {...props} type="email" autoComplete="username" required />
+          <input
+            {...props}
+            type="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+          />
         )}
       </Field>
       <Field
         name="password"
         label={t("password")}
-        error={problem ? t(problem) : null}
+        error={atPassword ? t(problem === "wrong" ? "wrong" : "passwordMissing") : null}
       >
         {(props) => (
-          <input
-            {...props}
-            type="password"
-            autoComplete="current-password"
-            required
-          />
+          <PasswordInput {...props} autoComplete="current-password" required />
         )}
       </Field>
-      <Button
-        type="submit"
-        size="large"
-        disabled={!ready || pending}
-        className="w-full sm:w-auto"
-      >
-        {pending ? t("pending") : t("submit")}
-      </Button>
+      <div>
+        {problem === "wait" || problem === "failed" ? (
+          <div className="mb-4">
+            <ErrorText>{t(problem)}</ErrorText>
+          </div>
+        ) : null}
+        <Button
+          type="submit"
+          size="large"
+          disabled={!ready}
+          aria-disabled={pending || undefined}
+          className="w-full aria-disabled:opacity-60"
+        >
+          <span aria-live="polite">{pending ? t("pending") : t("submit")}</span>
+        </Button>
+      </div>
     </form>
   );
 }

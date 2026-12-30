@@ -1,45 +1,100 @@
 import { useFormatter, useTranslations } from "next-intl";
-import { Notice } from "@/components/ui/notice";
+import type { ReactNode } from "react";
+import type { AllergenGroup } from "@/generated/prisma/enums";
+import { AllergenPicture } from "@/features/pictures/allergen-picture";
+import { cn } from "@/lib/cn";
 import { usePhotoNotes } from "../label-store";
+import type { FilteredItems } from "./filters";
 import { useResult } from "./result-context";
+import styles from "./result.module.css";
 
-export function AllergenNotice() {
+type GroupProps = { group: AllergenGroup; onOpen?: () => void; children: ReactNode };
+
+/** One allergen: the food behind it, its name and where the label names it. */
+function Group({ group, onOpen, children }: GroupProps) {
+  const groupName = useTranslations("allergenGroups");
+  const name = groupName(group);
+
+  return (
+    <li className={cn(styles.group, onOpen && styles.opens)}>
+      <span className={styles.food}>
+        <AllergenPicture group={group} eager />
+      </span>
+      <div>
+        <h3>
+          {onOpen ? (
+            <button type="button" aria-haspopup="dialog" onClick={onOpen}>
+              {name}
+            </button>
+          ) : (
+            name
+          )}
+        </h3>
+        <p>{children}</p>
+      </div>
+    </li>
+  );
+}
+
+/** Always the first thing after the title, whatever we found. */
+export function AllergenNotice({ items }: { items: FilteredItems }) {
   const t = useTranslations("result.allergens");
   const groupName = useTranslations("allergenGroups");
   const format = useFormatter();
-  const { result } = useResult();
+  const { result, open } = useResult();
   const { present, possible } = result.allergens;
   const notes = usePhotoNotes();
   const lineMissing =
     notes && !notes.checked && !result.statements.some(({ kind }) => kind === "contains");
-  const unsure = result.unknown.length + result.toCheck.length;
+  const unsure = items.unknown.length + items.check.length;
 
   return (
-    <Notice title={t("title")}>
-      {present.length === 0 ? <p>{t("noneFound")}</p> : null}
-      <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-        {present.map(({ group, foundIn }) => (
-          <li key={group}>
-            <strong className="block text-xl font-bold">{groupName(group)}</strong>
-            {foundIn.length > 0
-              ? t("foundIn", { names: format.list(foundIn) })
-              : t("declaredOnly")}
-          </li>
-        ))}
-      </ul>
-      {possible.length > 0 ? (
-        <p className="mt-3">
-          {t("possible", {
-            names: format.list(possible.map((group) => groupName(group))),
+    <section className={styles.allergens}>
+      <header>
+        <h2>{t("title")}</h2>
+        <p>{t("always")}</p>
+      </header>
+      {present.length === 0 ? (
+        <p className={styles.none}>{t("noneFound")}</p>
+      ) : (
+        <ul className={styles.groups} data-count={Math.min(present.length, 4)}>
+          {present.map(({ group, foundIn }) => {
+            const first = items.allergens.find((item) => item.allergens.includes(group));
+            return (
+              <Group
+                key={group}
+                group={group}
+                onOpen={first ? () => open(first) : undefined}
+              >
+                {foundIn.length > 0
+                  ? t("foundIn", { names: format.list(foundIn) })
+                  : t("declaredOnly")}
+              </Group>
+            );
           })}
-        </p>
-      ) : null}
-      {lineMissing ? <p className="mt-3">{t("lineMissing")}</p> : null}
-      {unsure > 0 ? (
-        <p className="mt-3">{t("unsure", { count: unsure })}</p>
-      ) : null}
-      <p className="mt-4 text-lg font-bold">{t("always")}</p>
-      <p className="mt-1 text-base">{t("scope")}</p>
-    </Notice>
+        </ul>
+      )}
+      <div className={styles.more}>
+        {possible.length > 0 ? (
+          <div className={styles.possible}>
+            {possible.map((group) => (
+              <span key={group}>
+                <AllergenPicture group={group} crop="thumb" eager />
+              </span>
+            ))}
+            <p>
+              {t("possible", {
+                // Not "and": some names have an "and" themselves.
+                names: format.list(possible.map((group) => groupName(group)), {
+                  type: "unit",
+                }),
+              })}
+            </p>
+          </div>
+        ) : null}
+        {lineMissing ? <p>{t("lineMissing")}</p> : null}
+        {unsure > 0 ? <p>{t("unsure", { count: unsure })}</p> : null}
+      </div>
+    </section>
   );
 }

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { listPlatforms, listRoute } from "@/features/ai/repository";
-import { ModelsInUse } from "@/features/ai/settings/models-in-use";
+import { PhotoWay } from "@/features/ai/settings/photo-way";
 import { PlatformList } from "@/features/ai/settings/platform-list";
-import { Screen } from "@/features/ai/settings/screen";
 import { requireStaff } from "@/features/staff/session";
 import { db } from "@/lib/db";
 
@@ -21,9 +20,15 @@ export default async function AiSettingsPage() {
   ]);
 
   return (
-    <Screen title={t("title")} intro={t("intro")}>
-      <ModelsInUse route={route} />
+    <div data-night-page>
+      <div className="grid items-center gap-x-[4vw] gap-y-3 px-gutter pt-1 lg:grid-cols-[auto_minmax(0,1fr)]">
+        <h1 className="text-title max-sm:text-[2.875rem]">{t("title")}</h1>
+        <p className="max-w-xl text-[1.1875rem] leading-normal text-ink-soft">
+          {t("intro")}
+        </p>
+      </div>
+      <PhotoWay route={route} platforms={platforms} />
       <PlatformList platforms={platforms} />
-    </Screen>
+    </div>
   );
 }

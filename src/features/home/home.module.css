@@ -1,0 +1,253 @@
+/* The first screen: words on the left, a croissant on the right, a list below. */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+  margin-top: -4rem;
+  padding-top: 4rem;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(90% 80% at 70% 42%, #3a3029 0, #1b1a1f 52%, var(--color-night) 80%);
+}
+/* The words lie above the croissant. Empty space lets a finger turn it. */
+.start {
+  z-index: 2;
+  padding: 1vh var(--spacing-gutter) 0;
+  pointer-events: none;
+}
+.start > * {
+  pointer-events: auto;
+}
+.title {
+  width: fit-content;
+  max-width: 3em;
+  font-size: clamp(3.75rem, min(11.2vw, 17.5vh), 11.875rem);
+  line-height: 0.84;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  width: fit-content;
+  margin-top: clamp(1.125rem, 3.6vh, 2.5rem);
+  border-radius: var(--radius-control);
+  outline: 2px dashed transparent;
+  outline-offset: 8px;
+  transition: outline-color 150ms;
+}
+/* A file is held above the page. */
+.holding {
+  outline-color: #fff;
+}
+.notes {
+  width: fit-content;
+  max-width: 27rem;
+  margin-top: 1rem;
+  color: var(--color-ink-soft);
+}
+.food {
+  position: absolute;
+  z-index: 1;
+  top: 1%;
+  right: -9vw;
+  width: 80vw;
+  height: 80%;
+  transition:
+    transform 600ms var(--ease-out-soft),
+    opacity 300ms;
+}
+
+/* The text box: a white label, in front of the croissant. */
+.paper {
+  position: absolute;
+  top: 5rem;
+  right: var(--spacing-gutter);
+  width: min(38rem, 44vw);
+  animation: paper-comes 450ms var(--ease-out-soft) both;
+}
+@keyframes paper-comes {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) rotate(2deg);
+  }
+}
+.hero:has([data-typing]) .food {
+  transform: translate(9%, 16%) scale(0.92);
+}
+
+/* The example list. */
+.example {
+  z-index: 2;
+  align-self: end;
+  padding: 1.5rem var(--spacing-gutter) clamp(1.125rem, 4vh, 2.5rem);
+}
+.words {
+  max-width: 68ch;
+  font-size: clamp(1.3125rem, 1.95vw, 2rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.word {
+  text-align: left;
+  font-weight: inherit;
+}
+.word > :nth-child(2) {
+  text-decoration: underline 2px #8d95a3;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 150ms;
+}
+.word:hover > :nth-child(2) {
+  text-decoration-color: #fff;
+}
+.unknown > :nth-child(2) {
+  text-decoration-style: dotted;
+}
+.sentence {
+  margin-top: 0.25rem;
+  color: var(--color-ink-soft);
+  font-size: clamp(1.0625rem, 1.35vw, 1.375rem);
+  font-weight: 600;
+}
+@media (pointer: coarse) {
+  .words {
+    line-height: 2.75rem;
+  }
+}
+
+/* What additives do. The photos go from edge to edge. */
+.compare {
+  height: min(74vh, 42rem);
+}
+.jobText {
+  display: grid;
+  gap: 0.5rem 5vw;
+  padding: 1.375rem var(--spacing-gutter) 0;
+}
+.pair {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: clamp(3rem, 9vh, 6.5rem);
+}
+.picture {
+  position: relative;
+  height: 74vw;
+  overflow: hidden;
+}
+
+/* The wall of allergens: every tile has the same size. */
+.wall {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.tile {
+  position: relative;
+  aspect-ratio: 1.12;
+  overflow: hidden;
+}
+.tile img {
+  transition: transform 600ms var(--ease-out-soft);
+}
+.tile:hover img {
+  transform: scale(1.04);
+}
+.name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3rem 1.125rem 0.875rem;
+  background: linear-gradient(to top, rgb(12 14 20 / 0.94), rgb(12 14 20 / 0.72) 45%, transparent);
+  color: #fff;
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (min-width: 64rem) {
+  .jobText {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+  .pair {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 1.5rem;
+  }
+  .picture {
+    height: min(62vh, 35rem);
+  }
+  .wall {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Phone and tablet: one column, and the buttons stay at the bottom. */
+@media (max-width: 63.99rem) {
+  .hero {
+    grid-template-rows: auto minmax(11.5rem, 1fr) auto;
+  }
+  .start {
+    /* The buttons lie above the list. */
+    z-index: 3;
+    padding-top: 0;
+  }
+  .title {
+    font-size: clamp(3.5rem, min(23vw, 15.5vh), 11rem);
+  }
+  .food,
+  .hero:has([data-typing]) .food {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0 -6vw;
+    transform: none;
+  }
+  .hero:has([data-typing]) .food {
+    display: none;
+  }
+  .paper {
+    position: static;
+    width: auto;
+    margin-top: 1.25rem;
+    /* Its place must be known at once, to scroll there. */
+    animation: none;
+  }
+  .buttons {
+    position: fixed;
+    z-index: 15;
+    inset: auto 0 0;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.5rem;
+    width: auto;
+    margin: 0;
+    padding: 0.75rem var(--spacing-gutter) max(0.75rem, env(safe-area-inset-bottom));
+    border-radius: 0;
+    background: var(--color-paper);
+    outline-offset: -4px;
+  }
+  .buttons > button {
+    padding-inline: 0.25rem;
+    font-size: clamp(1.0625rem, 4.7vw, 1.1875rem);
+    white-space: nowrap;
+  }
+  /* Room for the bar below the last words of the page. */
+  body:has(.buttons) {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 39.99rem) and (pointer: coarse) {
+  .buttons {
+    grid-template-columns: minmax(0, 1fr) 3.25rem minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+}
+/* While somebody types on a phone, only the text box counts. */
+@media (max-width: 63.99rem) and (pointer: coarse) {
+  .buttons {
+    transition: transform 200ms var(--ease-out-soft);
+  }
+  .hero:has(textarea:focus) .buttons {
+    transform: translateY(100%);
+  }
+}

@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -5,15 +6,18 @@ import { cache } from "react";
 import { z } from "zod";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { aiPlatforms } from "@/config/ai-platforms";
-import { site } from "@/config/site";
 import { removePlatform } from "@/features/ai/actions";
 import { findPlatform } from "@/features/ai/repository";
 import { AddModelForm } from "@/features/ai/settings/add-model-form";
 import { KeyForm } from "@/features/ai/settings/key-form";
-import { ModelCard } from "@/features/ai/settings/model-card";
-import { Screen } from "@/features/ai/settings/screen";
-import { Section } from "@/features/ai/settings/section";
+import { ModelList } from "@/features/ai/settings/model-list";
+import styles from "@/features/ai/settings/platform.module.css";
+import { SampleLabel } from "@/features/ai/settings/sample-label";
+import { Steps } from "@/features/ai/settings/steps";
+import { TokenPieces } from "@/features/ai/settings/token-pieces";
+import { Photo } from "@/features/pictures/photo";
 import { requireStaff } from "@/features/staff/session";
+import { StaffTexts } from "@/features/staff/staff-texts";
 import { db } from "@/lib/db";
 
 type PlatformPageProps = { params: Promise<{ id: string }> };
@@ -35,50 +39,78 @@ export default async function PlatformPage({ params }: PlatformPageProps) {
   const { id, name, kind, baseUrl, keyLast4, models } = platform;
   const staff = await getTranslations("staff");
   const t = await getTranslations("staff.platform");
+  const isNew = models.length === 0;
 
   return (
-    <Screen
-      title={name}
-      back={{ href: site.links.aiSettings, label: staff("ai.title") }}
-    >
-      <Section title={t("models.title")} intro={t("tokensHelp")}>
-        {models.length > 0 ? (
-          <ul className="divide-y divide-line border-y border-line">
-            {models.map((model) => (
-              <ModelCard key={model.id} model={model} />
-            ))}
-          </ul>
-        ) : (
-          <p>{t("models.empty")}</p>
-        )}
-      </Section>
+    <StaffTexts of={["platform", "problems", "key"]}>
+      <div data-night-page className={styles.platform}>
+        {/* The label stays beside the models while one of them reads it. */}
+        <div className={styles.test}>
+          <section className={`night ${styles.top}`}>
+            <Photo name="cocoa" crop="full" eager />
+            <h1 data-long={name.length > 16}>{name}</h1>
+            <p>{t("intro")}</p>
+          </section>
+          <div className={styles.lying}>
+            <SampleLabel />
+          </div>
+          <div className={`day ${styles.models}`}>
+            {isNew ? (
+              <div className={styles.steps}>
+                <Steps now="test" />
+              </div>
+            ) : (
+              <section>
+                <ModelList models={models} />
+              </section>
+            )}
+            <section className={styles.add}>
+              <div>
+                <h2 className="text-heading">{t("add.title")}</h2>
+                <p className="mt-3 max-w-md text-lg text-ink-soft">{t("add.hint")}</p>
+              </div>
+              <AddModelForm
+                platformId={id}
+                suggested={aiPlatforms[kind].suggestedModel}
+                fill={isNew}
+              />
+            </section>
+          </div>
+        </div>
 
-      <Section title={t("add.title")} intro={t("add.first")}>
-        <AddModelForm
-          platformId={id}
-          suggested={aiPlatforms[kind].suggestedModel}
-          fill={models.length === 0}
-        />
-      </Section>
+        <TokenPieces />
 
-      <Section title={t("key.title")}>
-        <p>{staff("ai.keyEnding", { last4: keyLast4 })}</p>
-        {baseUrl ? <p className="text-ink-soft">{baseUrl}</p> : null}
-        {kind === "GOOGLE" ? (
-          <p className="mt-2 max-w-prose text-ink-soft">{t("googleFree")}</p>
-        ) : null}
-        <KeyForm platformId={id} />
-      </Section>
-
-      <Section title={t("remove.title")} intro={t("remove.body")}>
-        <ConfirmButton
-          label={t("remove.button")}
-          title={t("remove.confirmTitle", { name })}
-          body={t("remove.body")}
-          cancel={staff("cancel")}
-          action={removePlatform.bind(null, id)}
-        />
-      </Section>
-    </Screen>
+        <div className={`day ${styles.end}`}>
+          <section>
+            <h2>{t("key.title")}</h2>
+            <p className={styles.held}>
+              <Lock aria-hidden strokeWidth={2.6} />
+              {staff.rich("ai.keyEnding", {
+                last4: keyLast4,
+                b: (last4) => <b>{last4}</b>,
+              })}
+            </p>
+            {baseUrl ? (
+              <p className="mt-4 text-ink-soft wrap-anywhere">{baseUrl}</p>
+            ) : null}
+            {kind === "GOOGLE" ? (
+              <p className="mt-4 max-w-prose">{t("key.free")}</p>
+            ) : null}
+            <KeyForm platformId={id} />
+          </section>
+          <section>
+            <h2>{t("remove.title")}</h2>
+            <p className="mb-5">{t("remove.body")}</p>
+            <ConfirmButton
+              label={t("remove.button")}
+              title={t("remove.confirmTitle", { name })}
+              body={t("remove.body")}
+              cancel={staff("cancel")}
+              action={removePlatform.bind(null, id)}
+            />
+          </section>
+        </div>
+      </div>
+    </StaffTexts>
   );
 }

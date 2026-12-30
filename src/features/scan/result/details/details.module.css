@@ -1,0 +1,671 @@
+/*
+ * One ingredient over the whole screen. On a phone the photo stands above the
+ * words, on a wide screen beside them. The small photos stay at the bottom.
+ */
+.screen {
+  --film: 4.75rem;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  outline: none;
+}
+.scroller {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/* The large photo. */
+.photo {
+  position: relative;
+  height: calc(52svh + 1.75rem);
+  overflow: hidden;
+  color: #fff;
+  touch-action: pan-y;
+}
+.frame,
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.frame {
+  container-type: size;
+  background: var(--color-tint);
+}
+/* The new photo covers the old one from the side you go to. */
+.comes {
+  animation: from-right 520ms var(--ease-out-soft) both;
+}
+.leaves {
+  animation: to-left 520ms var(--ease-out-soft) both;
+}
+.screen[data-direction="previous"] .comes {
+  animation-name: from-left;
+}
+.screen[data-direction="previous"] .leaves {
+  animation-name: to-right;
+}
+@keyframes from-right {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes from-left {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes to-left {
+  to {
+    transform: translateX(-9%);
+  }
+}
+@keyframes to-right {
+  to {
+    transform: translateX(9%);
+  }
+}
+
+.over {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem var(--spacing-gutter) 0;
+  pointer-events: none;
+}
+.back,
+.over .count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.875rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--color-night);
+  font-weight: 700;
+  box-shadow: 0 2px 14px rgb(12 14 20 / 0.22);
+  pointer-events: auto;
+}
+.back {
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    transform 150ms var(--ease-out-soft);
+}
+.back:hover {
+  background: #e4e8f0;
+}
+.back:active {
+  transform: scale(0.97);
+}
+/* It must be seen on light and on dark photos. */
+.back:focus-visible {
+  outline: 3px solid var(--color-night);
+  box-shadow: 0 0 0 7px #fff;
+}
+.back svg {
+  width: 1.25rem;
+}
+.caption {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 0;
+  z-index: 3;
+  max-width: min(100%, 46em);
+  padding: 0.4375rem 0.75rem 0.4375rem var(--spacing-gutter);
+  background: var(--color-night);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* No photo: the piece of the label where the name stands. */
+.piece {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  padding: 5rem var(--spacing-gutter);
+  background: var(--color-surface);
+  color: #8d95a3;
+}
+.piece p {
+  font-size: clamp(1.75rem, min(100cqw * 1.5 / var(--longest), 12cqh), 5.5rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  overflow-wrap: anywhere;
+}
+.piece mark {
+  background: none;
+  color: #fff;
+}
+.whole {
+  white-space: nowrap;
+}
+.piece.look mark {
+  padding-inline: 0.12em;
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/*
+ * The magnifying glass shows the same photo, 1.8 times larger. The photo below
+ * is 8% larger than its frame and stands at 56% 50%, see Stage.
+ */
+.glass {
+  --size: clamp(9.375rem, 34cqmin, 17rem);
+  --ratio: 1.5412;
+  --zoom: 1.8;
+  --wide: max(108cqw, 108cqh * var(--ratio));
+  --high: calc(var(--wide) / var(--ratio));
+  --left: calc(var(--x) * 100cqw);
+  --top: calc(var(--y) * 100cqh);
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: #c9b27a url("/pictures/bread-large.webp") no-repeat;
+  background-size: calc(var(--wide) * var(--zoom)) calc(var(--high) * var(--zoom));
+  background-position: calc(
+      var(--size) / 2 - (var(--left) + 4cqw + (var(--wide) - 108cqw) * 0.56) * var(--zoom)
+    )
+    calc(
+      var(--size) / 2 - (var(--top) + 4cqh + (var(--high) - 108cqh) * 0.5) * var(--zoom)
+    );
+  box-shadow:
+    0 0 0 4px #fff,
+    0 14px 40px rgb(0 0 0 / 0.45);
+  transform: translate(var(--left), var(--top));
+  cursor: grab;
+  touch-action: none;
+  animation: glass-shows 400ms var(--ease-out-soft) 350ms both;
+}
+.glass:active {
+  cursor: grabbing;
+}
+.glass:focus-visible {
+  outline: 4px solid var(--color-night);
+  outline-offset: 4px;
+}
+@keyframes glass-shows {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* All ingredients as small photos. */
+.film {
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem;
+  height: calc(var(--film) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-night);
+  color: #fff;
+}
+.step {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.step svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.step:hover {
+  background: var(--color-tint);
+}
+.step[aria-disabled="true"] {
+  background: none;
+  color: #6b7486;
+  cursor: default;
+}
+.step:focus-visible {
+  outline-offset: -5px;
+}
+.strip {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 0.75rem 0.25rem;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+.small {
+  position: relative;
+  flex: 1 0 3rem;
+  max-width: 5.25rem;
+  overflow: hidden;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 350ms var(--ease-out-soft);
+}
+.small::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(12 14 20 / 0.45);
+  transition: opacity 200ms;
+}
+.small:hover::after,
+.small[aria-current]::after {
+  opacity: 0;
+}
+.small[aria-current] {
+  z-index: 1;
+  transform: translateY(-4px) scale(1.06);
+  box-shadow: 0 0 0 3px #fff;
+}
+.small:focus-visible {
+  outline-offset: 1px;
+}
+.small:focus-visible::after {
+  opacity: 0;
+}
+.countInFilm {
+  display: none;
+}
+
+/* The white side. */
+.words {
+  position: relative;
+  z-index: 2;
+  margin-top: -1.75rem;
+  padding: 1.25rem var(--spacing-gutter) 2.5rem;
+  border-radius: 1.375rem 1.375rem 0 0;
+  overflow-wrap: anywhere;
+}
+.words[data-moves] > * {
+  --from: 26px;
+  animation: words-come 420ms var(--ease-out-soft) both;
+}
+.screen[data-direction="previous"] .words[data-moves] > * {
+  --from: -26px;
+}
+@keyframes words-come {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.name {
+  --most: 9.5rem;
+  margin-top: 0.75rem;
+  /* 5.5: the gutters. The words fill the width of their side. */
+  font-size: clamp(
+    1.75rem,
+    min((100vw - 2 * var(--spacing-gutter)) * 1.95 / var(--longest), var(--most)),
+    12rem
+  );
+  line-height: 0.89;
+  letter-spacing: -0.022em;
+  text-wrap: wrap;
+}
+.name[data-long="true"] {
+  --most: 5.25rem;
+}
+.name[data-long="very"] {
+  --most: 2.5rem;
+}
+.name span {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--color-ink-soft);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  font-stretch: 88%;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.name span::first-letter {
+  text-transform: uppercase;
+}
+
+.allergen {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-notice);
+}
+.allergen > :first-child {
+  position: relative;
+  min-height: 6.5rem;
+}
+.allergen > :last-child {
+  padding: 0.8125rem 1.125rem 0.875rem;
+}
+.allergen h3 {
+  font-size: 2rem;
+  line-height: 0.95;
+}
+.allergen small {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.allergen p {
+  margin-top: 0.3125rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.message {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  font-size: 1.1875rem;
+  line-height: 1.42;
+}
+.message h3 {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.message.look {
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+}
+
+/* What an additive does. */
+.job {
+  margin-top: 1.625rem;
+}
+.job h3,
+.words dt {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+}
+.job p {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.42;
+}
+.demo,
+.clip {
+  height: clamp(13.75rem, 30vh, 25rem);
+  margin-top: 0.75rem;
+  border-radius: var(--radius-panel);
+}
+.words small {
+  display: block;
+  margin-top: 0.3125rem;
+  color: var(--color-ink-soft);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.words .allergen small {
+  margin-top: 0;
+  color: inherit;
+  line-height: 1.3;
+}
+.clip {
+  position: relative;
+  overflow: hidden;
+  background: #efeae4;
+}
+.clip video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.clip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.clip:focus-within {
+  outline: 3px solid var(--color-action);
+  outline-offset: 3px;
+}
+.track {
+  position: absolute;
+  right: 2.75rem;
+  bottom: 2.625rem;
+  left: 2.75rem;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(18 20 27 / 0.28);
+  pointer-events: none;
+}
+.track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--color-night);
+  transform: scaleX(var(--at));
+  transform-origin: left;
+}
+.track span {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--at) * 100%);
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--color-night);
+  color: #fff;
+}
+
+.words dl {
+  margin-top: 1.75rem;
+}
+.words dl > div {
+  padding: 1rem 0 1.125rem;
+  border-top: 1px solid var(--color-line);
+}
+.words dd {
+  margin-top: 0.3125rem;
+  font-size: 1.25rem;
+  line-height: 1.42;
+}
+.words dl > .caution {
+  margin: 0.25rem 0 1.125rem;
+  padding: 0.875rem 1.125rem 1rem;
+  border: 2px solid var(--color-notice-line);
+  border-radius: var(--radius-panel);
+}
+.words dl > .caution + div {
+  padding-top: 0;
+  border-top: 0;
+}
+.amount dd {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 1.125rem;
+  align-items: center;
+}
+.amount strong {
+  font-size: 4.75rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+}
+.sources li + li {
+  margin-top: 0.75rem;
+}
+.sources a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  color: var(--color-action);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.sources a:hover {
+  text-decoration-thickness: 2px;
+}
+.sources svg {
+  display: inline;
+  width: 1rem;
+  height: 1rem;
+  margin-left: 0.375rem;
+  vertical-align: -0.1em;
+}
+.sources small {
+  margin-top: -0.125rem;
+}
+.checked {
+  margin-top: 0.75rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  line-height: 1.42;
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .words dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+  }
+  .words dl > .caution,
+  .words dl > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .screen {
+    --film: 5.25rem;
+    display: block;
+  }
+  .scroller {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 58fr 42fr;
+    align-items: start;
+  }
+  .photo {
+    position: sticky;
+    top: 0;
+    height: calc(100dvh - var(--film));
+  }
+  .scroller:not(:has(+ .film)) .photo {
+    height: 100dvh;
+  }
+  .over {
+    padding: 1.25rem 1.25rem 0 var(--spacing-gutter);
+  }
+  .over .count {
+    display: none;
+  }
+  .caption {
+    bottom: 0;
+    padding: 0.5625rem 1rem 0.5625rem var(--spacing-gutter);
+    font-size: 1rem;
+  }
+  .piece {
+    padding-block: 6rem;
+  }
+  .film {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto 4.5rem;
+    width: 58%;
+  }
+  .strip {
+    gap: 3px;
+    padding-block: 0.625rem;
+  }
+  .small {
+    max-width: 4.25rem;
+  }
+  .countInFilm {
+    display: block;
+    align-self: center;
+    min-width: 5.75rem;
+    padding: 0 1.25rem 0 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-stretch: 78%;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .words {
+    min-height: 100dvh;
+    margin-top: 0;
+    padding: clamp(1.25rem, 4.4vh, 2.75rem) var(--spacing-gutter) 3.75rem
+      clamp(1.625rem, 3vw, 3rem);
+    border-radius: 0;
+  }
+  .name {
+    --most: 22vh;
+    font-size: clamp(
+      2rem,
+      min((42vw - var(--spacing-gutter) - 3rem) * 1.95 / var(--longest), var(--most)),
+      12rem
+    );
+  }
+  .name[data-long="true"] {
+    --most: 13vh;
+  }
+  .name[data-long="very"] {
+    --most: 7vh;
+  }
+  .name span {
+    margin-top: 0.75rem;
+    font-size: 1.5rem;
+  }
+  .allergen {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    margin-top: 1.5rem;
+  }
+}

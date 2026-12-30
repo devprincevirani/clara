@@ -209,8 +209,12 @@ describe("whole label", () => {
     ["'and'", "and ".repeat(1250)],
     ["'contains'", "contains ".repeat(555)],
   ])("stays fast with 5,000 characters of %s", (_, text) => {
-    const start = performance.now();
-    label(text);
-    expect(performance.now() - start).toBeLessThan(500);
+    // The best of three: a busy computer must not look like slow code.
+    const times = [1, 2, 3].map(() => {
+      const start = performance.now();
+      label(text);
+      return performance.now() - start;
+    });
+    expect(Math.min(...times)).toBeLessThan(500);
   });
 });

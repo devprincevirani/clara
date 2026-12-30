@@ -1,0 +1,406 @@
+/*
+ * One tile for each ingredient, in the order of the label. All tiles have the
+ * same size, because a larger one would look like a larger amount.
+ */
+.board {
+  position: relative;
+}
+.wall {
+  --columns: var(--columns-0);
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  /* Also the rows are equally high. */
+  grid-auto-rows: 1fr;
+  gap: 3px;
+}
+@media (min-width: 22.5rem) {
+  .wall {
+    --columns: var(--columns-1);
+  }
+}
+@media (min-width: 40rem) {
+  .wall {
+    --columns: var(--columns-2);
+  }
+}
+@media (min-width: 64rem) {
+  .wall {
+    --columns: var(--columns-3);
+  }
+}
+@media (min-width: 80rem) {
+  .wall {
+    --columns: var(--columns-4);
+  }
+}
+@media (min-width: 90rem) {
+  .wall {
+    --columns: var(--columns-5);
+  }
+}
+@media (min-width: 112.5rem) {
+  .wall {
+    --columns: var(--columns-6);
+  }
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container-type: inline-size;
+}
+.picture {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.picture > :first-child {
+  transition: scale 600ms var(--ease-out-soft);
+}
+.tile:hover .picture > :first-child {
+  scale: 1.04;
+}
+.tile:active .picture {
+  filter: brightness(0.88);
+}
+
+/* The name is the button, and the whole tile can be tapped. */
+.open {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+/* Only words that are too long for any tile. */
+@supports (hyphenate-limit-chars: 16) {
+  .open {
+    hyphens: auto;
+    hyphenate-limit-chars: 16;
+  }
+}
+.open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.open:focus-visible {
+  outline: none;
+}
+.tile:has(.open:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+  z-index: 1;
+}
+.tile:has(.open:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 3px solid var(--color-night);
+  pointer-events: none;
+}
+
+.percent {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 7px 9px 3px 10px;
+  background: var(--color-night);
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+}
+.words {
+  padding: 0.5rem 0.25rem 0.875rem 0.625rem;
+}
+.words h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+.oneTag {
+  margin-top: 0.375rem;
+}
+.words .explanation,
+.allTags {
+  display: none;
+}
+
+/* Not in our list: the name itself is the picture. */
+.named {
+  --most: 25cqw;
+  gap: 0.5rem;
+  padding: 0;
+  background: var(--color-tint);
+  color: #fff;
+}
+.named > * {
+  padding-inline: max(0.5rem, 7cqw);
+}
+.named h3 {
+  padding-top: max(0.5rem, 7cqw);
+  font-size: clamp(1.0625rem, min(100cqw * 1.85 / var(--longest), var(--most)), 7rem);
+  line-height: 0.98;
+}
+.named[data-long="true"] {
+  --most: 17cqw;
+}
+.named[data-long="very"] {
+  --most: 11cqw;
+}
+.named h3 button {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+.named .explanation {
+  display: none;
+}
+.question {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.foot > span:last-child {
+  color: var(--color-ink-soft);
+}
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin-top: auto;
+  padding-bottom: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+.foot .percent {
+  position: static;
+  margin-left: calc(max(0.5rem, 7cqw) * -1);
+}
+/* Known, but there is no true photo of it. */
+.known {
+  background: #dcdfe5;
+  color: var(--color-tag-ink);
+}
+.known .foot > span:last-child {
+  color: inherit;
+}
+.look {
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+}
+.look .foot strong {
+  font-weight: 700;
+}
+
+/* Up to four on a small screen: the words beside the photo. */
+@media (max-width: 63.99rem) {
+  .wall[data-few="some"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wall[data-few="some"] .tile:not(.named) {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+  }
+  .wall[data-few="some"] .picture {
+    aspect-ratio: auto;
+    min-height: 9rem;
+  }
+  .wall[data-few="some"] .named {
+    min-height: 9rem;
+  }
+  .wall[data-few] .named > * {
+    padding-inline: var(--spacing-gutter);
+  }
+  .wall[data-few] .named .percent {
+    margin-left: calc(var(--spacing-gutter) * -1);
+    padding-left: var(--spacing-gutter);
+  }
+  .wall[data-few="some"] .named h3 {
+    font-size: clamp(1.5rem, min(100cqw * 1.85 / var(--longest), 11cqw), 3.5rem);
+  }
+  .wall[data-few="some"] .words {
+    align-self: center;
+  }
+  .wall[data-few="one"] .words {
+    padding-inline: var(--spacing-gutter);
+  }
+  .wall[data-few="one"] .picture,
+  .wall[data-few="one"] .named {
+    aspect-ratio: auto;
+    height: clamp(12rem, 34svh, 24rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .words {
+    padding: 0.6875rem 0.5rem 1rem 0.75rem;
+  }
+  .words h3 {
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  }
+  .oneTag {
+    margin-top: 0.5rem;
+  }
+  .percent {
+    font-size: clamp(2rem, 3.2vw, 3.125rem);
+    padding: 10px 12px 5px;
+  }
+}
+
+/* All in one row: the photos go down to the end of the screen. */
+@media (min-width: 64rem) {
+  .wall {
+    --around: 35.25rem;
+  }
+  /* The words below need more room when they are whole sentences. */
+  .wall[data-sentences] {
+    --around: 40rem;
+  }
+  .wall[data-one-row="0"],
+  .wall[data-one-row="1"],
+  .wall[data-one-row="2"],
+  .wall[data-one-row="3"] {
+    --high: clamp(15rem, 100svh - var(--around), 38rem);
+  }
+}
+@media (min-width: 80rem) {
+  .wall[data-one-row="4"] {
+    --high: clamp(15rem, 100svh - var(--around), 38rem);
+  }
+}
+@media (min-width: 90rem) {
+  .wall[data-one-row="5"] {
+    --high: clamp(15rem, 100svh - var(--around), 38rem);
+  }
+}
+@media (min-width: 112.5rem) {
+  .wall[data-one-row="6"] {
+    --high: clamp(15rem, 100svh - var(--around), 38rem);
+  }
+}
+@media (min-width: 64rem) {
+  .picture {
+    height: var(--high, auto);
+    aspect-ratio: 6 / 5;
+  }
+}
+
+/* Wide enough for a sentence. */
+@container (min-width: 17rem) {
+  .words {
+    padding: 0.75rem 1.125rem 1.125rem 0.875rem;
+  }
+  .words h3 {
+    font-size: clamp(1.625rem, 10cqw, 2.125rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+  }
+  .words .explanation {
+    display: block;
+    margin: 0.4rem 0 0.6rem;
+    color: var(--color-ink-soft);
+    line-height: 1.35;
+  }
+  .allTags {
+    display: block;
+  }
+  .oneTag {
+    display: none;
+  }
+  .percent {
+    font-size: clamp(2rem, 3.2vw, 3.125rem);
+    padding: 10px 12px 5px;
+  }
+  .named .explanation {
+    display: block;
+    max-width: 34em;
+    line-height: 1.35;
+  }
+  .question {
+    font-size: 1.125rem;
+  }
+}
+
+/* One ingredient alone has room for everything. */
+@container (min-width: 56rem) {
+  .words {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 clamp(1.5rem, 4vw, 3.75rem);
+    padding-inline: var(--spacing-gutter);
+  }
+  .words h3 {
+    grid-row: span 2;
+    font-size: 3.75rem;
+  }
+}
+
+/* The photos open from the top, one after another. */
+.fresh .tile {
+  animation: opens 620ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--place) * 45ms + 60ms);
+}
+@keyframes opens {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The other ingredients while a filter is on. */
+.rest {
+  display: flex;
+  gap: 3px;
+  height: 4rem;
+  margin-top: 0.875rem;
+}
+.rest > span {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+.rest > span > * {
+  filter: brightness(0.42) saturate(0.7);
+  transition: filter 200ms;
+}
+.rest > span:hover > *,
+.rest > span[data-look] > * {
+  filter: none;
+}
+@media (max-width: 63.99rem) {
+  .rest[data-many] {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .board[data-beside] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.875rem;
+  }
+  .board[data-beside]:not(:has(.rest)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .board[data-beside] .rest {
+    --high: clamp(15rem, 100svh - 40rem, 38rem);
+    width: calc(var(--rest) * clamp(2.875rem, 3.7vw, 4.5rem));
+    height: calc(var(--high) * 0.82);
+    margin-top: calc(var(--high) * 0.18);
+  }
+}

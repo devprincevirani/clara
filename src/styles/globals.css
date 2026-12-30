@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./transitions.css";
 
 @layer base {
   html {
@@ -16,10 +17,53 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Large, narrow and heavy. The width comes from the font itself. */
   h1,
   h2,
   h3 {
+    font-weight: 800;
+    font-stretch: 78%;
+    letter-spacing: -0.018em;
     text-wrap: balance;
+  }
+
+  /*
+   * A dark block, or a dark page when something on it has "data-night-page".
+   * Only the colours change place, so every component works on both.
+   */
+  .night,
+  body:has([data-night-page]) {
+    --color-paper: #12141b;
+    --color-surface: #1d212c;
+    --color-tint: #262b38;
+    --color-line: #363d4e;
+    --color-control: #8d95a3;
+    --color-ink: #ffffff;
+    --color-ink-soft: #c9cfdb;
+    --color-action: #ffffff;
+    --color-action-strong: #e4e8f0;
+    --color-on-action: #12141b;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  html:has([data-night-page]) {
+    background: var(--color-night);
+  }
+
+  /* A light block on a dark page. */
+  .day {
+    --color-paper: #ffffff;
+    --color-surface: #f3f4f6;
+    --color-tint: #e7eaf0;
+    --color-line: #d5dae3;
+    --color-control: #7b8496;
+    --color-ink: #12141b;
+    --color-ink-soft: #505867;
+    --color-action: #17408b;
+    --color-action-strong: #0f2f69;
+    --color-on-action: #ffffff;
+    background: var(--color-paper);
+    color: var(--color-ink);
   }
 
   /* The bar at the bottom never hides what the keyboard has reached. */

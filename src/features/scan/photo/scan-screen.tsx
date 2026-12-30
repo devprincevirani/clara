@@ -1,156 +1,205 @@
 "use client";
 
-import { Camera, Image as ImageIcon, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
-import { useRef } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { limits } from "@/config/limits";
-import { PhotoButton } from "./photo-button";
+import { useFollow } from "@/features/pictures/use-follow";
+import { cn } from "@/lib/cn";
+import { placePhoto, startView } from "../check/photo-place";
+import { PhotoButtons } from "./photo-buttons";
+import styles from "./scan-screen.module.css";
 import type { SendResult } from "./send-photo";
 
-export type ScanState =
-  | { step: "idle" }
-  | { step: "reading"; url: string | null }
-  | { step: "problem"; problem: Exclude<SendResult["status"], "read"> | "file" };
+/** The photo of the shopper in this tab, with its size in pixels. */
+export type ScanPhoto = { url: string; width: number; height: number };
 
-/** On a phone the camera has a full row, the two other ways share one. */
-export const photoGrid =
-  "grid w-full grid-cols-2 gap-3 *:px-2 *:text-body sm:flex sm:w-auto sm:flex-wrap sm:*:px-7 sm:*:text-lg";
+export type ScanState = {
+  /** Null while the screen is open. Otherwise why it was left. */
+  left: "cancel" | "answer" | "typing" | null;
+  /** Null until the browser has made the photo smaller. */
+  photo: ScanPhoto | null;
+  problem: Exclude<SendResult["status"], "read"> | "file" | null;
+};
 
 type ScanScreenProps = {
   state: ScanState;
-  title: string;
   onPhoto: (photo: File) => void;
   onClose: () => void;
   onType: () => void;
 };
 
-function Reading({ url }: { url: string | null }) {
+/**
+ * Where the photo goes when the answer has come: to its place on the next
+ * page. When that page does not show it, it comes closer and fades away.
+ */
+function flyTo(sheet: HTMLElement, photo: ScanPhoto) {
+  const frame = document.querySelector("[data-label-photo]")?.getBoundingClientRect();
+  if (!frame?.width || !frame.height) return;
+  // Without the tilt. A turned sheet would give a wrong place here.
+  const scene = sheet.offsetParent!.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = sheet;
+  const left = scene.left + sheet.offsetLeft - width / 2;
+  const top = scene.top + sheet.offsetTop - height / 2;
+
+  const to = placePhoto(startView(photo, frame), photo, frame);
+  const scale = to.width / width;
+  const x = frame.left + to.left - left;
+  const y = frame.top + to.top - top;
+  const cut = (pixels: number) => `${Math.max(0, pixels / scale)}px`;
+  sheet.style.setProperty("--lands", "1");
+  sheet.style.setProperty("--fly", `translate(${x}px, ${y}px) scale(${scale})`);
+  // Only the part that the next page shows.
+  sheet.style.setProperty(
+    "--cut",
+    `inset(${[
+      cut(-to.top),
+      cut(to.left + to.width - frame.width),
+      cut(to.top + to.height - frame.height),
+      cut(-to.left),
+    ].join(" ")})`,
+  );
+}
+
+/** The photo lies in space while a light moves over it. */
+function Sheet({ photo, left, problem }: ScanState) {
   const t = useTranslations("photo");
+  const sheet = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (left === "answer" && photo && sheet.current) flyTo(sheet.current, photo);
+  }, [left, photo]);
+
+  const image = (alt: string) =>
+    photo ? (
+      // eslint-disable-next-line @next/next/no-img-element -- a photo in this tab, not a file on our server
+      <img src={photo.url} alt={alt} />
+    ) : null;
 
   return (
-    <div className="relative mx-auto overflow-hidden rounded-control border border-line bg-surface">
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element -- a photo in this tab, not a file on our server
-        <img src={url} alt={t("alt")} className="block max-h-[55dvh] w-auto max-w-full" />
-      ) : (
-        <div className="h-48 w-72 max-w-full" />
-      )}
-      <span
-        aria-hidden
-        className="absolute inset-x-0 h-1 -translate-y-1/2 bg-action shadow-[0_0_20px_2px_var(--color-action)] motion-safe:animate-read"
-      />
+    <div
+      // The photo comes in as a new sheet. Before that an empty one waits.
+      key={photo?.url ?? "empty"}
+      ref={sheet}
+      className={cn(styles.sheet, !photo && styles.empty)}
+      style={
+        photo
+          ? ({
+              "--ratio": photo.width / photo.height,
+              "--pixels": photo.width,
+            } as CSSProperties)
+          : undefined
+      }
+    >
+      <div className={styles.lean}>
+        <div className={styles.sway}>
+          <div className={styles.paper}>
+            {image(t("alt"))}
+            <div className={cn(styles.shade, problem && styles.still)} />
+            {problem ? null : <div className={styles.lamp}>{image("")}</div>}
+          </div>
+          {problem ? null : (
+            <div aria-hidden className={styles.beam}>
+              <span className={styles.glow} />
+              <span className={styles.line} />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The room around the photo. It leans when the mouse or a finger moves. */
+function Space({ children }: { children: ReactNode }) {
+  const scene = useFollow<HTMLDivElement>();
+  return (
+    <div ref={scene} className={styles.scene}>
+      {children}
     </div>
   );
 }
 
 /** Lies over the page while a photo is read, or when that did not work. */
-export function ScanScreen({ state, title, onPhoto, onClose, onType }: ScanScreenProps) {
+export function ScanScreen({ state, onPhoto, onClose, onType }: ScanScreenProps) {
   const t = useTranslations("photo");
-  const heading = useRef<HTMLHeadingElement>(null);
   const common = useTranslations("common");
+  const { left, problem } = state;
+  const heading = useRef<HTMLHeadingElement>(null);
   /** Closed by the shopper: the keyboard goes back to the button it came from. */
   const opener = useRef<Element | null>(null);
-  const closedByShopper = useRef(false);
-
-  function close() {
-    closedByShopper.current = true;
-    onClose();
-  }
 
   return (
-    <Dialog.Root open={state.step !== "idle"} onOpenChange={(open) => !open && close()}>
+    <Dialog.Root open={left === null} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
+        <Dialog.Overlay />
         <Dialog.Content
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
-            closedByShopper.current = false;
             opener.current = document.activeElement;
             heading.current?.focus();
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            const target = closedByShopper.current
-              ? opener.current
-              : document.getElementById("content");
+            // The next page may already have a card open with the keyboard in it.
+            if (left === "answer" && document.activeElement !== document.body) return;
+            const target =
+              left === "cancel"
+                ? opener.current
+                : document.getElementById(left === "typing" ? "label" : "content");
             if (target instanceof HTMLElement) target.focus({ preventScroll: true });
           }}
-          className="fixed inset-0 z-40 overflow-y-auto bg-paper"
+          data-left={left}
+          className={cn("night", styles.screen)}
         >
-          <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center gap-6 px-gutter py-8 text-center">
-            <Dialog.Title
-              ref={heading}
-              tabIndex={-1}
-              className="text-title font-bold outline-none"
-            >
-              {title}
+          <Space>
+            <Sheet {...state} />
+          </Space>
+          <div className={styles.logo}>
+            <Logo />
+          </div>
+          <div className={styles.words}>
+            <Dialog.Title ref={heading} tabIndex={-1} className={styles.title}>
+              {t(problem ? "problemTitle" : "reading")}
             </Dialog.Title>
-            {state.step === "reading" ? (
+            {problem ? (
               <>
-                <Reading url={state.url} />
-                <p className="text-lg text-ink-soft">
-                  {t("readingHint", { seconds: limits.photo.seconds })}
-                </p>
-                <Button variant="secondary" size="large" onClick={close}>
-                  {t("cancel")}
-                </Button>
-              </>
-            ) : null}
-            {state.step === "problem" ? (
-              <>
-                <p
-                  role="alert"
-                  className="flex max-w-xl gap-2.5 rounded-control border border-notice-line bg-notice p-4 text-left font-semibold text-notice-ink"
-                >
+                <p role="alert" className={styles.problem}>
                   <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
-                  {t(`problems.${state.problem}`)}
+                  {t(`problems.${problem}`)}
                 </p>
-                <div className={photoGrid}>
+                <div className={styles.ways}>
                   <PhotoButtons onPhoto={onPhoto} />
                   <Button variant="secondary" size="large" onClick={onType}>
                     {t("type")}
                   </Button>
                 </div>
-                <Button variant="secondary" onClick={close}>
+                <button type="button" onClick={onClose} className={styles.close}>
                   {common("close")}
+                </button>
+              </>
+            ) : (
+              <>
+                <p className={styles.hint}>
+                  {t("readingHint", { seconds: limits.photo.seconds })} {t("notKept")}
+                </p>
+                <Button
+                  variant="secondary"
+                  size="large"
+                  onClick={onClose}
+                  className="mt-6 max-sm:w-full"
+                >
+                  {t("cancel")}
                 </Button>
               </>
-            ) : null}
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
-  );
-}
-
-/**
- * A phone can open its camera at once. A computer has only the second button.
- * Stands in "photoGrid", together with the button for typing.
- */
-export function PhotoButtons({ onPhoto }: { onPhoto: (photo: File) => void }) {
-  const t = useTranslations("photo");
-
-  return (
-    <>
-      <PhotoButton
-        camera
-        size="large"
-        onPhoto={onPhoto}
-        className="hidden pointer-coarse:col-span-2 pointer-coarse:inline-flex"
-      >
-        <Camera aria-hidden className="size-6" />
-        {t("take")}
-      </PhotoButton>
-      <PhotoButton
-        size="large"
-        onPhoto={onPhoto}
-        className="pointer-coarse:border pointer-coarse:border-control pointer-coarse:bg-paper pointer-coarse:text-ink pointer-coarse:hover:bg-surface"
-      >
-        <ImageIcon aria-hidden className="hidden size-6 sm:block" />
-        {t("choose")}
-      </PhotoButton>
-    </>
   );
 }

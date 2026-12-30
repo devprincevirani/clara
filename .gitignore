@@ -28,3 +28,6 @@ tests/reading-accuracy/photos/
 # System and logs
 .DS_Store
 *.log
+
+# Design sources: original photos, the preview, and picture tools
+design/

@@ -1,0 +1,218 @@
+/* The food grows out of its word, and goes back into it. */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  outline: none;
+  animation: grow 560ms var(--ease-out-soft) both;
+}
+.screen[data-state="closed"] {
+  pointer-events: none;
+  animation: shrink 380ms cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+@keyframes grow {
+  from {
+    clip-path: var(--word);
+  }
+  to {
+    clip-path: inset(0px 0px 0px 0px round 0px);
+  }
+}
+@keyframes shrink {
+  from {
+    clip-path: inset(0px 0px 0px 0px round 0px);
+  }
+  to {
+    clip-path: var(--word);
+  }
+}
+.foods {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  touch-action: pan-y;
+}
+.picture {
+  position: absolute;
+  inset: 0;
+}
+/* The next food slides over the last one. */
+.fromRight {
+  animation: from-right 480ms var(--ease-out-soft);
+}
+.fromLeft {
+  animation: from-left 480ms var(--ease-out-soft);
+}
+@keyframes from-right {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes from-left {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Long texts on a small phone scroll over the photo. */
+.scroll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.facts {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-height: 100%;
+  margin-top: auto;
+  padding: 5rem var(--spacing-gutter) clamp(1.375rem, 4vh, 2.75rem);
+  background: none;
+}
+.onPhoto {
+  min-height: 0;
+  padding-top: 22vh;
+  background: linear-gradient(
+    to top,
+    rgb(12 14 20 / 0.96) 0,
+    rgb(12 14 20 / 0.86) calc(100% - 20vh),
+    rgb(12 14 20 / 0) 100%
+  );
+}
+.facts > * {
+  animation: facts-rise 480ms var(--ease-out-soft) 140ms both;
+}
+@keyframes facts-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+.name {
+  margin-bottom: 0.875rem;
+  font-size: clamp(3rem, 9vw, 8.75rem);
+  line-height: 0.86;
+}
+/* Without a photo the words fill the screen, and the facts stay at the bottom. */
+.words {
+  margin-bottom: auto;
+  padding-bottom: 1.5rem;
+  font-size: min((100vw - 2 * var(--spacing-gutter)) * 1.9 / var(--longest), 17svh);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.018em;
+  line-height: 0.88;
+  overflow-wrap: anywhere;
+}
+.name.words {
+  font-size: min((100vw - 2 * var(--spacing-gutter)) * 1.9 / var(--longest), 31svh);
+}
+.otherName {
+  font-size: 0.45em;
+  color: var(--color-ink-soft);
+}
+.what {
+  max-width: 36em;
+  margin-top: 0.875rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  line-height: 1.4;
+}
+.caution {
+  display: flex;
+  gap: 0.5rem;
+  width: fit-content;
+  max-width: 42em;
+  margin-top: 0.875rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+}
+.small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  max-width: 62rem;
+  margin-top: 0.75rem;
+  color: var(--color-ink-soft);
+  font-size: 1rem;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-night);
+  transition: transform 150ms var(--ease-out-soft);
+}
+.round:hover {
+  transform: scale(1.06);
+}
+.round:active {
+  transform: scale(0.96);
+}
+.round:focus-visible {
+  /* Seen on a light photo and on a dark one. */
+  outline-color: #fff;
+  box-shadow: 0 0 0 3px var(--color-night);
+}
+.round svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.close {
+  position: absolute;
+  top: max(1.25rem, env(safe-area-inset-top));
+  right: var(--spacing-gutter);
+}
+.moves {
+  position: absolute;
+  right: var(--spacing-gutter);
+  bottom: max(clamp(1.375rem, 4vh, 2.75rem), env(safe-area-inset-bottom));
+  display: flex;
+  gap: 0.625rem;
+}
+@media (min-width: 52rem) {
+  .small {
+    max-width: min(62rem, 100% - 9.5rem);
+  }
+}
+@media (max-width: 51.99rem) {
+  /* The text ends above the buttons. */
+  .scroll {
+    bottom: 5.5rem;
+  }
+  .foods:has(.onPhoto)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 5.5rem;
+    background: rgb(12 14 20 / 0.96);
+  }
+  .moves {
+    right: auto;
+    bottom: 1rem;
+    left: var(--spacing-gutter);
+    z-index: 1;
+  }
+  .small {
+    gap: 0.375rem;
+    align-items: start;
+    flex-direction: column;
+    line-height: 1.4;
+  }
+}

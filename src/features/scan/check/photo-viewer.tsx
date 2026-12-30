@@ -3,56 +3,45 @@
 import { X, ZoomIn } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
+import { useState } from "react";
+import { useBackCloses } from "@/lib/use-back-closes";
+import type { PhotoView } from "./photo-place";
+import { ZoomPhoto } from "./zoom-photo";
 
-/**
- * The photo beside the list. A tap shows it large enough to read. With "small"
- * it is only a little picture.
- */
-export function PhotoViewer({ url, small = false }: { url: string; small?: boolean }) {
+/** A little picture of the photo. A tap shows it large, and it can be zoomed. */
+export function PhotoViewer({ url }: { url: string }) {
   const t = useTranslations("check");
   const common = useTranslations("common");
-  const photo = (className: string) => (
-    // eslint-disable-next-line @next/next/no-img-element -- a photo in this tab, not a file on our server
-    <img src={url} alt={t("photo")} className={className} />
-  );
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<PhotoView | null>(null);
+  useBackCloses(open, () => setOpen(false));
 
   return (
-    <Dialog.Root>
-      {small ? (
-        <Dialog.Trigger
-          aria-label={t("enlarge")}
-          className="relative block size-20 cursor-zoom-in overflow-hidden rounded-control border border-control bg-paper"
-        >
-          {photo("size-full object-cover")}
-          <span className="absolute right-1 bottom-1 rounded-md bg-paper p-1 text-action">
-            <ZoomIn aria-hidden className="size-4" />
-          </span>
-        </Dialog.Trigger>
-      ) : (
-        <Dialog.Trigger className="group block w-full cursor-zoom-in overflow-hidden rounded-panel border border-line bg-surface text-left">
-          {photo("mx-auto max-h-[45dvh] w-full object-contain")}
-          <span className="flex min-h-touch items-center justify-center gap-2 border-t border-line bg-paper font-semibold text-action group-hover:bg-surface">
-            <ZoomIn aria-hidden className="size-5" />
-            {t("enlarge")}
-          </span>
-        </Dialog.Trigger>
-      )}
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger
+        aria-label={t("enlarge")}
+        className="relative block size-20 cursor-zoom-in overflow-hidden rounded-control border border-control bg-paper"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- a photo in this tab, not a file on our server */}
+        <img src={url} alt={t("photo")} className="size-full object-cover" />
+        <span className="absolute right-1 bottom-1 rounded-md bg-paper p-1 text-ink">
+          <ZoomIn aria-hidden className="size-4" />
+        </span>
+      </Dialog.Trigger>
       <Dialog.Portal>
+        <Dialog.Overlay />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-0 z-30 flex flex-col bg-paper"
+          className="night fixed inset-0 z-30 flex flex-col"
         >
-          <div className="flex items-center justify-between gap-4 border-b border-line py-2 pl-gutter pr-3">
-            <Dialog.Title className="text-xl font-bold">{t("photo")}</Dialog.Title>
-            <Dialog.Close className="inline-flex min-h-touch items-center gap-1.5 rounded-control px-3 font-semibold text-action hover:bg-surface">
+          <div className="flex items-center justify-between gap-4 py-2 pr-3 pl-gutter">
+            <Dialog.Title className="text-2xl">{t("photo")}</Dialog.Title>
+            <Dialog.Close className="inline-flex min-h-touch items-center gap-1.5 rounded-control px-3 font-semibold hover:bg-surface">
               <X aria-hidden className="size-5" />
               {common("close")}
             </Dialog.Close>
           </div>
-          {/* Wider than the screen, so that small print is readable. */}
-          <div tabIndex={0} className="flex-1 overflow-auto bg-surface">
-            {photo("w-[250%] max-w-none sm:w-[150%] lg:w-full")}
-          </div>
+          <ZoomPhoto url={url} view={view} onView={setView} className="flex-1" />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

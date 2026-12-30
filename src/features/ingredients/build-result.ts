@@ -19,6 +19,7 @@ function toResultItem(
     key,
     text: item.text,
     name: item.name,
+    percent: item.percent,
     status: item.match.status,
     ingredientIds: matchedIds(item),
     labelClass: ownClass ?? labelClass,

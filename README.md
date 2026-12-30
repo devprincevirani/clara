@@ -46,6 +46,7 @@ Not in version 1: other documents, shopper accounts, payments and a native app.
 | Database | PostgreSQL, Prisma |
 | Staff login | Better Auth |
 | AI | AI SDK, with the platform chosen in the staff area |
+| 3D | three.js, only for the croissant, loaded after the page works. Without a graphics chip the photo stays |
 
 ## Getting started
 
@@ -81,6 +82,7 @@ To make your own staff login, open http://localhost:3100/admin/sign-up. It asks 
 | `npm run staff` | Gives a staff member a new password, or adds one without the sign-up page |
 | `npm run secrets` | Adds missing secrets to `.env`. Never changes or shows one |
 | `npm run sample-label` | Makes the picture for the AI test again, after a change of the example label |
+| `npm run pictures` | Makes the small food photos in `public/pictures` from the originals in `design/pictures`. That folder is not in git, so ask the team for it |
 | `npm run db:studio` | Opens the database in your browser |
 | `npm run db:seed` | Adds new starting ingredients. Never changes existing ones |
 | `npm run db:migrate` | Updates the tables after a change in `schema.prisma`. Restart `npm run dev` after it |
@@ -94,6 +96,8 @@ The first browser test run may need `npx playwright install chromium`.
 | Colours, fonts, spacing | `src/styles/tokens.css` |
 | Any text on screen | `messages/en.json` |
 | App name and links | `src/config/site.ts` |
+| Which photo belongs to which ingredient or allergen, its source and licence | `src/config/pictures.ts` |
+| How a photo is cut and moves | `scripts/make-pictures.ts` and `src/features/pictures/` |
 | Buttons and other shared parts | `src/components/ui/` |
 | Languages | `src/i18n/routing.ts`, plus one file in `messages/` |
 | Database tables | `prisma/schema.prisma` |
@@ -115,6 +119,17 @@ The first browser test run may need `npx playwright install chromium`.
 ## Ingredient data
 
 Every ingredient has at least one official source, such as FSSAI or Codex (FAO and WHO), with the exact section. New records start as "not checked" and stay that way until a person compares them with the source.
+
+## Pictures
+
+The food photos are real. Clara never shows a photo that only looks similar:
+
+- An additive shows the job it does or what it is made from, and the screen says so
+- A known ingredient without a true photo shows its job or its number
+- An unknown ingredient shows its name and "not enough information"
+- All tiles have the same size, because the label does not say how much is inside
+
+`src/config/pictures.ts` names the page, the photographer and the licence of every picture, and what we changed. Most photos are from Pexels, which allows use in a product and changes. The croissant is a 3D scan from Poly Haven (CC0).
 
 ## AI platforms and keys
 

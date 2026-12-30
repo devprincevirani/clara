@@ -1,0 +1,22 @@
+.thumb {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  background: var(--color-blank);
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1;
+}
+.known {
+  background: #dcdfe5;
+  color: var(--color-tag-ink);
+  font-size: 1.25rem;
+}
+.look {
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+}

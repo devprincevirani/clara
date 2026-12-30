@@ -16,7 +16,15 @@ export function PhotoButton({ camera, onPhoto, ...props }: PhotoButtonProps) {
 
   return (
     <>
-      <Button {...props} disabled={!ready} onClick={() => input.current?.click()} />
+      <Button
+        {...props}
+        disabled={!ready}
+        onClick={(event) => {
+          // Safari does not do this itself. After "Cancel" we come back here.
+          event.currentTarget.focus();
+          input.current?.click();
+        }}
+      />
       <input
         ref={input}
         type="file"

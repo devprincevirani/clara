@@ -1,0 +1,360 @@
+/* The start page: the numbers, the AI state, the unknown words and the wall. */
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* "0 of 20", as large as the numbers allow. */
+.checked {
+  container-type: inline-size;
+  padding: 0.25rem var(--spacing-gutter) 1.75rem;
+}
+.big {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: min(12rem, 100cqw / (var(--letters) * 0.345));
+  font-weight: 800;
+  font-stretch: 78%;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.86;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.by {
+  display: block;
+  margin-top: 0.625rem;
+  font-size: clamp(1.625rem, 7.6vw, 2.75rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.factTitle {
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 0.96;
+  overflow-wrap: anywhere;
+}
+.ai {
+  padding: 2rem var(--spacing-gutter) 2.25rem;
+}
+.unknown {
+  padding: 2rem var(--spacing-gutter) 2.25rem;
+}
+.words {
+  margin-top: 0.75rem;
+}
+.words li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.375rem;
+  border-top: 1px solid var(--color-line);
+}
+.words li span:first-child {
+  min-width: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.words li span:last-child {
+  flex: none;
+  color: var(--color-ink-soft);
+}
+
+/* The wall of records. */
+.records {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  min-width: 0;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.75rem calc(var(--spacing-gutter) - 0.5rem);
+}
+.choices button {
+  min-height: 2.875rem;
+  padding: 0 0.625rem;
+  border-radius: 0.625rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.choices button span {
+  font-weight: 500;
+  color: var(--color-ink-soft);
+}
+.choices button:hover {
+  background: var(--color-surface);
+}
+.choices button[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.choices button[aria-pressed="true"] span {
+  color: #c9cfdb;
+}
+.none {
+  padding: 1rem var(--spacing-gutter) 3rem;
+}
+.hold {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  container-type: inline-size;
+}
+.wall {
+  --columns: var(--small);
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 3px;
+}
+.wall li {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+.wall li[data-turned="true"] {
+  visibility: hidden;
+}
+.wall button {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  width: 100%;
+  text-align: left;
+}
+.wall button img {
+  transition: scale 400ms var(--ease-out-soft);
+}
+.wall button:hover img {
+  scale: 1.04;
+}
+/* The ring lies inside, because the tiles stand close together. */
+.wall button:focus-visible {
+  outline: none;
+}
+.wall button:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--color-action);
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+/* The words at the bottom of a tile. */
+.caption,
+.onPhoto {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 0.125rem;
+  justify-items: start;
+  /* The same edge as the large words of a tile without a photo. */
+  padding: 0.5rem max(6px, 7cqi) 0.625rem;
+  font-size: clamp(0.9375rem, 9.6cqi, 1.1875rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+/* White words stay easy to read on every photo. */
+.onPhoto {
+  padding-top: 2.75rem;
+  background: linear-gradient(
+    to top,
+    rgb(12 14 20 / 0.94) 0,
+    rgb(12 14 20 / 0.8) 48%,
+    rgb(12 14 20 / 0) 100%
+  );
+  color: #fff;
+}
+.name {
+  font-weight: 700;
+  font-stretch: 88%;
+}
+.job {
+  font-size: clamp(0.9375rem, 7.6cqi, 1.0625rem);
+  font-weight: 500;
+  font-stretch: 88%;
+}
+.allergens {
+  display: none;
+}
+.wall[data-kind="allergen"] .allergens {
+  display: block;
+}
+
+/* A tile that has turned over. It lies above its neighbours. */
+.card {
+  position: absolute;
+  z-index: 5;
+  transform-origin: 0 0;
+  perspective: 1300px;
+}
+.turn {
+  display: grid;
+  min-height: inherit;
+  transform-style: preserve-3d;
+}
+.cardFront,
+.cardBack {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 26px 60px rgb(12 14 20 / 0.45);
+}
+.cardFront {
+  position: relative;
+  container-type: inline-size;
+}
+.cardBack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1.25rem;
+  background: var(--color-paper);
+  line-height: 1.35;
+  transform: rotateY(180deg);
+}
+
+@container (max-width: 21.24rem) {
+  .wall {
+    --columns: 2;
+  }
+}
+/* One free place at the end: the last tile fills it. */
+@container (min-width: 21.25rem) and (max-width: 37.49rem) {
+  .wall[data-gap-small="true"] li:last-child {
+    grid-column: span 2;
+    aspect-ratio: auto;
+  }
+}
+@container (min-width: 37.5rem) {
+  .wall {
+    --columns: var(--middle);
+  }
+}
+@container (min-width: 37.5rem) and (max-width: 47.99rem) {
+  .wall[data-gap-middle="true"] li:last-child {
+    grid-column: span 2;
+    aspect-ratio: auto;
+  }
+}
+@container (min-width: 48rem) {
+  .wall {
+    --columns: var(--wide);
+  }
+  .wall[data-gap-wide="true"] li:last-child {
+    grid-column: span 2;
+    aspect-ratio: auto;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 68.74rem) {
+  .start {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .checked,
+  .records {
+    grid-column: 1 / -1;
+  }
+  .checked p {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.5rem;
+  }
+  .big {
+    font-size: min(12rem, 60cqw / (var(--letters) * 0.345));
+  }
+  .by {
+    max-width: 9em;
+    padding-bottom: 0.3em;
+  }
+  .unknown {
+    order: -1;
+  }
+  .checked {
+    order: -2;
+  }
+}
+
+/* Side by side: the numbers on the left, and a wall that fills the screen. */
+@media (min-width: 68.75rem) {
+  .start {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+    grid-template-rows: 1fr auto auto;
+    min-height: max(calc(100svh - 4rem), 37.5rem);
+  }
+  .checked,
+  .unknown,
+  .ai {
+    padding-right: 2rem;
+  }
+  .big {
+    font-size: min(13rem, 22svh, 100cqw / (var(--letters) * 0.345));
+  }
+  .by {
+    font-size: clamp(1.625rem, 2.55vw, 3.5rem);
+  }
+  .factTitle {
+    font-size: clamp(2.125rem, 2.75vw, 3.25rem);
+  }
+  .checked {
+    grid-area: 1 / 1;
+  }
+  .unknown {
+    grid-area: 2 / 1;
+    padding-top: 1rem;
+    padding-bottom: 1.5rem;
+  }
+  .ai {
+    grid-area: 3 / 1;
+    padding-top: 1.75rem;
+    padding-bottom: 2rem;
+  }
+  .records {
+    grid-area: 1 / 2 / -1 / -1;
+  }
+  .choices {
+    padding: 0 var(--spacing-gutter) 0.75rem 0;
+  }
+  .choices button {
+    padding: 0 0.9375rem;
+  }
+  .start[data-long="false"] .wall {
+    grid-auto-rows: minmax(9.5rem, 1fr);
+  }
+  .start[data-long="false"] .wall li {
+    aspect-ratio: auto;
+  }
+
+  /* Many records: the numbers in a row, and the wall below them. */
+  .start[data-long="true"] {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    min-height: 0;
+  }
+  .start[data-long="true"] .checked {
+    grid-area: 1 / 1;
+  }
+  .start[data-long="true"] .unknown {
+    grid-area: 1 / 2;
+    padding: 0.25rem 2rem 1.75rem 0;
+  }
+  .start[data-long="true"] .ai {
+    grid-area: 1 / 3;
+    padding: 1.75rem var(--spacing-gutter) 2rem 2rem;
+  }
+  .start[data-long="true"] .records {
+    grid-area: 2 / 1 / 2 / -1;
+  }
+  .start[data-long="true"] .choices {
+    padding: 0.75rem calc(var(--spacing-gutter) - 0.9375rem);
+  }
+}

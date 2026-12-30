@@ -1,0 +1,64 @@
+/* A large field for a key. A dark cover closes over it like a door. */
+.key {
+  position: relative;
+}
+.key input {
+  height: 4.75rem;
+  font-size: 1.5rem;
+  background: var(--color-surface);
+}
+.key input::placeholder {
+  font-size: 1.1875rem;
+  color: var(--color-ink-soft);
+  opacity: 1;
+}
+.key[data-locked="true"] input {
+  visibility: hidden;
+}
+.locked {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-control);
+}
+.cover {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  gap: 0.875rem;
+  padding-inline: 1.25rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1.125rem;
+  font-weight: 700;
+  animation: close 340ms var(--ease-out-soft) both;
+}
+.cover button {
+  min-height: 2.75rem;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.cover button:focus-visible {
+  outline-color: var(--color-paper);
+}
+.last {
+  padding-inline: 1.25rem;
+  font-size: clamp(2.5rem, 2rem + 2vw, 3.375rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1;
+}
+@keyframes close {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

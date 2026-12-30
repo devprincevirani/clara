@@ -1,0 +1,333 @@
+/* Photo, models, ingredients. On a phone from top to bottom. */
+.way {
+  --between: 2.75rem;
+  --in: 420ms;
+  --think: 420ms;
+  position: relative;
+  display: grid;
+  gap: var(--between);
+  padding-block: 1.5rem 2.25rem;
+}
+.photo {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 2 * var(--spacing-gutter));
+  aspect-ratio: 2.6;
+  margin-inline: var(--spacing-gutter);
+  object-fit: cover;
+  object-position: 50% 33%;
+}
+
+/* The models that Clara asks, one after the other. */
+.models {
+  position: relative;
+  z-index: 3;
+  padding-inline: var(--spacing-gutter);
+}
+.models ol {
+  display: grid;
+  gap: var(--between);
+}
+.main,
+.backup {
+  position: relative;
+  padding: 1.125rem 1.25rem 1.375rem;
+  border-radius: 0.875rem;
+  background: var(--color-paper);
+}
+.main {
+  box-shadow: 0 34px 60px rgb(0 0 0 / 0.55);
+  animation: think var(--think) ease-out calc(300ms + var(--in)) both;
+}
+.backup {
+  margin-left: clamp(2.75rem, 14vw, 7.5rem);
+  background: var(--color-tint);
+}
+.model {
+  margin-top: 0.75rem;
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.875rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.backup .model {
+  font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.375rem);
+}
+@keyframes think {
+  40% {
+    outline: 4px solid rgb(255 255 255 / 0.5);
+    outline-offset: 5px;
+  }
+  from,
+  to {
+    outline: 4px solid rgb(255 255 255 / 0);
+    outline-offset: 0;
+  }
+}
+
+/* The lines. On a phone they are straight, so they need no drawing. */
+.line {
+  position: absolute;
+  bottom: 100%;
+  height: var(--between);
+}
+.line svg,
+.out {
+  display: none;
+}
+.line b {
+  position: absolute;
+  top: 50%;
+  left: 1.5rem;
+  color: #fff;
+  translate: 0 -50%;
+}
+.models::before,
+.main::before,
+.backup::before,
+.backup:last-child::after {
+  content: "";
+  position: absolute;
+  left: 1.25rem;
+  width: 4px;
+  background: #fff;
+}
+.main::before {
+  bottom: 100%;
+  height: var(--between);
+  animation: down var(--in) ease-in-out 300ms both;
+}
+.models::before {
+  z-index: -1;
+  top: 3rem;
+  bottom: calc(var(--between) * -1);
+  left: calc(var(--spacing-gutter) + 1.25rem);
+  animation: down var(--in) ease-in-out calc(300ms + var(--in) + var(--think)) both;
+}
+/* Dots: this way is only used when the model before it fails. */
+.backup::before,
+.backup:last-child::after {
+  bottom: 100%;
+  left: 3.5rem;
+  height: var(--between);
+  background: radial-gradient(circle, #8d95a3 0 2px, transparent 2.4px) 0 4px / 4px 12px;
+}
+.backup:last-child::after {
+  top: 100%;
+  bottom: auto;
+}
+@keyframes down {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The ingredients get their colour when the words arrive. */
+.result {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.result > span {
+  position: relative;
+  min-height: 7rem;
+  overflow: hidden;
+}
+.result > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(18 20 27 / 0.82);
+  animation: fade 450ms ease-out
+    calc(300ms + 2 * var(--in) + var(--think) + var(--place) * 70ms) both;
+}
+.word {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.75rem 0.75rem 0.5rem;
+  background: linear-gradient(to top, rgb(12 14 20 / 0.92), rgb(12 14 20 / 0));
+  font-weight: 700;
+  line-height: 1.15;
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* No model: the way ends, and the ingredients stay dark. */
+.empty {
+  position: relative;
+  z-index: 3;
+  padding: 0 var(--spacing-gutter) 0 calc(var(--spacing-gutter) + 2.75rem);
+}
+.empty::before,
+.empty::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--spacing-gutter) + 1.25rem);
+  width: 4px;
+  height: calc(var(--between) + 3rem);
+  background: repeating-linear-gradient(#5d6574 0 12px, transparent 12px 24px);
+}
+.empty::before {
+  top: calc(var(--between) * -1);
+  mask: linear-gradient(#000 30%, transparent);
+}
+.empty::after {
+  bottom: calc(var(--between) * -1);
+  mask: linear-gradient(transparent, #000 70%);
+}
+.way[data-broken="true"] .result > span::after {
+  animation: none;
+}
+.way[data-broken="true"] .word {
+  opacity: 0;
+}
+
+@media (min-width: 56.25rem) {
+  .way {
+    --between: clamp(3.5rem, 7vw, 8rem);
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1.5fr) minmax(0, 1.42fr);
+    align-items: start;
+    padding: clamp(1.5rem, 5vh, 3.5rem) 0 clamp(2.5rem, 7vh, 4.5rem) var(--spacing-gutter);
+    overflow: clip;
+    perspective: 1500px;
+  }
+  .photo {
+    width: 100%;
+    max-height: min(58vh, 32.5rem);
+    aspect-ratio: 1536 / 1792;
+    margin: 0;
+    object-position: 50% 40%;
+    box-shadow: 0 40px 60px rgb(0 0 0 / 0.55);
+    transform: rotateY(17deg) rotateX(3deg);
+    transform-origin: 0 50%;
+  }
+  .models {
+    /* The lines end behind the photo and the ingredients. */
+    z-index: 1;
+    padding: 0;
+  }
+  .models ol {
+    gap: clamp(2.5rem, 7vh, 4.5rem);
+  }
+  .main,
+  .backup {
+    padding: 1.375rem 1.5rem 1.5rem;
+  }
+  .backup {
+    margin-left: 9%;
+  }
+  .models::before,
+  .main::before,
+  .backup:last-child::after {
+    content: none;
+  }
+  .backup::before {
+    left: 50%;
+    height: clamp(2.5rem, 7vh, 4.5rem);
+  }
+  .line {
+    z-index: -1;
+    top: 50%;
+    bottom: auto;
+    display: block;
+    /* A little longer than the gap, because the pictures are turned. */
+    width: calc(var(--between) + 1.5rem);
+    height: 6.5rem;
+  }
+  .line svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: visible;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #4a5368;
+    stroke-width: 4;
+  }
+  .line path {
+    vector-effect: non-scaling-stroke;
+  }
+  .line b {
+    top: -2.5rem;
+    left: calc(50% + 0.75rem);
+    translate: -50% 0;
+  }
+  .out b {
+    left: calc(50% - 0.75rem);
+  }
+  .light {
+    position: absolute;
+    inset: 0;
+  }
+  .light svg {
+    stroke: #fff;
+  }
+  .in {
+    right: 100%;
+  }
+  .out {
+    left: 100%;
+  }
+  .in .light {
+    animation: across var(--in) ease-in-out 300ms both;
+  }
+  .out .light {
+    animation: across var(--in) ease-in-out calc(300ms + var(--in) + var(--think)) both;
+  }
+  .result {
+    align-self: stretch;
+    grid-template-rows: 1fr 1fr;
+    min-height: min(56vh, 29.5rem);
+    /* Many backups make the page long, but not the photos. */
+    max-height: 38rem;
+    margin-right: -2vw;
+    transform: rotateY(-15deg) rotateX(3deg);
+    transform-origin: 100% 50%;
+  }
+  .empty {
+    align-self: center;
+    padding: 0;
+  }
+  .empty::before,
+  .empty::after {
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    width: calc(var(--between) + 1.5rem);
+    height: 4px;
+    background: repeating-linear-gradient(to right, #5d6574 0 14px, transparent 14px 28px);
+  }
+  .empty::before {
+    right: 100%;
+    mask: linear-gradient(to right, #000 30%, transparent 90%);
+  }
+  .empty::after {
+    left: 100%;
+    mask: linear-gradient(to right, transparent 10%, #000 70%);
+  }
+}
+@keyframes across {
+  from {
+    clip-path: inset(-10px 100% -10px 0);
+  }
+  to {
+    clip-path: inset(-10px 0 -10px 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .way * {
+    animation-delay: 0s !important;
+  }
+  .way *::before,
+  .way *::after {
+    animation-delay: 0s !important;
+  }
+}

@@ -1,14 +1,23 @@
+import type { Viewport } from "next";
 import type { Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { connection } from "next/server";
-import { Container } from "@/components/layout/container";
 import { exampleLabel } from "@/config/example-label";
 import { photoReaderNames } from "@/features/ai/photo-readers";
-import { About } from "@/features/home/about";
+import { Additives } from "@/features/home/additives";
+import { Allergens } from "@/features/home/allergens";
+import styles from "@/features/home/home.module.css";
+import { Limits } from "@/features/home/limits";
 import { LiveExample } from "@/features/home/live-example";
 import { StartBlock } from "@/features/home/start-block";
 import { explainLabel } from "@/features/ingredients/explain-label";
+import { Croissant } from "@/features/pictures/croissant";
 import { db } from "@/lib/db";
+
+/** The bar of the phone's browser gets the colour of this dark page. */
+export const viewport: Viewport = {
+  themeColor: "#12141b",
+};
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -23,18 +32,21 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   ]);
 
   return (
-    <>
-      <section className="bg-tint">
-        <Container className="grid grid-cols-1 gap-12 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:py-12">
-          <div className="animate-rise lg:self-center">
-            <h1 className="max-w-xl text-display font-bold">{t("title")}</h1>
-            <p className="mt-5 max-w-lg text-xl text-ink-soft">{t("intro")}</p>
-            <StartBlock readers={readers} />
-          </div>
-          <LiveExample result={result} />
-        </Container>
+    <div data-night-page>
+      <section className={styles.hero}>
+        <div className={styles.start}>
+          <h1 className={styles.title}>{t("title")}</h1>
+          <StartBlock readers={readers} />
+        </div>
+        <div className={styles.food}>
+          {/* On a phone it is larger than its row, and lies behind the words. */}
+          <Croissant className="max-lg:-inset-y-[38%] sm:max-lg:-top-[76%] sm:max-lg:-bottom-[48%] sm:max-lg:left-[18%]" />
+        </div>
+        <LiveExample result={result} />
       </section>
-      <About />
-    </>
+      <Additives />
+      <Allergens />
+      <Limits />
+    </div>
   );
 }

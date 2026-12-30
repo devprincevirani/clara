@@ -9,48 +9,41 @@
     "close": "Close"
   },
   "home": {
-    "title": "Know what is in your packaged food",
-    "intro": "Photograph the ingredient list. Clara explains each ingredient and shows the source.",
+    "title": "What is in your food?",
     "example": {
-      "title": "Tap a word to try it",
+      "title": "Tap a word",
       "note": "We wrote this example. It is not a real product."
-    },
-    "steps": {
-      "title": "How it works",
-      "photo": {
-        "title": "Photograph the list",
-        "body": "Fill the screen with the ingredient list. Use enough light and hold the phone still."
-      },
-      "compare": {
-        "title": "Compare it with the pack",
-        "body": "Clara marks words that were hard to read, so that you can correct them.",
-        "clear": "Milk solids",
-        "unclear": "Soya lecithin"
-      },
-      "read": {
-        "title": "Read about each ingredient",
-        "body": "Allergens come first. Then you see what each ingredient is, why it is used and the source.",
-        "name": "Soy lecithin"
-      }
     },
     "limits": {
       "title": "What Clara does not do",
       "scores": {
-        "title": "Give scores",
+        "title": "No scores.",
         "body": "You get facts about each ingredient. What you buy is your choice."
       },
       "guess": {
-        "title": "Guess",
-        "body": "If we have no record of an ingredient, Clara says so."
+        "title": "No guessing.",
+        "body": "When a word is hard to read, Clara asks you. When we have no record of an ingredient, Clara says so."
       },
       "photos": {
-        "title": "Keep your photos",
-        "body": "We never save them. The AI service named next to the photo button reads the text."
+        "title": "No saved photos.",
+        "body": "The AI service named next to the photo button reads the text. We never save the photo."
       }
     },
     "sources": {
       "title": "Where the facts come from",
       "intro": "AI only copies the words from your photo. The explanations come from our own records, and each record names an official document."
+    },
+    "additives": {
+      "title": "See what additives do",
+      "intro": "On a pack you read a name or a number. Here is what it does in the food.",
+      "raising": "Releases gas, which makes dough or batter rise. Gas leaves holes like these.",
+      "colour": "Adds colour to the food, or brings back colour that was lost.",
+      "play": "Play the film",
+      "stop": "Stop the film"
+    },
+    "allergens": {
+      "title": "Allergens come first",
+      "intro": "Clara looks for the 8 groups that FSSAI requires on packs. Sesame and mustard are not among them."
     }
   },
   "photo": {
@@ -71,7 +64,9 @@
     },
     "drop": "You can also drop a photo on this page or paste it.",
     "none": "Photo reading is not available right now. You can type the list instead.",
-    "problemTitle": "Please try again"
+    "problemTitle": "Please try again",
+    "tip": "Fill the screen with the list. Use enough light.",
+    "notKept": "We do not keep your photo."
   },
   "scan": {
     "field": "Ingredient list",
@@ -95,31 +90,46 @@
     "addStatement": "Add an allergen line",
     "statementExample": "Contains wheat and milk",
     "noStatement": "We did not see a line such as “Contains wheat”. If the pack has one, add it.",
-    "unclear": "Please check. This was hard to read.",
+    "unclear": "This was hard to read.",
     "remove": "Remove {name}",
     "removeEmpty": "Remove this empty line",
     "again": "Take another photo",
     "none": {
-      "title": "No list yet",
+      "title": "No ingredient list yet",
       "body": "Take a photo of an ingredient list first, or type one.",
       "action": "Go to the start"
     },
     "typedTitle": "Fix the list",
     "submit": "Show the result",
-    "unclearShort": "Please check"
+    "photoKeys": "Your photo. Use plus and minus to zoom, and the arrow keys to move it.",
+    "shrink": "Make the photo smaller",
+    "check": "Check",
+    "checkRow": "Check {name}",
+    "cardTitle": "Please check",
+    "cardHint": "This was hard to read. Change what is different on the pack.",
+    "right": "This is right now",
+    "later": "Later",
+    "toCheck": "{count, plural, one {# line to check} other {# lines to check}}",
+    "linesToCheck": "{count, plural, one {line to check} other {lines to check}}",
+    "removed": "Removed: {name}",
+    "undo": "Undo",
+    "undoRemove": "Undo, bring back {name}"
   },
   "notFound": {
     "title": "We could not find this page",
     "body": "The link may be old, or the address may have a typing mistake."
   },
   "footer": {
-    "disclaimer": "Clara explains information in simpler words. It is not medical advice and it can make mistakes. Always check the original label, above all if you have an allergy."
+    "disclaimer": "Clara explains information in simpler words. It is not medical advice and it can make mistakes. Always check the original label, above all if you have an allergy.",
+    "pictures": "The food photos are real, from Pexels. We changed the colour of some. The croissant is a 3D scan of a real one, from Poly Haven."
   },
   "result": {
     "title": "What this label says",
     "loading": "Reading the list",
+    "fix": "Fix the list",
     "change": "Change the text",
     "another": "Scan another label",
+    "typeAnother": "Type another list",
     "none": {
       "title": "No ingredient list yet",
       "body": "Take a photo of an ingredient list first, or type one.",
@@ -134,42 +144,61 @@
       "body": "Your text is still here. Check your internet connection and try again.",
       "retry": "Try again"
     },
+    "counts": {
+      "all": "<n>{count, number}</n> {count, plural, one {ingredient} other {ingredients}}",
+      "check": "<n>{count, number}</n> to check",
+      "additives": "<n>{count, number}</n> {count, plural, one {additive} other {additives}}",
+      "sugar": "<n>{count, number}</n> added {count, plural, one {sugar} other {sugars}}",
+      "unknown": "<n>{count, number}</n> not in our list",
+      "noSugar": "We did not recognise an added sugar.",
+      "noAdditives": "We did not recognise an additive.",
+      "neither": "We did not recognise an additive or an added sugar."
+    },
     "allergens": {
       "title": "Allergens",
+      "always": "If you have an allergy, always check the original label.",
       "foundIn": "Found in {names}.",
       "declaredOnly": "Named in the allergen line on the label.",
       "possible": "The label says it may contain: {names}.",
       "noneFound": "We did not find an allergen in this text. That does not prove that the food is free of them.",
       "unsure": "{count, plural, one {We are not sure about # ingredient on this label, so it could also contain an allergen.} other {We are not sure about # ingredients on this label, so they could also contain an allergen.}}",
-      "always": "If you have an allergy, always check the original label.",
-      "scope": "We look for the 8 groups that FSSAI requires on packs. Sesame and mustard are not among them.",
-      "lineMissing": "We did not see a line such as “Contains wheat” in your photo. If the pack has one, add it to the list."
+      "lineMissing": "We did not see a line such as “Contains wheat” in your photo. If the pack has one, add it to the list.",
+      "scope": "We look for the 8 groups that FSSAI requires on packs. Sesame and mustard are not among them."
     },
-    "summary": {
-      "title": "In short",
-      "first": "{name} is first on the list. Labels list ingredients from most to least.",
-      "single": "The label has one ingredient: {name}.",
-      "sugar": "Added sugar comes from {names}.",
-      "noSugar": "We did not recognise an added sugar.",
-      "additives": "{count, plural, one {We recognised # additive.} other {We recognised # additives.}}",
-      "noAdditives": "We did not recognise an additive.",
-      "sugarAmount": "The ingredient list does not say how much. Look for “Added sugars” in the nutrition table on the pack."
+    "filters": {
+      "title": "Show",
+      "all": "All",
+      "allergens": "Allergens",
+      "check": "Please check",
+      "additives": "Additives",
+      "sugar": "Added sugar",
+      "unknown": "Not in our list"
+    },
+    "views": {
+      "title": "View",
+      "photos": "Photos",
+      "list": "List"
+    },
+    "notes": {
+      "all": "Labels list ingredients from most to least.",
+      "allergens": "{count, plural, one {# ingredient with an allergen.} other {# ingredients with an allergen, in the order of the label.}}",
+      "check": "{count, plural, one {Compare this name with the pack.} other {Compare these # names with the pack.}}",
+      "additives": "{count, plural, one {# additive.} other {# additives, in the order of the label.}}",
+      "sugar": "Added sugar comes from {names}. The ingredient list does not say how much. Look for “Added sugars” in the nutrition table on the pack.",
+      "unknown": "{count, plural, one {We have no record of this ingredient yet, and we do not guess.} other {We have no record of these # ingredients yet, and we do not guess.}}"
+    },
+    "ingredients": {
+      "title": "Every ingredient",
+      "percent": "{share} on the label",
+      "didYouMean": "Did you mean {names}?",
+      "listedAs": "The label lists it as: {name}.",
+      "noRecord": "We have no record of it yet, and we do not guess.",
+      "notChecked": "{count, plural, one {# explanation is not checked yet. A person on our team still has to compare it with the source.} other {# explanations are not checked yet. A person on our team still has to compare them with the sources.}}"
     },
     "label": {
       "title": "The full list",
-      "heading": "Ingredients",
-      "hint": "Tap a word to read about it. Allergens are in bold. A dotted line means not enough information."
-    },
-    "fix": "Fix the list",
-    "fromPhoto": "We read this from your photo. Compare it with the pack.",
-    "compare": "Is something different on the pack?",
-    "ingredients": {
-      "title": "Every ingredient",
-      "intro": "In the order of the label. Tap one for more and for the source.",
-      "didYouMean": "Did you mean {names}?",
-      "listedAs": "The label lists it as: {name}. We have no record of it yet, and we do not guess.",
-      "noRecord": "We have no record of it yet, and we do not guess.",
-      "notChecked": "{count, plural, one {# explanation is not checked yet. A person on our team still has to compare it with the source.} other {# explanations are not checked yet. A person on our team still has to compare them with the sources.}}"
+      "compare": "Is something different on the pack?",
+      "fromPhoto": "We read this from your photo. Compare it with the pack."
     },
     "tags": {
       "allergen": "Allergen",
@@ -177,34 +206,70 @@
       "additive": "Additive",
       "ins": "INS {number}",
       "check": "Please check",
-      "unknown": "Not enough information"
+      "unknown": "Not enough information",
+      "allergenGroup": "Allergen: {names}"
     }
   },
   "details": {
-    "onLabel": "On the label",
+    "back": "Back to the result",
+    "film": "All ingredients on this label",
+    "photo": "Photo",
+    "previous": "Previous ingredient",
+    "next": "Next ingredient",
+    "place": "{place, number} of {total, number}",
+    "status": "{place, number} of {total, number}: {name}",
+    "photoJob": "The photo shows a job of this additive ({job}), not the additive itself.",
+    "labelSays": "This is what the label says.",
+    "whatItDoes": "What it does: {job}",
+    "jobs": "Its jobs in food",
+    "jobsUnclear": "{jobs}. The label does not say which one.",
+    "otherJobs": "It can also work as",
+    "labelJob": "The label names this job: {job}.",
+    "gas": "It releases gas in the dough. The gas leaves holes like these. Move the glass over the bread to look closer.",
+    "glass": "Magnifying glass. Drag it, or use the arrow keys, to see the gas holes in the bread.",
+    "colour": "A little colour spreads through all the water. Drag to see it.",
+    "colourSlider": "Watch the colour spread in water",
+    "clipJob": "The clip shows the job, not the additive itself.",
+    "clipTinted": "We changed the colour of this clip. It shows the job, not the additive itself.",
+    "photosJob": "The photos show the job, not the additive itself.",
     "whatItIs": "What it is",
     "whyUsed": "Why it is used",
-    "job": "Its job in food",
-    "allergen": "Allergen",
     "caution": "Point to check",
     "addedSugar": "This is an added sugar.",
+    "sugarAmount": "The ingredient list does not say how much. Look for “Added sugars” in the nutrition table on the pack.",
+    "onLabel": "On the label",
     "sources": "Sources",
-    "ins": "INS {number}",
+    "newTab": "opens in a new tab",
+    "allergen": "Allergen",
+    "nameSaysAllergen": "The name itself points to this allergen.",
+    "couldBeAllergen": "It could also contain an allergen. If you have an allergy, always check the original label.",
+    "notCheckedShort": "Not checked yet",
     "notChecked": "Not checked yet. A person on our team still has to compare this with the source.",
     "checked": "Checked by our team on {date, date, long}.",
     "unknownTitle": "Not enough information",
     "unknownBody": "We have no record of this ingredient yet, and we do not guess.",
     "classOnlyBody": "The label names only the job, not the ingredient that does it.",
-    "nameSaysAllergen": "The name itself points to this allergen.",
     "suggestionTitle": "Did you mean this?",
     "suggestionBody": "This name is not in our records, but it looks close to another one. Compare it with the pack.",
     "useSuggestion": "Yes, it is {name}",
-    "changeText": "Change the text",
     "conflictTitle": "The name and the number do not match",
     "conflictBody": "The name and the number belong to different ingredients: {names}. Compare them with the pack and correct the text.",
-    "previous": "Previous",
-    "next": "Next",
-    "place": "{place, number} of {total, number}"
+    "changeText": "Change the text"
+  },
+  "pictures": {
+    "croissant": "A real croissant in 3D. Drag to turn it.",
+    "croissantStill": "A croissant",
+    "source": "The photo shows what it is made from.",
+    "job": "The photo shows the job, not the additive itself.",
+    "tinted": "We changed the colour of this photo.",
+    "compare": {
+      "apart": "Apart",
+      "mixed": "Mixed",
+      "apartPhoto": "Drops of oil float in water",
+      "mixedPhoto": "A glass of milk",
+      "slider": "Compare oil and water apart, and fat and water mixed",
+      "text": "Oil and water do not stay together. An emulsifier keeps them evenly mixed. Milk is fat and water that stay mixed."
+    }
   },
   "allergenGroups": {
     "GLUTEN_CEREAL": "Cereals with gluten",
@@ -251,6 +316,12 @@
       "ai": "AI settings",
       "signOut": "Sign out"
     },
+    "password": {
+      "show": "Show",
+      "hide": "Hide",
+      "showLabel": "Show password",
+      "hideLabel": "Hide password"
+    },
     "login": {
       "title": "Staff sign in",
       "body": "This page is for people who work on Clara. Shoppers do not need an account.",
@@ -261,11 +332,14 @@
       "wrong": "The email or the password is not correct.",
       "wait": "Too many attempts. Wait one minute and try again.",
       "failed": "We could not sign you in right now. Try again.",
-      "signUp": "Create an account with a sign-up code"
+      "signUp": "Create an account with a sign-up code",
+      "emailMissing": "Type a valid email.",
+      "passwordMissing": "Type your password."
     },
     "signUp": {
       "title": "Create a staff account",
       "body": "For people who work on Clara. You need the sign-up code from your admin.",
+      "done": "{done, number} of {all, number} done",
       "name": "Name",
       "email": "Email",
       "role": "Role",
@@ -289,6 +363,7 @@
         "name": "Type a name.",
         "email": "Type a valid email.",
         "emailTaken": "There is already an account with this email.",
+        "role": "Choose a role.",
         "password": "Use {min, number} to {max, number} characters.",
         "noCode": "Type the sign-up code.",
         "code": "This sign-up code is not correct.",
@@ -298,31 +373,89 @@
     },
     "home": {
       "title": "Hello {name}",
-      "empty": "There is nothing for your role here yet."
+      "checked": "<big>{checked, number} of {total, number}</big> <by>ingredients checked by a person</by>",
+      "unknown": {
+        "title": "{count, plural, =0 {No unknown words} one {# word Clara did not know} other {# words Clara did not know}}",
+        "empty": "Words from labels that have no record are collected here.",
+        "mostSeen": "From labels that shoppers sent. The most seen ones first.",
+        "times": "{count, plural, one {# time} other {# times}}"
+      },
+      "ai": {
+        "none": "No AI model reads photos yet",
+        "noneBody": "Until then, shoppers type the list.",
+        "setUp": "Set up AI",
+        "reads": "{model} reads photos",
+        "platform": "It runs on {platform}.",
+        "backups": "{count, plural, =0 {There is no backup.} one {# backup is ready.} other {# backups are ready.}}",
+        "failed": "Its last test failed.",
+        "open": "Open AI settings"
+      }
+    },
+    "wall": {
+      "title": "Ingredient records",
+      "choose": "Show",
+      "kinds": {
+        "all": "All",
+        "food": "Food",
+        "additive": "Additives",
+        "allergen": "With an allergen",
+        "unchecked": "Not checked"
+      },
+      "jobs": "{count, plural, one {# job} other {# jobs}}",
+      "none": "There is no record in this group.",
+      "checked": "Checked",
+      "checkedOn": "Checked on {date}",
+      "notChecked": "Not checked yet",
+      "sources": "{count, plural, one {# source:} other {# sources:}}",
+      "turnBack": "Turn back"
     },
     "ai": {
       "title": "AI settings",
       "intro": "AI has one job in Clara: it copies the ingredient list from a photo. All explanations come from our own records.",
+      "way": {
+        "photo": "A photo of an ingredient list on a pack",
+        "sent": "photo",
+        "read": "words",
+        "result": "The result: each ingredient with its photo",
+        "again": "Show the way again",
+        "words": {
+          "flour": "Refined wheat flour",
+          "sugar": "Sugar",
+          "cocoa": "Cocoa solids",
+          "milk": "Milk solids",
+          "salt": "Iodised salt",
+          "soy": "Soya lecithin"
+        }
+      },
       "inUse": {
         "title": "Models that read photos",
-        "intro": "Clara asks the main model first. If it fails, Clara asks the backup.",
-        "empty": "No model is in use yet. Add a platform, test a model, then switch it on.",
-        "main": "Main",
+        "withBackup": "Clara asks the main model first. If it fails, Clara asks {count, plural, one {the backup} other {the backups, one after the other}}.",
+        "withoutBackup": "There is no backup. If this model fails, the shopper can type the list.",
+        "empty": "No model is in use yet",
+        "emptyBody": "A model is the program that reads the photo. Until there is one, shoppers can type the list.",
+        "chooseModel": "Open a platform and choose a model.",
+        "open": "Open {name}",
+        "main": "Main model",
+        "mainHint": "Clara asks it first.",
         "backup": "Backup {number, number}",
+        "backupHint": "Used only if the one before it fails.",
+        "failed": "Its last test failed.",
         "makeMain": "Make main",
         "stop": "Stop using"
       },
       "platforms": {
         "title": "Platforms",
+        "intro": "A platform is a company that runs AI models.",
         "empty": "No platform yet.",
         "add": "Add a platform",
-        "models": "{count, plural, =0 {No models} one {# model} other {# models}}"
+        "models": "{count, plural, =0 {No models} one {# model} other {# models}}",
+        "reading": "{count, plural, =0 {None of them reads photos} one {# reads photos} other {# read photos}}"
       },
-      "keyEnding": "Key ending in {last4}"
+      "keyEnding": "Key ending in <b>{last4}</b>"
     },
     "newPlatform": {
       "title": "Add a platform",
-      "intro": "A platform is a company that runs AI models. You need an API key from it. The key works like a password.",
+      "intro": "A platform is a company that runs AI models. A model is the program that reads the photo.",
       "kind": "Platform",
       "otherKind": "Another platform",
       "name": "Name",
@@ -330,7 +463,7 @@
       "address": "Web address",
       "addressHint": "For platforms that work like OpenAI. It starts with https:// and often ends with /v1.",
       "key": "API key",
-      "keyHint": "Clara locks the key before saving it. After that, only the last 4 characters are shown.",
+      "keyHint": "The key works like a password. Clara locks it before saving it. After that, only the last 4 characters are shown.",
       "getKey": "Create a key at {name}",
       "submit": "Save and choose a model",
       "pending": "Saving",
@@ -343,35 +476,36 @@
       }
     },
     "platform": {
-      "googleFree": "With a free Gemini key, Google may use what you send to improve its products. Use a paid key before shoppers send photos.",
-      "key": {
-        "title": "API key",
-        "change": "Change the key",
-        "label": "New API key",
-        "hint": "Clara first tests the models in use with the new key. If a test fails, the old key stays.",
-        "submit": "Test and save",
-        "pending": "Testing, up to {seconds, number} seconds",
-        "saved": "The new key is saved.",
-        "failed": "{model} did not work with the new key, so the old key stays."
-      },
+      "intro": "Every model reads this sample label. We wrote it, so Clara knows each word on it.",
       "models": {
         "title": "Models",
-        "empty": "No model yet. Add the first one below.",
+        "intro": "A model is the program that reads the photo.",
+        "time": "Time",
+        "timeHint": "Until the answer came",
+        "timeLong": "Time until the answer came",
+        "seconds": "{seconds, number} <u>s</u>",
+        "secondsTick": "{seconds, number} s",
+        "tokens": "Tokens",
+        "tokensHint": "Pieces of text or picture. 1 block = {block, number}",
+        "tokensLong": "Tokens (1 block = {block, number})",
+        "in": "{count, number} in",
+        "out": "{count, number} out",
+        "none": "No model of this platform reads photos now.",
         "inUse": "Reads photos",
-        "test": "Test again",
+        "notInUse": "Not in use",
+        "test": "Test",
+        "testAgain": "Test again",
         "pending": "Testing, up to {seconds, number} seconds",
         "use": "Use for photos",
         "remove": "Remove",
         "removeTitle": "Remove {name}?",
         "removeBody": "Clara will no longer use this model.",
         "notTested": "Not tested with this key yet.",
-        "passed": "Passed on {date}. It read our sample label correctly in {seconds, number} seconds.",
-        "failed": "Failed on {date}.",
-        "tokens": "{input, number} tokens in, {output, number} tokens out.",
+        "passed": "<b>Passed</b> on {date}. It read our sample label correctly.",
+        "failed": "<b>Failed</b> on {date}.",
         "detail": "The platform said: {detail}",
-        "missed": "It missed: {detail}"
+        "missed": "It missed:"
       },
-      "tokensHelp": "Tokens are small pieces of text or picture. Platforms charge for the tokens that go in and come out.",
       "add": {
         "title": "Add a model",
         "label": "Model name",
@@ -382,7 +516,26 @@
         "submit": "Add and test",
         "pending": "Testing, up to {seconds, number} seconds",
         "error": "Type the name of a model.",
-        "first": "If no model reads photos yet, this one starts as soon as it passes the test."
+        "hint": "If no model reads photos yet, this one starts as soon as it passes the test."
+      },
+      "tokens": {
+        "title": "A token is a small piece",
+        "body": "Tokens are small pieces of text or picture. Platforms charge for the tokens that go in and come out.",
+        "how": "The photo goes in as pieces. The copied words come out as pieces. Each model cuts in its own way.",
+        "cut": "Cut it into pieces",
+        "join": "Put it together",
+        "alt": "Our sample label, cut into pieces"
+      },
+      "key": {
+        "title": "API key",
+        "change": "Change the key",
+        "label": "New API key",
+        "hint": "Clara first tests the models in use with the new key. If a test fails, the old key stays.",
+        "submit": "Test and save",
+        "pending": "Testing, up to {seconds, number} seconds",
+        "saved": "The new key is saved.",
+        "failed": "{model} did not work with the new key, so the old key stays.",
+        "free": "With a free Gemini key, Google may use what you send to improve its products. Use a paid key before shoppers send photos."
       },
       "remove": {
         "title": "Remove this platform",
@@ -407,6 +560,23 @@
       "title": "We could not find this page",
       "body": "It may have been removed.",
       "back": "Go to the staff area"
+    },
+    "steps": {
+      "choose": "Choose",
+      "key": "Paste the key",
+      "test": "Test"
+    },
+    "sample": {
+      "alt": "Our sample label: {label}",
+      "use": "In the test, the model reads our own sample label. Clara knows every word on it, so it sees each mistake."
+    },
+    "key": {
+      "paste": "Paste the key here",
+      "locked": "The key is locked. It ends in {last4}.",
+      "another": "Use another key",
+      "incomplete": "Paste the whole API key.",
+      "again": "Clara did not keep the key. Paste it again.",
+      "newTab": "(opens a new tab)"
     }
   }
 }

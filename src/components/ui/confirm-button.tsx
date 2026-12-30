@@ -20,18 +20,20 @@ export function ConfirmButton({ label, title, body, cancel, action }: ConfirmBut
         <Button variant="secondary">{label}</Button>
       </AlertDialog.Trigger>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-20 bg-ink/45" />
-        <AlertDialog.Content className="fixed inset-x-gutter top-1/2 z-30 mx-auto max-w-md -translate-y-1/2 rounded-panel bg-paper p-6">
-          <AlertDialog.Title className="text-2xl font-bold leading-tight">
+        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-night/72" />
+        <AlertDialog.Content className="day fixed inset-x-gutter top-1/2 z-50 mx-auto max-w-140 -translate-y-1/2 rounded-panel p-6 sm:p-10">
+          <AlertDialog.Title className="text-heading wrap-anywhere">
             {title}
           </AlertDialog.Title>
-          <AlertDialog.Description className="mt-2 text-ink-soft">
+          <AlertDialog.Description className="mt-3 text-lg">
             {body}
           </AlertDialog.Description>
-          <form action={action} className="mt-6 flex flex-wrap gap-3">
-            <SubmitButton>{label}</SubmitButton>
+          <form action={action} className="mt-7 flex flex-wrap gap-3">
+            <SubmitButton className="max-sm:w-full">{label}</SubmitButton>
             <AlertDialog.Cancel asChild>
-              <Button variant="secondary">{cancel}</Button>
+              <Button variant="secondary" className="max-sm:w-full">
+                {cancel}
+              </Button>
             </AlertDialog.Cancel>
           </form>
         </AlertDialog.Content>

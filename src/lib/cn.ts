@@ -10,7 +10,7 @@ const mergeClasses = extendTailwindMerge({
   extend: {
     theme: {
       spacing: ["touch", "gutter"],
-      text: ["body", "title", "display"],
+      text: ["body", "heading", "title", "display"],
       radius: ["control", "panel"],
     },
   },

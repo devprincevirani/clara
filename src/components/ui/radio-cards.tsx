@@ -1,56 +1,67 @@
 "use client";
 
-import { cn } from "@/lib/cn";
+import type { ReactNode } from "react";
+import { ErrorText } from "./field";
+import styles from "./radio-cards.module.css";
 
 type RadioCardsProps<Value extends string> = {
   name: string;
   legend: string;
-  options: { value: Value; label: string; hint?: string }[];
-  value: Value;
+  options: { value: Value; label: string; hint: string }[];
+  /** Null: nothing is chosen yet. */
+  value: Value | null;
   onChange: (value: Value) => void;
+  error?: string | null;
+  /** Stands in the line of the legend, for example a tick. */
+  beside?: ReactNode;
   className?: string;
 };
 
-/** One choice from a few, shown as large boxes that are easy to tap. */
+/** One choice from two, as two halves of one large box. */
 export function RadioCards<Value extends string>({
   name,
   legend,
   options,
   value,
   onChange,
+  error,
+  beside,
   className,
 }: RadioCardsProps<Value>) {
+  const errorId = `${name}-error`;
+
   return (
-    <fieldset className={className}>
-      <legend className="text-lg font-semibold">{legend}</legend>
-      <div className="mt-2 grid gap-3 sm:grid-cols-2">
+    <fieldset
+      aria-describedby={error ? errorId : undefined}
+      className={className}
+    >
+      <legend className="mb-1.5 flex items-center gap-2.5 text-lg font-bold">
+        {legend}
+        {beside}
+      </legend>
+      <div
+        className={styles.halves}
+        data-chosen={options.findIndex((option) => option.value === value)}
+        data-wrong={Boolean(error)}
+      >
         {options.map((option) => (
-          <label
-            key={option.value}
-            className={cn(
-              "flex min-h-14 cursor-pointer gap-3 rounded-control border border-control px-4 py-3 hover:bg-surface has-checked:border-action has-checked:ring-1 has-checked:ring-action",
-              option.hint ? "items-start" : "items-center",
-            )}
-          >
+          <label key={option.value}>
             <input
               type="radio"
               name={name}
               value={option.value}
+              required
               // React resets a form after sending it. "defaultChecked" follows
-              // the choice, so a reset cannot bring the first option back.
+              // the choice, so a reset cannot take it away.
               defaultChecked={value === option.value}
               onChange={() => onChange(option.value)}
-              className="mt-1 size-5 shrink-0 accent-action"
             />
-            <span>
-              {option.label}
-              {option.hint ? (
-                <span className="block text-base text-ink-soft">{option.hint}</span>
-              ) : null}
-            </span>
+            <span className={styles.name}>{option.label}</span>
+            <span className={styles.hint}>{option.hint}</span>
           </label>
         ))}
       </div>
+      {error ? <ErrorText id={errorId}>{error}</ErrorText> : null}
     </fieldset>
   );
 }

@@ -1,0 +1,396 @@
+/* The dark room in which the photo is read. */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  overflow: hidden auto;
+  /* The ground is a layer of its own, so that it can go before the photo. */
+  background: none;
+  isolation: isolate;
+  outline: none;
+}
+.screen::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-night);
+  animation: ground 200ms ease-out both;
+}
+@keyframes ground {
+  from {
+    opacity: 0;
+  }
+}
+.logo {
+  position: absolute;
+  z-index: 3;
+  top: 0.625rem;
+  left: var(--spacing-gutter);
+}
+.words {
+  z-index: 2;
+  grid-area: 1 / 1;
+  align-self: end;
+  padding: 5rem 0 clamp(1.5rem, 5.4vh, 3.25rem) var(--spacing-gutter);
+}
+.title {
+  font-size: clamp(3.5rem, min(8.6vw, 15.5vh), 9.375rem);
+  line-height: 0.84;
+  outline: none;
+}
+.hint {
+  max-width: 25rem;
+  margin-top: clamp(1.25rem, 3.4vh, 2rem);
+  font-size: clamp(1.125rem, 1.4vw, 1.3125rem);
+  line-height: 1.42;
+}
+.problem {
+  display: flex;
+  gap: 0.625rem;
+  width: fit-content;
+  max-width: 34rem;
+  margin-top: clamp(1.25rem, 3.4vh, 2rem);
+  padding: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.close {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.24em;
+}
+
+/* The photo lies in space. It leans with the mouse. */
+.scene {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 2;
+  min-height: 12rem;
+  container-type: size;
+  perspective: 1500px;
+  perspective-origin: 42% 30%;
+}
+.sheet {
+  --ratio: 0.75;
+  --pixels: 2000;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* As large as the room allows. A tiny photo is not blown up too much. */
+  width: min(74cqw, 90cqh * var(--ratio), max(13rem, var(--pixels) * 1.6px));
+  aspect-ratio: var(--ratio);
+  translate: -50% -50%;
+  transform-style: preserve-3d;
+  animation: photo-lies-down 600ms var(--ease-out-soft) both;
+}
+@keyframes photo-lies-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8vh, 240px) rotateZ(-7deg) rotateX(-30deg);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+/* Only seen when the phone needs a moment to open the photo. */
+.empty {
+  animation: empty-waits 200ms ease-out 350ms both;
+}
+@keyframes empty-waits {
+  from {
+    opacity: 0;
+  }
+}
+.lean,
+.sway {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.lean {
+  transform: rotateX(calc(35deg - var(--my, 0) * 7deg)) rotateY(calc(var(--mx, 0) * 10deg - 9deg))
+    rotateZ(calc(8deg + var(--mx, 0) * 2deg));
+}
+.sway {
+  animation: sway 5.5s ease-in-out infinite alternate;
+}
+.sway:has(.still) {
+  animation: none;
+}
+@keyframes sway {
+  from {
+    transform: rotateX(-2.4deg) rotateY(2.6deg) translateZ(-8px);
+  }
+  to {
+    transform: rotateX(2.4deg) rotateY(-2.6deg) translateZ(16px);
+  }
+}
+.paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-tint);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.09),
+    -40px 90px 90px rgb(0 0 0 / 0.65);
+}
+.paper > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(9 10 15 / 0.62);
+  animation: ground 350ms ease-out 350ms both;
+}
+.still {
+  background: rgb(9 10 15 / 0.5);
+}
+
+/*
+ * The light goes over the whole photo and back until the answer comes. It
+ * shows no progress, because we do not know how far the AI is. The lamp is a
+ * window with the bright photo. The photo in it moves the other way, so it
+ * seems to stay still.
+ */
+.lamp {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30%;
+  overflow: hidden;
+  mask-image: linear-gradient(176deg, transparent 18%, #000 47%, #000 52%, transparent 74%);
+  /* Without movement the light rests in the middle. */
+  transform: translateY(117%);
+  animation: lamp 2.4s ease-in-out infinite alternate;
+}
+.lamp img {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 333.333%;
+  max-width: none;
+  filter: brightness(1.1);
+  transform: translateY(-35.1%);
+  animation: lamp-photo 2.4s ease-in-out infinite alternate;
+}
+@keyframes lamp {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(283.333%);
+  }
+}
+@keyframes lamp-photo {
+  from {
+    transform: translateY(15%);
+  }
+  to {
+    transform: translateY(-85%);
+  }
+}
+.beam {
+  position: absolute;
+  inset: 0 -7%;
+  transform: translate3d(0, 50%, 3px);
+  transform-style: preserve-3d;
+  animation: beam 2.4s ease-in-out infinite alternate;
+}
+@keyframes beam {
+  from {
+    transform: translate3d(0, 0, 3px);
+  }
+  to {
+    transform: translate3d(0, 100%, 3px);
+  }
+}
+.line {
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 4px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 18px 4px rgb(255 244 222 / 0.75);
+  transform: rotateZ(-4deg);
+}
+.glow {
+  position: absolute;
+  inset: auto 0 100%;
+  height: 34cqw;
+  background: linear-gradient(
+    to top,
+    rgb(255 244 222 / 0.5),
+    rgb(255 244 222 / 0.16) 45%,
+    rgb(255 244 222 / 0)
+  );
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  transform: rotateZ(-4deg) rotateX(-88deg);
+  transform-origin: 50% 100%;
+}
+
+/* Left: cancelled, or typing instead. */
+.screen[data-state="closed"] {
+  pointer-events: none;
+  animation: leave 160ms ease-in both;
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+/*
+ * The answer has come and the next page is ready below. The photo lies flat
+ * and goes to its place there, and the dark room opens.
+ */
+.screen[data-state="closed"][data-left="answer"] {
+  animation: hand-over 560ms linear both;
+
+  &::before {
+    animation: leave 300ms ease-out 140ms both;
+  }
+  & .words,
+  & .logo {
+    animation: leave 120ms ease-out both;
+  }
+  & .shade {
+    animation: leave 240ms ease-out both;
+  }
+  /* The light goes out where it is. */
+  & .beam {
+    animation:
+      beam 2.4s ease-in-out infinite alternate paused,
+      leave 160ms ease-out both;
+  }
+  & .lamp {
+    animation:
+      lamp 2.4s ease-in-out infinite alternate paused,
+      leave 240ms ease-out both;
+  }
+  & .lamp img,
+  & .sway {
+    animation-play-state: paused;
+  }
+  & .lean {
+    animation: lies-flat 460ms cubic-bezier(0.3, 0, 0.15, 1) both;
+  }
+  & .sheet {
+    transform-origin: 0 0;
+    animation: flies 460ms cubic-bezier(0.3, 0, 0.15, 1) both;
+  }
+  & .paper {
+    animation: is-cut 460ms cubic-bezier(0.3, 0, 0.15, 1) both;
+  }
+}
+@keyframes hand-over {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lies-flat {
+  to {
+    transform: none;
+  }
+}
+@keyframes flies {
+  to {
+    transform: var(--fly, translate(-6%, -6%) scale(1.12));
+  }
+}
+@keyframes is-cut {
+  from {
+    clip-path: inset(0px 0px 0px 0px);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: var(--lands, 0);
+    clip-path: var(--cut, inset(0px 0px 0px 0px));
+  }
+}
+
+/* Phone and tablet: the photo above the words. */
+@media (max-width: 63.99rem) and (orientation: portrait) {
+  .screen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(12rem, 1fr) auto;
+  }
+  .scene {
+    grid-area: 1 / 1;
+    /* Under the name of the app. */
+    margin-top: 2.5rem;
+  }
+  .sheet {
+    width: min(80cqw, 92cqh * var(--ratio), max(10rem, var(--pixels) * 1px));
+  }
+  .lean {
+    transform: rotateX(calc(31deg - var(--my, 0) * 7deg))
+      rotateY(calc(var(--mx, 0) * 10deg - 5deg)) rotateZ(calc(6deg + var(--mx, 0) * 2deg));
+  }
+  .words {
+    grid-area: 2 / 1;
+    padding: 0.5rem var(--spacing-gutter) max(1.125rem, env(safe-area-inset-bottom));
+  }
+  .title {
+    font-size: clamp(2.625rem, min(13.4vw, 8.5svh), 6rem);
+  }
+  .hint,
+  .problem {
+    max-width: none;
+    margin-top: 0.75rem;
+  }
+  .ways {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .ways > button {
+    padding-inline: 0.25rem;
+    font-size: clamp(1.0625rem, 4.7vw, 1.1875rem);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 39.99rem) and (orientation: portrait) and (pointer: coarse) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr) 3.25rem minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+}
+/* A phone on its side. */
+@media (max-height: 32rem) and (orientation: landscape) {
+  .title {
+    font-size: 2.75rem;
+  }
+  .hint,
+  .problem,
+  .ways {
+    margin-top: 0.625rem;
+  }
+}

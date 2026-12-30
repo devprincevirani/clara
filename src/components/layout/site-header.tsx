@@ -5,11 +5,12 @@ import { Logo } from "./logo";
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-line">
+    // Only the logo can be clicked: a page may lay its own actions beside it.
+    <header className="pointer-events-none relative z-10">
       <Container className="flex min-h-16 items-center">
         <Link
           href={site.links.home}
-          className="inline-flex min-h-touch items-center"
+          className="pointer-events-auto inline-flex min-h-touch items-center"
         >
           <Logo />
         </Link>

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { testDatabaseUrl } from "../db/test-database-url";
-import { expectAccessible, section } from "./helpers";
+import { expectAccessible, expectNoSidewaysScroll, section } from "./helpers";
 
 // Runs after all other tests, because it switches every AI model off.
 test("without an AI model a list can still be typed", async ({ page }) => {
@@ -24,6 +24,9 @@ test("without an AI model a list can still be typed", async ({ page }) => {
   await page.getByRole("textbox", { name: "Ingredient list" }).fill("Salt");
   await expect(submit).toBeDisabled();
   release();
+  await expect(submit).toBeEnabled();
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
   await submit.click();
 
   await expect(section(page, "The full list")).toContainText("Salt");

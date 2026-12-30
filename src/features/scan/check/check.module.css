@@ -1,0 +1,466 @@
+/* The photo of the shopper on the left, and the list beside it. */
+.page {
+  --side: clamp(1.75rem, 4vw, 4rem);
+}
+.head {
+  padding: 0.75rem var(--spacing-gutter) 1.25rem;
+}
+.title {
+  font-size: clamp(2.5rem, min(12.4vw, 5rem), 5rem);
+  line-height: 0.88;
+}
+.heading {
+  margin-bottom: 0.625rem;
+  font-size: 1.875rem;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1.25rem var(--spacing-gutter) 0;
+}
+.cutOff {
+  padding: 1rem;
+  border: 1px solid var(--color-notice-line);
+  border-radius: var(--radius-control);
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+  font-weight: 600;
+}
+
+/* A photo that can be zoomed and moved. */
+.photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-night);
+}
+.pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  /* One finger scrolls the page as long as the whole photo is in view. */
+  touch-action: pan-y;
+  user-select: none;
+}
+.canMove {
+  cursor: grab;
+  touch-action: none;
+}
+.canMove:active {
+  cursor: grabbing;
+}
+.pane:focus-visible {
+  outline-color: #fff;
+  outline-offset: -6px;
+  box-shadow: inset 0 0 0 3px var(--color-night);
+}
+.pane img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.pane .soft {
+  transition: transform 320ms var(--ease-out-soft);
+}
+.tools {
+  position: absolute;
+  inset: auto 0.75rem 0.75rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.tools > button {
+  min-height: 3rem;
+  pointer-events: auto;
+}
+.tools > button:nth-last-child(-n + 2) {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--color-night);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
+  transition: background-color 150ms;
+}
+.tools > button:nth-last-child(-n + 2):hover {
+  background: var(--color-tag);
+}
+.tools svg {
+  width: 1.375rem;
+}
+/* On a phone the photo stays at the top while the list moves below it. */
+.beside {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  height: clamp(11rem, 30svh, 22rem);
+}
+html:has(.beside) {
+  scroll-padding-top: clamp(12rem, 31svh, 23rem);
+}
+
+/* The lines of the label. */
+.rows > :first-child {
+  border-top: 1px solid var(--color-line);
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  column-gap: 0.5rem;
+  min-height: 3.625rem;
+  border-bottom: 1px solid var(--color-line);
+}
+.number {
+  color: var(--color-ink-soft);
+  font-size: 1.375rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1;
+}
+.row textarea {
+  display: block;
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.6875rem 0.625rem;
+  border-radius: 0.5rem;
+  background: none;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  resize: none;
+  field-sizing: content;
+  transition: box-shadow 150ms;
+}
+.row textarea::placeholder {
+  color: var(--color-ink-soft);
+  font-weight: 500;
+}
+.row textarea:hover {
+  box-shadow: inset 0 0 0 1px var(--color-control);
+}
+.row textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-action);
+}
+.remove {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.5rem;
+  color: var(--color-ink-soft);
+  transition: background-color 150ms;
+}
+.remove:hover {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.unclear {
+  z-index: 1;
+  margin: -1px -0.625rem 0;
+  padding: 0 0.625rem;
+  border: 1px solid var(--color-notice-line);
+  border-radius: 0.5rem;
+  background: var(--color-notice);
+}
+.unclear .number,
+.unclear .remove,
+.unclear .link {
+  color: var(--color-notice-ink);
+}
+.unclear .remove:hover {
+  background: rgb(217 154 28 / 0.2);
+}
+.ask {
+  display: flex;
+  grid-column: 2 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: -0.5rem 0 0.125rem;
+  padding: 0 0.625rem;
+  color: var(--color-notice-ink);
+}
+.removed {
+  grid-template-columns: minmax(0, 1fr) auto;
+  color: var(--color-ink-soft);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--color-action);
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.24em;
+}
+.link:hover {
+  text-decoration-thickness: 3px;
+}
+
+/* The next step is always in reach. */
+.bar {
+  position: sticky;
+  z-index: 6;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: auto calc(var(--spacing-gutter) * -1) 0;
+  padding: 0.75rem var(--spacing-gutter) max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-paper);
+}
+.done button[type="submit"] {
+  animation: ready 500ms var(--ease-out-soft);
+}
+@keyframes ready {
+  40% {
+    transform: scale(1.06);
+  }
+}
+.counter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: clamp(1.1875rem, max(4.8vw, 0.9rem + 1vw), 1.5rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+/* Beside a wide button the words need two lines. */
+@media (width < 40rem) {
+  .bar .unit {
+    max-width: 3em;
+  }
+}
+.reel {
+  height: 1em;
+  overflow: hidden;
+  font-size: 1.9em;
+  line-height: 1;
+}
+.reel > span {
+  display: block;
+  translate: 0 calc(var(--left) * -1em);
+  transition: translate 600ms var(--ease-out-soft);
+}
+.reel > span > span {
+  display: block;
+}
+
+/* A line that was hard to read comes to the front. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(18 20 27 / 0.55);
+  animation: veil 300ms ease-out both;
+}
+.veil[data-state="closed"] {
+  animation: veil 260ms ease-in reverse both;
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}
+.card {
+  position: fixed;
+  inset: 0.625rem 0.625rem auto;
+  z-index: 31;
+  max-height: calc(100dvh - 1.25rem);
+  overflow: hidden auto;
+  border-radius: 1rem;
+  outline: none;
+  background: var(--color-paper);
+  box-shadow: 0 36px 80px rgb(12 14 20 / 0.42);
+  animation: card-comes 480ms var(--ease-out-soft) both;
+}
+.card[data-state="closed"] {
+  pointer-events: none;
+  animation: card-goes 320ms cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+@keyframes card-comes {
+  from {
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 3rem)) scale(var(--size, 0.8));
+  }
+}
+@keyframes card-goes {
+  to {
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 3rem)) scale(var(--size, 0.8));
+  }
+}
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.125rem 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+}
+.cardHead > :last-child {
+  width: 100%;
+  line-height: 1.3;
+}
+.cardTitle {
+  color: var(--color-ink);
+  font-size: clamp(1.75rem, 3.2vw, 2.875rem);
+  line-height: 1;
+}
+.cardPhoto {
+  height: 34svh;
+}
+.line textarea {
+  display: block;
+  width: 100%;
+  padding: 0.875rem 1rem 0.625rem;
+  border-bottom: 4px solid var(--color-notice-line);
+  background: none;
+  font-size: clamp(1.375rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  font-stretch: 90%;
+  line-height: 1.15;
+  resize: none;
+  field-sizing: content;
+  animation: line-comes 360ms var(--ease-out-soft) both;
+}
+.line textarea:focus {
+  outline: none;
+  border-color: var(--color-action);
+}
+@keyframes line-comes {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
+.answers {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem 1rem;
+}
+.answers > button {
+  padding-inline: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .card {
+    inset: 0;
+    width: min(60rem, 100vw - 2 * var(--spacing-gutter));
+    height: fit-content;
+    margin: auto;
+  }
+  .cardHead {
+    padding: 1.125rem 1.75rem;
+  }
+  .cardPhoto {
+    height: 42svh;
+  }
+  .line textarea {
+    padding-inline: 1.75rem;
+  }
+  .answers {
+    display: flex;
+    padding: 1.25rem 1.75rem 1.5rem;
+  }
+  .answers > button {
+    padding-inline: 1.625rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--side);
+  }
+  .head {
+    padding: 1.5rem 0 0 var(--spacing-gutter);
+  }
+  .title {
+    font-size: clamp(2.875rem, min(5.5vw, 9.6vh), 5.75rem);
+  }
+  .list {
+    padding: 1.5rem var(--spacing-gutter) 0 0;
+  }
+  .bar {
+    margin-inline: calc(var(--side) * -1) calc(var(--spacing-gutter) * -1);
+    padding: 0.875rem var(--spacing-gutter) 0.875rem var(--side);
+  }
+  .counter {
+    font-size: clamp(1.5rem, 2.3vw, 2.125rem);
+  }
+  /* A typed list: the question stays beside the long list. */
+  .page:not(.withPhoto) .head {
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+  .page:not(.withPhoto) .bar {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  .withPhoto {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    margin-top: -4rem;
+  }
+  .withPhoto .head {
+    grid-area: 1 / 2;
+    padding: 4.5rem var(--spacing-gutter) 0 0;
+  }
+  .withPhoto .list {
+    grid-area: 2 / 2;
+  }
+  .beside {
+    grid-area: 1 / 1 / 3 / 2;
+    height: 100svh;
+  }
+  .beside .tools {
+    inset: auto 1.25rem 1.25rem var(--spacing-gutter);
+  }
+  /* The bar does not lie over the photo here, so the page need not scroll. */
+  .beside .pane,
+  .beside .tools > button {
+    scroll-margin-block: -1rem -7rem;
+  }
+  html:has(.beside) {
+    scroll-padding-top: 1rem;
+  }
+  /* The name of the app stands on the photo here. */
+  .beside::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 8rem;
+    background: linear-gradient(rgb(12 14 20 / 0.82), rgb(12 14 20 / 0.6) 40%, transparent);
+    pointer-events: none;
+  }
+  body:has(.beside) > header {
+    color: #fff;
+  }
+}

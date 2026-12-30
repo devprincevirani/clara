@@ -1,0 +1,223 @@
+/* Login and sign up: one half a real food, the other half the form. */
+
+.title {
+  font-size: clamp(3rem, 13.4vw, 5.75rem);
+  line-height: 0.88;
+}
+
+/* Login: half a croissant, and its tip reaches over to the form. */
+.login {
+  position: relative;
+  display: grid;
+  grid-template-rows: clamp(12rem, 34svh, 22.5rem) auto;
+  margin-top: -4rem;
+  overflow: clip;
+}
+.oven {
+  position: relative;
+  /* The warm light of a kitchen behind the croissant. */
+  background: radial-gradient(
+    90% 70% at 45% 56%,
+    #3a3029 0,
+    #1b1a1f 56%,
+    var(--color-night) 86%
+  );
+}
+.croissant {
+  position: absolute;
+  inset: -8% -20% -22%;
+}
+.loginSide {
+  position: relative;
+  padding: 1.75rem var(--spacing-gutter) 2.5rem;
+}
+
+/* Sign up: the form is on the left, the flour on the right. */
+.signUp {
+  display: grid;
+  grid-template-rows: clamp(12rem, 32svh, 20.5rem) auto;
+  margin-top: -4rem;
+}
+.signUpHeader {
+  position: relative;
+  z-index: 10;
+}
+.side {
+  padding: 1.5rem var(--spacing-gutter) 2.5rem;
+}
+.flour {
+  position: relative;
+  overflow: clip;
+  background: #15130f;
+}
+.flour div {
+  position: absolute;
+  inset: 0;
+}
+.flour img {
+  position: absolute;
+  max-width: none;
+}
+.hands {
+  left: 50%;
+  bottom: 3%;
+  width: min(92%, 34rem);
+  transform: translate3d(calc(-50% + var(--mx, 0) * 22px), calc(var(--my, 0) * 14px), 0)
+    rotate(calc(var(--mx, 0) * 1.2deg));
+  filter: drop-shadow(0 44px 40px rgb(0 0 0 / 0.6));
+}
+.pile {
+  bottom: -8%;
+  left: -6%;
+  width: 112%;
+  height: 70%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  mask: linear-gradient(transparent 3%, #000 40%);
+  transform: translate3d(
+    calc(var(--mx, 0) * -10px),
+    calc((1 - var(--done, 0)) * 100%),
+    0
+  );
+  transition: transform 600ms var(--ease-out-soft);
+}
+
+/* On a phone the header lies on the hands, and must stay easy to read. */
+.flour::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6.5rem;
+  background: linear-gradient(rgb(18 20 27 / 0.88), rgb(18 20 27 / 0));
+}
+
+/* The line that fills up while the form is filled in. */
+.progress {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.progress i {
+  height: 4px;
+  overflow: hidden;
+  background: var(--color-line);
+}
+.progress i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--color-ink);
+  transform: scaleX(var(--done, 0));
+  transform-origin: 0 0;
+  transition: transform 500ms var(--ease-out-soft);
+}
+.tick {
+  width: 1.625rem;
+  height: 1.625rem;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  clip-path: inset(0 100% 0 0);
+}
+.tick[data-shown="true"] {
+  clip-path: inset(0);
+  transition: clip-path 380ms var(--ease-out-soft);
+}
+/* One mark for each character that a password needs. */
+.marks {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 6rem;
+  max-width: 12rem;
+}
+.marks i {
+  flex: 1;
+  height: 6px;
+  background: var(--color-line);
+  transition: background 120ms;
+}
+.marks i[data-on="true"] {
+  background: var(--color-ink);
+}
+
+/* On a phone the header lies on the dark photo. */
+@media (max-width: 63.99rem) {
+  .signUpHeader {
+    --color-action: #fff;
+    color: #fff;
+  }
+}
+@media (min-width: 64rem) {
+  .title {
+    font-size: clamp(3.375rem, min(5.9vw, 11vh), 6.5rem);
+  }
+  .login {
+    grid-template-rows: none;
+    grid-template-columns: 1fr 1fr;
+    min-height: max(100svh, 38rem);
+  }
+  .login .title {
+    font-size: clamp(4rem, min(7.4vw, 14vh), 7.75rem);
+  }
+  .croissant {
+    /* However it turns, its tip never reaches the words of the form. */
+    inset: 50% auto auto -88%;
+    width: 200%;
+    aspect-ratio: 1.32;
+    translate: 0 -53%;
+  }
+  /* The photo is as large as the 3D croissant that takes its place. */
+  .croissant img {
+    scale: 1.186;
+  }
+  .loginSide {
+    align-self: center;
+    /* The croissant lies above the empty edge, but never above a field. */
+    padding: 4rem var(--spacing-gutter) 4rem clamp(3rem, 7vw, 8.75rem);
+    pointer-events: none;
+  }
+  .loginSide > * {
+    max-width: 40rem;
+    pointer-events: auto;
+  }
+  .signUp {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    min-height: max(100svh, 43rem);
+  }
+  .signUpHeader {
+    width: calc(100% * 1.28 / 2.28);
+  }
+  .side {
+    order: -1;
+    align-self: center;
+    padding-block: 5.5rem 2.5rem;
+  }
+  /* The photo stays in view when the form is longer than the screen. */
+  .flour div {
+    position: sticky;
+    inset: 0 auto auto;
+    height: 100svh;
+    min-height: min(43rem, 100%);
+    overflow: clip;
+  }
+  .flour::after {
+    content: none;
+  }
+  .hands {
+    top: 0;
+    bottom: auto;
+    width: 128%;
+  }
+  .pile {
+    bottom: 0;
+    height: 46%;
+  }
+}

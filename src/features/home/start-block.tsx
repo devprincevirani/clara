@@ -2,12 +2,13 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { useReady } from "@/lib/use-ready";
 import { cn } from "@/lib/cn";
+import { useReady } from "@/lib/use-ready";
 import { LabelForm } from "../scan/label-form";
+import { PhotoButtons } from "../scan/photo/photo-buttons";
 import { useScan } from "../scan/photo/scan-provider";
-import { photoGrid, PhotoButtons } from "../scan/photo/scan-screen";
 import { usePhotoDrop } from "../scan/photo/use-photo-drop";
+import styles from "./home.module.css";
 
 /** "readers" are the companies that may get the photo. Empty: only typing. */
 export function StartBlock({ readers }: { readers: string[] }) {
@@ -19,22 +20,19 @@ export function StartBlock({ readers }: { readers: string[] }) {
 
   if (readers.length === 0) {
     return (
-      <div className="mt-8 max-w-xl space-y-5">
-        <p className="font-semibold">{t("none")}</p>
-        <LabelForm />
-      </div>
+      <>
+        <p className={cn(styles.notes, "font-semibold text-ink")}>{t("none")}</p>
+        <div data-typing className={styles.paper}>
+          <LabelForm />
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="mt-8 max-w-xl">
-      <div
-        className={cn(
-          photoGrid,
-          "rounded-panel outline-2 outline-offset-8 outline-transparent transition-[outline-color]",
-          holding && "outline-dashed outline-action",
-        )}
-      >
+    <>
+      {/* On a phone these buttons stay at the bottom of the screen. */}
+      <div data-bottom-bar className={cn(styles.buttons, holding && styles.holding)}>
         <PhotoButtons onPhoto={read} />
         <Button
           variant="secondary"
@@ -46,15 +44,18 @@ export function StartBlock({ readers }: { readers: string[] }) {
           {t("type")}
         </Button>
       </div>
-      <p className="mt-4 hidden pointer-fine:block">{t("drop")}</p>
-      <p className="mt-4 text-ink-soft pointer-fine:mt-1">
-        {t("privacy", { names: format.list(readers, { type: "disjunction" }) })}
-      </p>
+      <div className={styles.notes}>
+        <p className="hidden pointer-coarse:block">{t("tip")}</p>
+        <p className="hidden pointer-fine:block">{t("drop")}</p>
+        <p>
+          {t("privacy", { names: format.list(readers, { type: "disjunction" }) })}
+        </p>
+      </div>
       {typing ? (
-        <div className="mt-6">
+        <div data-typing className={styles.paper}>
           <LabelForm focus />
         </div>
       ) : null}
-    </div>
+    </>
   );
 }

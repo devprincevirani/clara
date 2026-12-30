@@ -1,0 +1,114 @@
+.rows {
+  padding-inline: var(--spacing-gutter);
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 0.375rem 0.875rem;
+  align-items: start;
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--color-line);
+  transition: background-color 150ms;
+}
+.row:last-child {
+  border-bottom: 1px solid var(--color-line);
+}
+.row:hover {
+  background: var(--color-surface);
+}
+.row > * {
+  grid-column: 2;
+}
+.thumb {
+  position: relative;
+  grid-row: 1 / span 3;
+  grid-column: 1;
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+.name {
+  overflow-wrap: anywhere;
+}
+.name h3 {
+  font-size: 1.5625rem;
+  line-height: 1;
+}
+.name p {
+  color: var(--color-ink-soft);
+}
+.open {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.open:focus-visible {
+  outline: none;
+}
+.row:has(.open:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.explanation {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.caution {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+  color: var(--color-notice);
+}
+.caution svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.2rem;
+}
+/* Above the button that covers the row. */
+.answers {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+.row[data-look] {
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+  margin-inline: calc(var(--spacing-gutter) * -1);
+  padding-inline: var(--spacing-gutter);
+}
+.row[data-look] .thumb {
+  outline: 1px solid var(--color-notice-line);
+}
+.row[data-look] button {
+  color: inherit;
+}
+
+@media (min-width: 64rem) {
+  .row {
+    grid-template-columns: 4.75rem minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.15fr);
+    gap: 0 1.5rem;
+    align-items: center;
+    min-height: 5.75rem;
+    padding-block: 0.5rem;
+  }
+  .row > * {
+    grid-column: auto;
+  }
+  .thumb {
+    grid-row: 1;
+    width: 4.75rem;
+    height: 4.75rem;
+  }
+}

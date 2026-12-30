@@ -6,9 +6,11 @@ import type {
 } from "@/generated/prisma/enums";
 import type { LabelStatement } from "./parse-list";
 
-/** Everything the details sheet shows about one ingredient. */
+/** Everything the details screen shows about one ingredient. */
 export type IngredientDetails = {
   id: string;
+  /** The same on every computer, unlike the id. Pictures are found by it. */
+  slug: string;
   kind: IngredientKind;
   displayName: string;
   insNumber: string | null;
@@ -31,6 +33,8 @@ export type ResultItem = {
   /** Exactly as on the label. */
   text: string;
   name: string;
+  /** Only when the label gives it, for example 62. */
+  percent: number | null;
   status: "matched" | "conflict" | "suggestion" | "group" | "unknown";
   ingredientIds: string[];
   /** The job the label gives it, for example "Emulsifier (INS 322)". */

@@ -4,7 +4,12 @@ import { Anek_Latin } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/styles/globals.css";
 
-const anek = Anek_Latin({ subsets: ["latin"], variable: "--font-anek" });
+const anek = Anek_Latin({
+  subsets: ["latin"],
+  // Headlines use the narrow form of the same font.
+  axes: ["wdth"],
+  variable: "--font-anek",
+});
 
 type DocumentProps = {
   locale: string;

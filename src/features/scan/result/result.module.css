@@ -1,0 +1,498 @@
+.page {
+  overflow-x: clip;
+}
+
+/* The counts and the allergens. */
+.top {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+.counts {
+  padding-inline: var(--spacing-gutter);
+}
+.counts h1 {
+  font-size: min(7.7vw, 3.875rem);
+  line-height: 1;
+}
+.counts h1 span {
+  display: inline;
+  white-space: nowrap;
+}
+.counts h1 span:first-child {
+  display: block;
+  margin-bottom: 0.1em;
+  font-size: 2.35em;
+  line-height: 0.82;
+}
+.counts h1 span:not(:first-child, :last-child)::after {
+  content: ", ";
+  white-space: normal;
+}
+.counts h1 b {
+  font-weight: inherit;
+}
+.counts p {
+  margin-top: 0.5rem;
+}
+.look {
+  color: var(--color-notice-line);
+}
+
+/* Amber only here and for "please check". */
+.allergens {
+  background: var(--color-notice);
+  color: var(--color-tag-ink);
+}
+.allergens header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.125rem;
+  padding: 0.625rem var(--spacing-gutter) 0.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.allergens h2 {
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+.none {
+  padding: 0 var(--spacing-gutter) 1rem;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.groups {
+  display: grid;
+  gap: 0 3px;
+}
+/* All photos end at the same height, however long the words below are. */
+.group {
+  position: relative;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  gap: 0;
+  min-width: 0;
+}
+.food {
+  position: relative;
+  height: clamp(3.75rem, 17vw, 9.5rem);
+  overflow: hidden;
+}
+.group div {
+  padding: 0.4rem 0.375rem 0.5rem 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+.group:first-child div {
+  padding-left: var(--spacing-gutter);
+}
+.group h3 {
+  margin-bottom: 0.1rem;
+  font-size: 1.1875rem;
+  line-height: 1;
+}
+.group h3 button {
+  font: inherit;
+  text-align: left;
+}
+.group h3 button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.group h3 button:focus-visible {
+  outline: none;
+}
+.opens:has(button:focus-visible) {
+  outline: 3px solid var(--color-tag-ink);
+  outline-offset: -3px;
+}
+.opens:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+.groups[data-count="2"] {
+  grid-template-columns: repeat(2, 1fr);
+}
+.groups[data-count="3"] {
+  grid-template-columns: repeat(3, 1fr);
+}
+.more {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.375rem var(--spacing-gutter) 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.more:empty {
+  display: none;
+}
+.possible {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 3px;
+}
+.possible > span {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border-radius: 0.375rem;
+}
+.possible p {
+  flex: 1 1 12rem;
+  margin-left: 0.5rem;
+}
+
+/* One allergen, or many on a phone: the photo beside the words. */
+@media (max-width: 63.99rem) {
+  .groups[data-count="1"] .group,
+  .groups[data-count="4"] .group {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+  }
+  .groups[data-count="4"] {
+    gap: 3px;
+  }
+  .groups[data-count="1"] .food,
+  .groups[data-count="4"] .food {
+    height: 100%;
+    min-height: 5.5rem;
+  }
+  .groups[data-count="4"] .group {
+    grid-template-columns: 7.5rem 1fr;
+  }
+  .groups[data-count="4"] .food {
+    min-height: 4.25rem;
+  }
+  .groups[data-count="1"] .group div,
+  .groups[data-count="4"] .group div {
+    padding: 0.5rem var(--spacing-gutter) 0.5rem 0.875rem;
+    font-size: 1.0625rem;
+  }
+  .groups[data-count="1"] .group h3,
+  .groups[data-count="4"] .group h3 {
+    font-size: 1.375rem;
+  }
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .groups[data-count="4"] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: stretch;
+    padding-inline: var(--spacing-gutter);
+  }
+  .counts {
+    align-self: center;
+    padding-inline: 0;
+  }
+  /* The numbers in one column, the words in the next. */
+  .counts h1 {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 0.24em;
+    font-size: clamp(2.5rem, min(6.4vw, 34svh / max(var(--lines), 3)), 7.375rem);
+    line-height: 0.9;
+  }
+  .counts h1 span,
+  .counts h1 span:first-child {
+    display: contents;
+    font-size: inherit;
+  }
+  .counts h1 span:not(:first-child, :last-child)::after {
+    content: none;
+  }
+  .counts p {
+    margin-top: 1rem;
+    font-size: 1.25rem;
+  }
+  .allergens {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+  }
+  .allergens header {
+    padding: 0.75rem 1.125rem 0.625rem;
+  }
+  .allergens h2 {
+    font-size: clamp(1.75rem, 2.5vw, 2.375rem);
+    line-height: 1;
+  }
+  .none {
+    padding: 0 1.125rem 1rem;
+    font-size: 1.375rem;
+  }
+  .groups {
+    flex: 1;
+  }
+  .groups {
+    grid-template-rows: 1fr auto;
+  }
+  .food {
+    height: auto;
+    min-height: clamp(5.25rem, 11.5vh, 9.375rem);
+  }
+  .group div,
+  .group:first-child div {
+    padding: 0.5rem 0.625rem 0.5rem 1.125rem;
+    font-size: 1rem;
+  }
+  .group h3 {
+    font-size: 1.375rem;
+    line-height: 1.05;
+  }
+  .more {
+    padding: 0.25rem 1.125rem 0.75rem;
+    font-size: 1rem;
+  }
+  .groups[data-count="1"],
+  .groups[data-count="4"] {
+    gap: 3px;
+    grid-template-rows: none;
+  }
+  .groups[data-count="1"] .group,
+  .groups[data-count="4"] .group {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+  .groups[data-count="1"] .group {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  .groups[data-count="1"] .group div {
+    align-self: center;
+    font-size: 1.125rem;
+  }
+  .groups[data-count="1"] .group h3 {
+    margin-bottom: 0.375rem;
+    font-size: 2rem;
+  }
+  .groups[data-count="4"] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .groups[data-count="4"] .group {
+    grid-template-columns: 5.5rem 1fr;
+  }
+  .groups[data-count="4"] .food {
+    min-height: 4rem;
+  }
+  .groups[data-count="4"] .group div {
+    align-self: center;
+    padding: 0.375rem 0.75rem;
+  }
+  .groups[data-count="4"] .group h3 {
+    font-size: 1.25rem;
+  }
+}
+
+/* The filters, and photos or list. The page can start here. */
+.start {
+  scroll-margin-top: 0.25rem;
+}
+.tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1.5rem;
+  align-items: center;
+  padding: 0.75rem var(--spacing-gutter) 0;
+}
+.filters {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.pick {
+  position: relative;
+  display: inline-flex;
+}
+.pick input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 0.6875rem;
+  border-radius: var(--radius-control);
+  background: var(--color-tint);
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    transform 150ms var(--ease-out-soft);
+}
+.pick b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1;
+}
+.pick:hover span {
+  background: var(--color-line);
+}
+.pick:active span {
+  transform: scale(0.97);
+}
+.pick input:checked + span {
+  background: #fff;
+  color: var(--color-tag-ink);
+}
+.pick input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.views {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  margin-block: 0.375rem;
+  border-radius: var(--radius-control);
+  background: var(--color-tint);
+}
+.note {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+  min-height: 3.5rem;
+  color: var(--color-ink-soft);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.note:empty {
+  min-height: 1rem;
+}
+.note span {
+  text-wrap: balance;
+}
+
+@media (min-width: 64rem) {
+  /* Below the bar with the actions. */
+  .start {
+    scroll-margin-top: 4rem;
+  }
+  .tools {
+    padding-top: clamp(0.875rem, 2.2vh, 1.625rem);
+  }
+  .filters {
+    grid-column: 1;
+    gap: 0.5rem;
+  }
+  .pick span {
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1rem;
+    font-size: 1.0625rem;
+  }
+  .pick b {
+    font-size: 1.4375rem;
+  }
+  .views {
+    grid-row: 1;
+    margin-block: 0;
+  }
+  .note {
+    grid-column: 1 / -1;
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+    font-size: 1.0625rem;
+  }
+  .note:empty {
+    min-height: 1.25rem;
+  }
+  .note span {
+    text-wrap: wrap;
+  }
+  /* From the most to the least: the line shows the direction. */
+  .note[data-arrow]:has(span)::after {
+    content: "";
+    flex: 1;
+    height: 12px;
+    background:
+      linear-gradient(#5d6574, #5d6574) left center / 100% 2px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12' fill='none' stroke='%235d6574' stroke-width='2'%3E%3Cpath d='m1.5 1 5 5-5 5'/%3E%3C/svg%3E")
+        right center / 8px 12px no-repeat;
+  }
+}
+
+/* The label as we read it, to compare it with the pack. */
+.label {
+  display: grid;
+  gap: 2.25rem;
+  padding: clamp(3rem, 9vh, 6rem) var(--spacing-gutter) clamp(2.5rem, 7vh, 5rem);
+}
+.label h2 {
+  font-size: var(--text-heading);
+  line-height: 1;
+}
+.list,
+.statement {
+  margin-top: 1rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.list strong,
+.statement {
+  font-weight: 700;
+}
+.statement + .statement {
+  margin-top: 0.25rem;
+}
+.notes {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  max-width: 38em;
+  color: var(--color-ink-soft);
+}
+.compare {
+  display: flex;
+  gap: 1.125rem;
+  align-items: flex-start;
+  color: var(--color-ink);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.compare > button {
+  flex: none;
+}
+.compare a {
+  margin-top: 0.875rem;
+  font-size: 1.0625rem;
+}
+@media (min-width: 64rem) {
+  .label {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 6vw, 6rem);
+  }
+}

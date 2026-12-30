@@ -24,15 +24,17 @@ export async function expectAccessible(page: Page) {
   expect(violations).toEqual([]);
 }
 
+/** The title of the result says how many ingredients the label has. */
+export const resultTitle = (page: Page) =>
+  page.getByRole("heading", { level: 1, name: /\d+ ingredients?/ });
+
 /** Types a list, sends it and waits for the result. */
 export async function explain(page: Page, text: string) {
   await page.goto("/");
   await page.getByRole("button", { name: "Type the list" }).click();
   await page.getByRole("textbox", { name: "Ingredient list" }).fill(text);
   await page.getByRole("button", { name: "Explain these ingredients" }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "What this label says" }),
-  ).toBeVisible();
+  await expect(resultTitle(page)).toBeVisible();
 }
 
 /** A titled part of the result page. */
@@ -48,3 +50,12 @@ export function ingredient(page: Page, name: string | RegExp) {
     .getByRole("listitem")
     .filter({ has: page.getByRole("button", { name }) });
 }
+
+/** Every ingredient below each other, with its explanation. */
+export async function showList(page: Page) {
+  await page.getByRole("radio", { name: "List", exact: true }).check();
+}
+
+/** The names in "Every ingredient", in the order of the page. */
+export const ingredientNames = (page: Page) =>
+  section(page, "Every ingredient").getByRole("listitem").getByRole("heading");

@@ -64,6 +64,12 @@ describe("isUnclear", () => {
     expect(isUnclear("Sugar", ["lecithin", "", "-"])).toBe(false);
   });
 
+  it("still marks a whole line that the shopper left for later", () => {
+    const line = "Edible vegetab1e oil (palm oi1)";
+    expect(isUnclear(line, [line])).toBe(true);
+    expect(isUnclear("Sugar", [line])).toBe(false);
+  });
+
   it("marks a word that could not be read at all", () => {
     expect(isUnclear("[?] solids", [])).toBe(true);
     expect(isUnclear("?", [])).toBe(true);

@@ -1,19 +1,34 @@
 "use client";
 
-import { Plus, TriangleAlert, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import styles from "./check.module.css";
 
-export type Row = { id: number; text: string; unclear: boolean };
+export type Row = {
+  id: number;
+  text: string;
+  /** Hard to read, and nobody has looked at it yet. */
+  unclear: boolean;
+  /** Taken away, but it can come back. */
+  removed: boolean;
+};
 
 let lastId = 0;
 export const newRow = (text = "", unclear = false): Row => ({
   id: ++lastId,
   text,
   unclear,
+  removed: false,
 });
+
+/** The place of a row in its list, as people count. Removed rows have none. */
+export const numberOf = (rows: Row[], row: Row) =>
+  rows.filter((other) => !other.removed).indexOf(row) + 1;
+
+/** Finds the row again when the card with its text closes. */
+export const rowElementId = (row: Row) => `row-${row.id}`;
 
 type RowListProps = {
   title: string;
@@ -21,6 +36,8 @@ type RowListProps = {
   empty?: string;
   rows: Row[];
   onChange: (rows: Row[]) => void;
+  /** Opens the card for a row that was hard to read. */
+  onCheck: (row: Row) => void;
   /** The name of a row for a screen reader. */
   label: (number: number) => string;
   add: string;
@@ -33,97 +50,131 @@ export function RowList({
   empty,
   rows,
   onChange,
+  onCheck,
   label,
   add,
   placeholder,
 }: RowListProps) {
   const t = useTranslations("check");
   const addButton = useRef<HTMLButtonElement>(null);
-  /** The row that was just added gets the cursor. */
-  const added = useRef<number>(null);
+  /** The row that gets the keyboard when it appears. */
+  const next = useRef<number>(null);
 
-  function addRow() {
+  const focusNext = (row: Row) => (element: HTMLElement | null) => {
+    if (!element || next.current !== row.id) return;
+    next.current = null;
+    element.focus();
+  };
+  const change = (row: Row, now: Partial<Row>) =>
+    onChange(rows.map((other) => (other.id === row.id ? { ...row, ...now } : other)));
+
+  function addRow(after: Row | undefined) {
     const row = newRow();
-    added.current = row.id;
-    onChange([...rows, row]);
+    next.current = row.id;
+    const place = after ? rows.indexOf(after) + 1 : rows.length;
+    onChange(rows.toSpliced(place, 0, row));
+  }
+  function remove(row: Row) {
+    if (row.text.trim()) {
+      next.current = row.id;
+      return change(row, { removed: true });
+    }
+    onChange(rows.filter((other) => other.id !== row.id));
+    addButton.current?.focus();
   }
 
   return (
     <section>
-      <h2 className="text-2xl font-bold">{title}</h2>
-      {rows.length === 0 && empty ? (
-        <p className="mt-2 text-ink-soft">{empty}</p>
+      <h2 className={styles.heading}>{title}</h2>
+      {rows.every((row) => row.removed) && empty ? (
+        <p className="mb-3 text-ink-soft">{empty}</p>
       ) : null}
-      <ol className="mt-3 space-y-2">
-        {rows.map((row, index) => {
-          const hintId = `row-${row.id}-hint`;
-          return (
-            <li key={row.id}>
-              <div className="flex items-start gap-1">
-                <textarea
-                  ref={(element) => {
-                    if (element && added.current === row.id) {
-                      added.current = null;
-                      element.focus();
-                    }
-                  }}
-                  rows={Math.max(1, Math.ceil(row.text.length / 30))}
-                  value={row.text}
-                  placeholder={placeholder}
-                  aria-label={label(index + 1)}
-                  aria-describedby={row.unclear ? hintId : undefined}
-                  autoComplete="off"
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
-                    event.preventDefault();
-                    addRow();
-                  }}
-                  onChange={(event) =>
-                    // A corrected row has been looked at.
-                    onChange(
-                      rows.map((other) =>
-                        other.id === row.id
-                          ? { ...row, text: event.target.value, unclear: false }
-                          : other,
-                      ),
-                    )
-                  }
-                  className={cn(
-                    "field-sizing-content block min-h-touch min-w-0 flex-1 resize-none rounded-control border border-control bg-paper px-3 py-2",
-                    row.unclear && "border-2 border-notice-line bg-notice",
-                  )}
-                />
+      <ol className={styles.rows}>
+        {rows.map((row) => {
+          if (row.removed) {
+            return (
+              <li key={row.id} className={cn(styles.row, styles.removed)}>
+                <span>{t("removed", { name: row.text })}</span>
                 <button
+                  ref={focusNext(row)}
                   type="button"
-                  aria-label={
-                    row.text ? t("remove", { name: row.text }) : t("removeEmpty")
-                  }
+                  aria-label={t("undoRemove", { name: row.text })}
                   onClick={() => {
-                    onChange(rows.filter((other) => other.id !== row.id));
-                    addButton.current?.focus();
+                    next.current = row.id;
+                    change(row, { removed: false });
                   }}
-                  className="inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink-soft hover:bg-surface hover:text-ink"
+                  className={styles.link}
                 >
-                  <X aria-hidden className="size-5" />
+                  {t("undo")}
                 </button>
-              </div>
+              </li>
+            );
+          }
+          const number = numberOf(rows, row);
+          const hintId = `${rowElementId(row)}-hint`;
+          return (
+            <li
+              key={row.id}
+              id={rowElementId(row)}
+              className={cn(styles.row, row.unclear && styles.unclear)}
+            >
+              <span aria-hidden className={styles.number}>
+                {number}
+              </span>
+              <textarea
+                ref={focusNext(row)}
+                rows={Math.max(1, Math.ceil(row.text.length / 30))}
+                value={row.text}
+                placeholder={placeholder}
+                aria-label={label(number)}
+                aria-describedby={row.unclear ? hintId : undefined}
+                autoComplete="off"
+                spellCheck={false}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter") return;
+                  event.preventDefault();
+                  addRow(row);
+                }}
+                // A corrected row has been looked at.
+                onChange={(event) =>
+                  change(row, { text: event.target.value, unclear: false })
+                }
+              />
+              <button
+                type="button"
+                aria-label={row.text ? t("remove", { name: row.text }) : t("removeEmpty")}
+                onClick={() => remove(row)}
+                className={styles.remove}
+              >
+                <X aria-hidden className="size-5" />
+              </button>
               {row.unclear ? (
-                <p
-                  id={hintId}
-                  className="mt-1 flex gap-2 text-base font-semibold text-notice-ink"
-                >
-                  <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
-                  {t("unclear")}
-                </p>
+                <div className={styles.ask}>
+                  <span id={hintId}>{t("unclear")}</span>
+                  <button
+                    type="button"
+                    data-check
+                    aria-label={t("checkRow", { name: row.text })}
+                    onClick={() => onCheck(row)}
+                    className={styles.link}
+                  >
+                    {t("check")}
+                  </button>
+                </div>
               ) : null}
             </li>
           );
         })}
       </ol>
-      <Button ref={addButton} variant="secondary" onClick={addRow} className="mt-3">
-        <Plus aria-hidden className="size-5" />
+      <button
+        ref={addButton}
+        type="button"
+        onClick={() => addRow(undefined)}
+        className={cn(styles.link, "mt-1")}
+      >
+        <Plus aria-hidden strokeWidth={2.8} className="size-5" />
         {add}
-      </Button>
+      </button>
     </section>
   );
 }

@@ -45,6 +45,7 @@ export async function loadIngredientDetails(
           record.id,
           {
             id: record.id,
+            slug: record.slug,
             kind: record.kind,
             displayName: text.displayName,
             insNumber: record.insNumber,

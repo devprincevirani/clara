@@ -148,8 +148,8 @@ export async function saveKey(
 }
 
 /** The models that do a job, the main one first. */
-export function listRoute(db: Database, task: AiTask) {
-  return db.aiRoute.findMany({
+export async function listRoute(db: Database, task: AiTask) {
+  const route = await db.aiRoute.findMany({
     where: { task },
     orderBy: [{ position: "asc" }, { id: "asc" }],
     select: {
@@ -165,6 +165,9 @@ export function listRoute(db: Database, task: AiTask) {
       },
     },
   });
+  // The models are loaded just after the list. When an admin removes one in
+  // that moment, it is missing here, although the types do not say so.
+  return route.filter(({ model }) => Boolean(model?.platform));
 }
 
 /** Puts a model at the end of the list. Only a tested model can be used. */

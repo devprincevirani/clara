@@ -11,9 +11,12 @@ test.use({
   },
 });
 
+/** Not the button beside it, which is called "Show password". */
+const passwordField = (page: Page) => page.getByLabel("Password", { exact: true });
+
 async function typeLogin(page: Page, email: string, password: string) {
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await passwordField(page).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
@@ -46,7 +49,8 @@ test("the login library's own sign-up is closed", async ({ page }) => {
 async function typeSignUp(page: Page, email: string, code: string) {
   await page.getByLabel("Name").fill("New Person");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("a long new password");
+  await page.getByRole("radio", { name: "Reviewer" }).check();
+  await passwordField(page).fill("a long new password");
   await page.getByLabel("Sign-up code").fill(code);
   await page.getByRole("button", { name: "Create the account" }).click();
 }
@@ -55,8 +59,9 @@ test("somebody with the sign-up code makes an account and signs in", async ({ pa
   const email = `new-${randomUUID()}@clara.example`;
   await page.goto("/admin/login");
   await page.getByRole("link", { name: "Create an account" }).click();
-  await expect(page.getByRole("radio", { name: "Admin" })).toBeChecked();
-  await page.getByRole("radio", { name: "Reviewer" }).check();
+  // Nobody gets the rights of an admin by accident.
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.getByText("0 of 5 done")).toBeVisible();
   await expectNoSidewaysScroll(page);
 
   await typeSignUp(page, email, "not the right code");
@@ -65,8 +70,9 @@ test("somebody with the sign-up code makes an account and signs in", async ({ pa
   // The text stays, the secrets do not.
   await expect(page.getByLabel("Email")).toHaveValue(email);
   await expect(page.getByRole("radio", { name: "Reviewer" })).toBeChecked();
-  await expect(page.getByLabel("Password")).toHaveValue("");
+  await expect(passwordField(page)).toHaveValue("");
   await expect(page.getByLabel("Sign-up code")).toHaveValue("");
+  await expect(page.getByText("3 of 5 done")).toBeVisible();
 
   await typeSignUp(page, email, signUpCode);
   await expect(page.getByText("The account for New Person is ready.")).toBeVisible();
@@ -90,11 +96,14 @@ test("the sign-up form names every missing answer", async ({ page }) => {
   for (const text of [
     "Type a name.",
     "Type a valid email.",
+    "Choose a role.",
     "Use 12 to 128 characters.",
     "Type the sign-up code.",
   ]) {
     await expect(page.getByText(text)).toBeVisible();
   }
+  await expect(page.getByLabel("Name")).toBeFocused();
+  await expectAccessible(page);
 });
 
 test("an admin signs in and out", async ({ page }) => {
@@ -103,14 +112,24 @@ test("an admin signs in and out", async ({ page }) => {
   await expect(page.getByText("The email or the password is not correct.")).toBeVisible();
   await expectAccessible(page);
 
+  await passwordField(page).fill("typed to look at");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(passwordField(page)).toHaveAttribute("type", "text");
+
   await typeLogin(page, admin.email, admin.password);
-  await expect(page.getByRole("heading", { level: 1, name: "AI settings" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: `Hello ${admin.name}` })).toBeVisible();
   expect(page.url()).not.toContain("password");
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/admin/ai");
   await expect(page).toHaveURL(/\/admin\/login$/);
+});
+
+test("somebody who is signed in does not see the login page", async ({ page }) => {
+  await signIn(page, reviewer);
+  await page.goto("/admin/login");
+  await expect(page).toHaveURL(/\/admin$/);
 });
 
 test("guessing passwords is stopped", async ({ page }) => {
@@ -126,11 +145,63 @@ test("guessing passwords is stopped", async ({ page }) => {
   await expect(page.getByText("Too many attempts.")).toBeVisible();
 });
 
-test("a reviewer cannot open the AI settings", async ({ page }) => {
+test("the start page shows every record and who reads photos", async ({ page }) => {
+  await signIn(page, admin);
+  await page.goto("/admin");
+  await expect(page.getByText(/^\d+ of \d+ ingredients checked by a person$/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Clara did not know|No unknown words/ })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+
+  // On a narrow screen the AI comes before the long list of records.
+  const ai = page.getByRole("heading", { name: "broken reads photos" });
+  const wall = page.getByRole("region", { name: "Ingredient records" });
+  await expect(page.getByRole("link", { name: "Open AI settings" })).toBeVisible();
+  await expect(ai).toBeVisible();
+  if (page.viewportSize()!.width < 1000) {
+    const [aiPlace, wallPlace] = await Promise.all([ai.boundingBox(), wall.boundingBox()]);
+    expect(aiPlace!.y).toBeLessThan(wallPlace!.y);
+  }
+
+  const tiles = wall.getByRole("listitem");
+  const all = await tiles.count();
+  await expect(wall.getByRole("button", { name: `All ${all}` })).toHaveAttribute("aria-pressed", "true");
+  const withAllergen = wall.getByRole("button", { name: /^With an allergen/ });
+  await withAllergen.click();
+  await expect(withAllergen).toHaveAttribute("aria-pressed", "true");
+  await expect(withAllergen).toHaveText(`With an allergen ${await tiles.count()}`);
+  expect(await tiles.count()).toBeLessThan(all);
+
+  // A tile turns over with the facts of the record, and back again.
+  const tile = tiles.filter({ hasText: "Milk solids" }).getByRole("button");
+  await tile.click();
+  const back = wall.getByRole("group", { name: "Milk solids" });
+  await expect(back).toContainText("Allergen: Milk");
+  await expect(back).toContainText("Not checked yet");
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(back).toHaveCount(0);
+  await expect(tile).toBeFocused();
+});
+
+test("a reviewer sees the start page without anything about AI", async ({ page }) => {
   await signIn(page, reviewer);
+  // The AI settings send a reviewer back to the start page.
   await page.goto("/admin/ai");
+  await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: `Hello ${reviewer.name}` })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ingredient records" })).toBeVisible();
   await expect(page.getByRole("link", { name: "AI settings" })).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+
+  // Not only hidden: the browser does not get it.
+  const source = await (await page.request.get("/admin")).text();
+  expect(source).toContain(`Hello ${reviewer.name}`);
+  for (const secret of ["AI settings", "AI model", "Set up AI", "reads photos", "Pretend AI"]) {
+    expect(source).not.toContain(secret);
+  }
   const models = await page.request.get(`/api/admin/ai/platforms/${randomUUID()}/models`);
   expect(models.status()).toBe(403);
 });
@@ -146,32 +217,58 @@ test("an admin adds, tests, uses and removes a platform", async ({ page }) => {
 
   await signIn(page, admin);
   await page.goto("/admin/ai");
-  await expectAccessible(page);
-  await page.getByRole("link", { name: "Add a platform" }).click();
-  await page.getByRole("radio", { name: "OpenAI" }).check();
-  await page.getByLabel("Name").fill(name);
-  await page.getByLabel("API key").fill(key);
+  await expect(page.getByRole("heading", { name: "Models that read photos" })).toBeAttached();
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
+  await page.getByRole("link", { name: "Add a platform" }).click();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+  await page.getByRole("radio", { name: "OpenAI" }).check();
+  await expect(page.getByLabel("Name")).toHaveValue("OpenAI");
+  await page.getByLabel("API key").fill(key);
+  // Leaving the field locks the key. Only its end is still on the screen.
+  await page.getByLabel("Name").fill(name);
+  await expect(page.getByLabel("API key")).toBeHidden();
+  await expect(page.getByText(`It ends in ${key.slice(-4)}.`)).toBeAttached();
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Use another key" }).click();
+  await expect(page.getByLabel("API key")).toBeFocused();
+  await expect(page.getByLabel("API key")).toHaveValue("");
+  await page.getByLabel("API key").fill(key);
   await page.getByRole("button", { name: "Save and choose a model" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(page.getByText(`Key ending in ${key.slice(-4)}`)).toBeVisible();
   await expect(page.getByText("2 models found.")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: /^Test$/ })).toHaveAttribute("aria-current", "step");
+  await expect(page).toHaveTitle(new RegExp(name));
+  await expectAccessible(page);
 
   // A model that makes a mistake cannot be used.
   const card = (model: string) =>
     page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: model }) });
   await page.getByLabel("Model name").fill("reads-badly");
   await page.getByRole("button", { name: "Add and test" }).click();
+  await expect(card("reads-badly")).toContainText("Failed on");
   await expect(card("reads-badly")).toContainText("It missed: INS 322");
   await expect(card("reads-badly").getByRole("button", { name: "Use for photos" })).toHaveCount(0);
 
+  await page.getByLabel("Model name").fill("broken");
+  await page.getByRole("button", { name: "Add and test" }).click();
+  await expect(card("broken")).toContainText("The platform said: This model is broken");
+
   await page.getByLabel("Model name").fill("reads-well");
   await page.getByRole("button", { name: "Add and test" }).click();
-  await expect(card("reads-well")).toContainText("1,200 tokens in, 60 tokens out");
+  await expect(card("reads-well")).toContainText("Passed on");
+  await expect(card("reads-well")).toContainText("1,260");
+  await expect(card("reads-well")).toContainText("1,200 in 60 out");
+  await expect(page.getByText("No model of this platform reads photos now.")).toBeVisible();
   await card("reads-well").getByRole("button", { name: "Use for photos" }).click();
   await expect(card("reads-well")).toContainText("Reads photos");
+  // Next.js puts the title back a moment after the new content.
+  await expect(page).toHaveTitle(new RegExp(name));
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
 
@@ -183,10 +280,13 @@ test("an admin adds, tests, uses and removes a platform", async ({ page }) => {
   await expect(page.getByText(`Key ending in ${key.slice(-4)}`)).toBeVisible();
 
   await page.goto("/admin/ai");
-  const inUse = page.getByRole("listitem").filter({ hasText: "reads-well" }).filter({ hasText: name });
-  await expect(inUse).toBeVisible();
+  const inUse = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("heading", { name: "reads-well" }) })
+    .filter({ hasText: name });
+  await expect(inUse).toContainText("Backup");
 
-  await page.getByRole("link", { name }).click();
+  await page.getByRole("listitem").getByRole("link", { name: `${name} Key ending` }).click();
   await page.getByRole("button", { name: "Remove the platform" }).click();
   const question = page.getByRole("alertdialog");
   await expect(question).toContainText(`Remove ${name}?`);
@@ -223,10 +323,29 @@ test("the platform form explains what is wrong and keeps the text", async ({ pag
   await expect(page.getByRole("radio", { name: "Another platform" })).toBeChecked();
   await expect(page.getByLabel("Web address")).toHaveValue("https://192.168.1.1/v1");
   await expect(page.getByLabel("Name")).toHaveValue("Home server");
+  await expectNoSidewaysScroll(page);
   await expectAccessible(page);
+
+  // A name that exists. The key was not kept, and the form says so.
+  await page.getByRole("radio", { name: "OpenAI" }).check();
+  await page.getByLabel("API key").fill("pretend-key-1234");
+  await page.getByLabel("Name").fill("Pretend AI for photos");
+  await page.getByRole("button", { name: "Save and choose a model" }).click();
+  await expect(page.getByText("There is already a platform with this name.")).toBeVisible();
+  await expect(page.getByText("Clara did not keep the key. Paste it again.")).toBeVisible();
 });
 
 test("shoppers do not download the staff texts", async ({ page }) => {
   await page.goto("/");
-  expect(await page.content()).not.toContain("Staff sign in");
+  const source = await page.content();
+  for (const text of ["Staff sign in", "Clara staff", "AI settings", "Sign-up code"]) {
+    expect(source).not.toContain(text);
+  }
+});
+
+test("the login page does not tell anybody about the AI settings", async ({ page }) => {
+  await page.goto("/admin/login");
+  const source = await page.content();
+  expect(source).toContain("Staff sign in");
+  expect(source).not.toContain("AI settings");
 });

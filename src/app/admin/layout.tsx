@@ -14,9 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const { common, staff } = await getMessages();
+  // Only the common texts. Each staff screen adds its own, see StaffTexts.
+  const { common } = await getMessages();
   return (
-    <Document locale={await getLocale()} messages={{ common, staff }}>
+    <Document locale={await getLocale()} messages={{ common }}>
       {children}
     </Document>
   );

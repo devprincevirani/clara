@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { limits } from "@/config/limits";
 import { addModel } from "../actions";
 import type { AiProblem } from "../problem";
+import { TestingMark } from "./testing";
 
 type Available = { models: string[] } | { problem: AiProblem };
 
@@ -53,7 +54,8 @@ export function AddModelForm({ platformId, suggested, fill }: AddModelFormProps)
       : `${problems(available.problem)} ${t("typeAnyway")}`;
 
   return (
-    <form action={action} noValidate className="max-w-xl space-y-5">
+    <form action={action} noValidate className="grid max-w-2xl gap-5">
+      <TestingMark />
       <Field
         name="model"
         label={t("label")}
@@ -83,7 +85,11 @@ export function AddModelForm({ platformId, suggested, fill }: AddModelFormProps)
           </>
         )}
       </Field>
-      <SubmitButton pending={t("pending", { seconds: limits.aiSeconds })}>
+      <SubmitButton
+        size="large"
+        pending={t("pending", { seconds: limits.aiSeconds })}
+        className="w-full sm:w-auto sm:justify-self-start"
+      >
         {t("submit")}
       </SubmitButton>
     </form>

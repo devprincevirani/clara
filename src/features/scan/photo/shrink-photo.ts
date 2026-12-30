@@ -5,7 +5,7 @@ import { limits } from "@/config/limits";
  * the hidden details of the file, such as the place where it was taken.
  * Fails when the browser cannot open the file.
  */
-export async function shrinkPhoto(file: Blob): Promise<Blob> {
+export async function shrinkPhoto(file: Blob) {
   const image = await createImageBitmap(file);
   const scale = Math.min(1, limits.photo.side / Math.max(image.width, image.height));
   const canvas = document.createElement("canvas");
@@ -24,5 +24,5 @@ export async function shrinkPhoto(file: Blob): Promise<Blob> {
     canvas.toBlob(resolve, "image/jpeg", 0.85),
   );
   if (!photo) throw new Error("This browser cannot save the photo.");
-  return photo;
+  return { photo, width: canvas.width, height: canvas.height };
 }

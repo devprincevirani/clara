@@ -9,87 +9,68 @@
   --color-*: initial;
 
   --color-paper: #ffffff;
-  --color-surface: #f4f6f9;
-  /* Light blue: the band behind the label, and small labels on a row. */
-  --color-tint: #e9effa;
+  --color-surface: #f3f4f6;
+  --color-tint: #e7eaf0;
   --color-line: #d5dae3;
   --color-control: #7b8496;
 
-  --color-ink: #14171f;
+  --color-ink: #12141b;
   --color-ink-soft: #505867;
 
   --color-action: #17408b;
   --color-action-strong: #0f2f69;
   --color-on-action: #ffffff;
 
-  /* Allergens and cautions only. */
+  /* One or two words about an ingredient. The same on light and dark. */
+  --color-tag: #e7eaf0;
+  --color-tag-ink: #12141b;
+
+  /* The dark ground that lets the food photos shine. */
+  --color-night: #12141b;
+  /* Behind a photo without a background. */
+  --color-slate: #33415c;
+  /* A tile with words, because there is no photo. */
+  --color-blank: #5d6574;
+
+  /* Allergens and "please check" only. The same on light and dark. */
   --color-notice: #fff3d6;
   --color-notice-line: #d99a1c;
   --color-notice-ink: #5c3a00;
 
+  /* Bars in the staff screens: what goes in, and what comes out. */
+  --color-cocoa: #6b3216;
+  --color-caramel: #b9784a;
+
   --font-sans: var(--font-anek), system-ui, sans-serif;
 
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.6;
-  --text-title: clamp(2.125rem, 1.6rem + 2.4vw, 3.5rem);
-  --text-title--line-height: 1.08;
-  --text-title--letter-spacing: -0.02em;
+  --text-body--line-height: 1.55;
+  /* The name of a part of a page. */
+  --text-heading: clamp(1.625rem, 1.2rem + 1.6vw, 2.875rem);
+  --text-heading--line-height: 1;
+  --text-title: clamp(2.375rem, 1.4rem + 3.8vw, 5rem);
+  --text-title--line-height: 0.94;
   /* Only for the first words of the home page. */
-  --text-display: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.03em;
+  --text-display: clamp(3.75rem, min(11.2vw, 21vh), 11.875rem);
+  --text-display--line-height: 0.84;
 
-  --radius-control: 0.625rem;
-  --radius-panel: 1rem;
-  --shadow-panel: 0 1px 2px rgb(20 23 31 / 0.06), 0 12px 32px -12px rgb(20 23 31 / 0.18);
+  --radius-control: 0.75rem;
+  --radius-panel: 0.75rem;
+  --shadow-panel: 0 1px 2px rgb(18 20 27 / 0.06), 0 18px 44px -14px rgb(18 20 27 / 0.28);
 
-  /* The details sheet comes from the bottom, on wide screens from the side. */
-  --animate-sheet-up: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* The line that moves over a photo while it is read. */
-  --animate-read: read 1.8s ease-in-out infinite alternate;
-  /* The words of the example get their line one after another. */
-  --animate-underline: underline-in 500ms ease-out both;
   /* Only shows up when the wait is long enough to notice. */
   --animate-late: appear 200ms ease-out 350ms both;
-  --animate-rise: rise 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
-  @keyframes read {
-    from {
-      top: 0;
-    }
-    to {
-      top: 100%;
-    }
-  }
-  @keyframes underline-in {
-    from {
-      text-decoration-color: transparent;
-    }
-  }
   @keyframes appear {
     from {
       opacity: 0;
     }
   }
-  @keyframes rise {
-    from {
-      transform: translateY(0.75rem);
-    }
-  }
-  @keyframes sheet-up {
-    from {
-      transform: translateY(100%);
-    }
-  }
-  @keyframes sheet-in {
-    from {
-      transform: translateX(100%);
-    }
-  }
 
   /* Smallest comfortable size for a finger. */
   --spacing-touch: 2.75rem;
-  --spacing-gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  /* The same left and right edge for everything. */
+  --spacing-gutter: clamp(1.125rem, 5vw, 5.25rem);
 }

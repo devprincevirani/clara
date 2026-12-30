@@ -5,8 +5,8 @@ import { cn } from "@/lib/cn";
 
 const buttonStyles = cva(
   [
-    "inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-5 py-2.5",
-    "text-center font-semibold transition active:translate-y-px",
+    "inline-flex min-h-touch items-center justify-center gap-2.5 rounded-control px-5 py-2.5",
+    "text-center font-bold leading-tight transition duration-150 ease-out-soft active:scale-[0.97]",
     "disabled:pointer-events-none disabled:opacity-50",
   ],
   {
@@ -15,11 +15,11 @@ const buttonStyles = cva(
         primary:
           "bg-action text-on-action hover:bg-action-strong active:bg-action-strong",
         secondary:
-          "border border-control bg-paper text-ink hover:bg-surface active:bg-surface",
+          "text-ink ring-2 ring-inset ring-current hover:bg-control/16 active:bg-control/16",
       },
       size: {
         normal: "",
-        large: "min-h-14 px-7 text-lg",
+        large: "min-h-14 px-6.5 text-[1.1875rem]",
       },
     },
     defaultVariants: { variant: "primary", size: "normal" },

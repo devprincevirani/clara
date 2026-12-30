@@ -1,15 +1,13 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Main } from "@/components/layout/document";
 import { site } from "@/config/site";
 import { signOut } from "@/features/staff/actions";
 import { requireStaff } from "@/features/staff/session";
 import { StaffHeader } from "@/features/staff/staff-header";
+import { StaffLink } from "@/features/staff/staff-link";
+import { staffLinkStyles } from "@/features/staff/staff-link-styles";
 import { can } from "@/lib/permissions";
-
-const linkStyles =
-  "inline-flex min-h-touch items-center font-semibold hover:text-action hover:underline underline-offset-4";
 
 export default async function SignedInLayout({ children }: { children: ReactNode }) {
   const staff = await requireStaff();
@@ -19,12 +17,10 @@ export default async function SignedInLayout({ children }: { children: ReactNode
     <>
       <StaffHeader>
         {can(staff.role, "ai.manage") ? (
-          <Link href={site.links.aiSettings} className={linkStyles}>
-            {t("ai")}
-          </Link>
+          <StaffLink href={site.links.aiSettings}>{t("ai")}</StaffLink>
         ) : null}
         <form action={signOut}>
-          <button type="submit" className={linkStyles}>
+          <button type="submit" className={staffLinkStyles}>
             {t("signOut")}
           </button>
         </form>

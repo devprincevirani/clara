@@ -1,0 +1,39 @@
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { site } from "@/config/site";
+import type { PhotoReader } from "./overview";
+import styles from "./start.module.css";
+
+/** Whether an AI model reads photos, and which one. Only for admins. */
+export function AiState({ readers }: { readers: PhotoReader[] }) {
+  const t = useTranslations("staff.home.ai");
+  const [main, ...backups] = readers;
+
+  return (
+    <section className={`night ${styles.ai}`}>
+      <h2 className={styles.factTitle}>
+        {main ? t("reads", { model: main.model }) : t("none")}
+      </h2>
+      <p className="mt-2 text-ink-soft">
+        {main
+          ? [
+              t("platform", { platform: main.platform }),
+              t("backups", { count: backups.length }),
+              main.testFailed ? t("failed") : null,
+            ]
+              .filter(Boolean)
+              .join(" ")
+          : t("noneBody")}
+      </p>
+      <Button
+        asChild
+        size={main ? "normal" : "large"}
+        variant={main ? "secondary" : "primary"}
+        className="mt-5 max-sm:w-full"
+      >
+        <Link href={site.links.aiSettings}>{main ? t("open") : t("setUp")}</Link>
+      </Button>
+    </section>
+  );
+}

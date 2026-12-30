@@ -1,0 +1,73 @@
+/*
+ * View transitions: the browser moves an element from its old place to its new
+ * one. "share" on <ViewTransition> gives the class name used here.
+ */
+
+/* A tapped photo grows into the large one, and shrinks back to its tile. */
+::view-transition-group(.photo) {
+  overflow: clip;
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(.photo),
+::view-transition-new(.photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(.photo) {
+  animation: none;
+}
+::view-transition-new(.photo) {
+  animation: photo-shows 260ms linear both;
+}
+@keyframes photo-shows {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The result: every ingredient goes to its new place when a filter is chosen. */
+::view-transition-group(.tile) {
+  overflow: clip;
+  animation-duration: 550ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(.tile),
+::view-transition-new(.tile) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* What lies on the large photo waits until the photo is there. */
+::view-transition-group(.late) {
+  animation: none;
+}
+::view-transition-new(.late):only-child {
+  animation: photo-shows 200ms linear 260ms both;
+}
+::view-transition-old(.late):only-child {
+  animation: photo-shows 120ms linear reverse both;
+}
+
+/* Staff: a model that becomes the main one moves to the first place. */
+::view-transition-group(.staff-move),
+::view-transition-group(.staff-sheet) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Staff: a chosen platform becomes a sheet. Its new look is there at once. */
+::view-transition-old(.staff-sheet) {
+  display: none;
+}
+::view-transition-new(.staff-sheet) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

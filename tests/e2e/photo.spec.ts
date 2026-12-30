@@ -5,6 +5,7 @@ import {
   expectNoSidewaysScroll,
   explain,
   ingredient,
+  resultTitle,
   section,
 } from "./helpers";
 
@@ -44,8 +45,9 @@ async function answerWith(page: Page, answer: object) {
 }
 
 const row = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true });
-const result = (page: Page) =>
-  page.getByRole("heading", { level: 1, name: "What this label says" });
+const card = (page: Page) => page.getByRole("dialog", { name: "Please check" });
+const checkTitle = (page: Page) =>
+  page.getByRole("heading", { level: 1, name: "Is this what the pack says?" });
 
 test("a photo becomes a result with one tap", async ({ page }) => {
   await page.goto("/");
@@ -59,7 +61,7 @@ test("a photo becomes a result with one tap", async ({ page }) => {
 
   // The main model is broken here on purpose, so the backup reads the photo.
   await choosePhoto(page);
-  await expect(result(page)).toBeVisible();
+  await expect(resultTitle(page)).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { taps: number }).taps)).toBe(1);
 
   await expect(page.getByText("Compare it with the pack.")).toBeVisible();
@@ -83,7 +85,13 @@ test("a photo becomes a result with one tap", async ({ page }) => {
   await expect(row(page, "Allergen line 2")).toHaveValue("May contain nuts");
   await expect(page.getByRole("img", { name: "Your photo" })).toBeVisible();
   await row(page, "Ingredient 2").fill("Jaggery");
+  // A line that was removed by mistake can come back.
+  await page.getByRole("button", { name: "Remove Jaggery" }).click();
+  await page.getByRole("button", { name: "Undo, bring back Jaggery" }).click();
+  await expect(row(page, "Ingredient 2")).toHaveValue("Jaggery");
+  await expect(row(page, "Ingredient 2")).toBeFocused();
   await page.getByRole("button", { name: "Remove Dextrose" }).click();
+  await expect(page.getByText("Removed: Dextrose")).toBeVisible();
   await page.getByRole("button", { name: "Add an ingredient" }).click();
   await page.keyboard.type("Citric acid (INS 330)");
   await expectNoSidewaysScroll(page);
@@ -108,7 +116,7 @@ for (const how of ["drop", "paste"] as const) {
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Choose a photo" })).toBeEnabled();
     await give(page, how);
-    await expect(result(page)).toBeVisible();
+    await expect(resultTitle(page)).toBeVisible();
   });
 }
 
@@ -136,33 +144,113 @@ test("the next label is one tap away", async ({ page }) => {
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
+const hardToRead = {
+  status: "read",
+  text: "Sugar, Soya lecithln, [?], Salt",
+  unclear: ["lecithln"],
+  cutOff: true,
+};
+
 test("words that were hard to read are checked first", async ({ page }) => {
-  await answerWith(page, {
-    status: "read",
-    text: "Sugar, Soya lecithin, [?], Salt",
-    unclear: ["lecithin"],
-    cutOff: true,
-  });
+  await answerWith(page, hardToRead);
   await page.goto("/");
   await choosePhoto(page);
+  await expect(checkTitle(page)).toBeVisible();
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Is this what the pack says?" }),
-  ).toBeVisible();
+  // The first line comes to the front, with the photo to compare.
+  await expect(card(page).getByRole("status")).toHaveText("2 lines to check");
+  await expect(card(page).getByRole("img", { name: "Your photo" })).toBeVisible();
+  const line = card(page).getByRole("textbox");
+  await expect(line).toHaveAccessibleName("Ingredient 2");
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+
+  await card(page).getByRole("button", { name: "Later" }).click();
+  await expect(card(page)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Check Soya lecithln" })).toBeFocused();
   await expect(page.getByText("Part of the list seems to be missing")).toBeVisible();
   await expect(page.getByText("We did not see a line such as")).toBeVisible();
   await expect(row(page, "Ingredient 1")).not.toHaveAccessibleDescription(/hard to read/);
   await expect(row(page, "Ingredient 2")).toHaveAccessibleDescription(/hard to read/);
   await expect(row(page, "Ingredient 3")).toHaveAccessibleDescription(/hard to read/);
+  await expectNoSidewaysScroll(page);
   await expectAccessible(page);
 
-  // Correcting a row removes the mark.
-  await row(page, "Ingredient 3").fill("Milk solids");
+  // One line after the other, down to 0.
+  await page.getByRole("button", { name: "Check Soya lecithln" }).click();
+  await line.fill("Soya lecithin");
+  await card(page).getByRole("button", { name: "This is right now" }).click();
+  await expect(card(page).getByRole("status")).toHaveText("1 line to check");
+  await expect(line).toHaveAccessibleName("Ingredient 3");
+  await line.fill("Milk solids");
+  await line.press("Enter");
+  await expect(card(page)).toBeHidden();
+  await expect(page.getByRole("status").filter({ hasText: "0 lines to check" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Show the result" })).toBeFocused();
+  await expect(row(page, "Ingredient 3")).toHaveValue("Milk solids");
   await expect(row(page, "Ingredient 3")).not.toHaveAccessibleDescription(/hard to read/);
+
   await page.getByRole("button", { name: "Add an allergen line" }).click();
   await page.keyboard.type("soy, milk");
   await page.getByRole("button", { name: "Show the result" }).click();
+  await expect(section(page, "The full list")).toContainText("Soya lecithin, Milk solids");
   await expect(section(page, "The full list")).toContainText("Contains soy, milk");
+});
+
+test("lines to check never stop a shopper", async ({ page }) => {
+  await answerWith(page, hardToRead);
+  await page.goto("/");
+  await choosePhoto(page);
+  await expect(card(page)).toBeVisible();
+  // Back closes only the card.
+  await page.goBack();
+  await expect(card(page)).toBeHidden();
+  await expect(checkTitle(page)).toBeVisible();
+
+  // Correcting a line in the list also removes the mark.
+  await row(page, "Ingredient 3").fill("Milk solids");
+  await expect(row(page, "Ingredient 3")).not.toHaveAccessibleDescription(/hard to read/);
+  await page.getByRole("button", { name: "Show the result" }).click();
+  await expect(section(page, "The full list")).toContainText("Soya lecithln, Milk solids");
+
+  // The same questions are not asked again.
+  await page.getByRole("link", { name: "Fix the list" }).click();
+  await expect(checkTitle(page)).toBeVisible();
+  await expect(row(page, "Ingredient 2")).toHaveAccessibleDescription(/hard to read/);
+  await expect(row(page, "Ingredient 3")).not.toHaveAccessibleDescription(/hard to read/);
+  await page.waitForTimeout(1500);
+  await expect(card(page)).toBeHidden();
+});
+
+test("the photo beside the list can be made larger", async ({ page }) => {
+  await answerWith(page, { ...hardToRead, text: "Sugar, Salt", unclear: [] });
+  await page.goto("/");
+  await choosePhoto(page);
+  const pane = page.getByRole("group", { name: /^Your photo/ });
+  const width = async () => (await pane.getByRole("img").boundingBox())?.width ?? 0;
+  await expect(pane.getByRole("img")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  const first = await width();
+  await page.getByRole("button", { name: "Make the photo larger" }).click();
+  await expect.poll(width).toBeGreaterThan(first * 1.4);
+  await pane.press("-");
+  await expect.poll(async () => Math.abs((await width()) - first)).toBeLessThan(2);
+});
+
+test("an empty list and a very long one are explained", async ({ page }) => {
+  await answerWith(page, { ...hardToRead, text: "Salt", unclear: [] });
+  await page.goto("/");
+  await choosePhoto(page);
+  await expect(checkTitle(page)).toBeVisible();
+  await row(page, "Ingredient 1").fill("");
+  await page.getByRole("button", { name: "Show the result" }).click();
+  await expect(page.locator("form").getByRole("alert")).toHaveText(
+    "Type at least one ingredient.",
+  );
+  await row(page, "Ingredient 1").fill("Salt ".repeat(1_100));
+  await page.getByRole("button", { name: "Show the result" }).click();
+  await expect(page.locator("form").getByRole("alert")).toContainText("This text is too long.");
 });
 
 test("a missing allergen line is mentioned above the ingredients", async ({ page }) => {
@@ -189,7 +277,7 @@ for (const [status, message] of [
     // The next try is one tap away, and so is typing.
     await expect(screen.getByRole("button", { name: "Choose a photo" })).toBeEnabled();
     await screen.getByRole("button", { name: "Type the list" }).click();
-    await expect(page.getByRole("textbox", { name: "Ingredient list" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Ingredient list" })).toBeFocused();
   });
 }
 
@@ -214,6 +302,17 @@ test("a shopper can cancel while the photo is read", async ({ page }) => {
   await screen.getByRole("button", { name: "Cancel" }).click();
   await expect(screen).toBeHidden();
   await expect(page.getByRole("button", { name: "Choose a photo" })).toBeFocused();
+});
+
+test("Back leaves the reading screen", async ({ page }) => {
+  await page.route("**/api/scan/read", () => {});
+  await page.goto("/no-such-page");
+  await page.getByRole("link", { name: "Back to home" }).click();
+  await choosePhoto(page);
+  await expect(page.getByRole("dialog", { name: "Reading the label" })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/no-such-page$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("a phone can open its camera at once", async ({ page }) => {
