@@ -5,5 +5,11 @@ export const site = {
     home: "/",
     scan: "/scan",
     result: "/scan/result",
+    staff: "/admin",
+    staffLogin: "/admin/login",
+    staffSignUp: "/admin/sign-up",
+    aiSettings: "/admin/ai",
+    aiNew: "/admin/ai/new",
+    aiPlatform: (id: string) => `/admin/ai/${id}`,
   },
 } as const;

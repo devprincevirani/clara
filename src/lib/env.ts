@@ -2,6 +2,23 @@ import { z } from "zod";
 
 const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  /** The address people open, for example "https://clara.example". */
+  APP_URL: z.url({ protocol: /^https?$/ }),
+  /** Signs the staff login cookie. */
+  AUTH_SECRET: z.string().min(32),
+  /** Locks the AI keys in the database: 32 random bytes, as base64. */
+  ENCRYPTION_KEY: z.base64().length(44),
+  /** Lets a new staff member sign up. Without it, sign-up is closed. */
+  SIGN_UP_CODE: z.preprocess(
+    (value) => value || undefined,
+    z
+      .string()
+      .trim()
+      .min(12, "SIGN_UP_CODE in .env needs at least 12 characters.")
+      .optional(),
+  ),
+  /** Only needed when you reach OpenAI through a server of your own. */
+  OPENAI_BASE_URL: z.url().optional(),
 });
 
 /** Settings from .env. Stops with a clear error when one is missing. */

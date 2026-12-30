@@ -127,3 +127,162 @@ model UnknownIngredient {
 
   @@index([status, timesSeen])
 }
+
+// ---------------------------------------------------------------------------
+// Staff. Shoppers never sign in. The columns follow Better Auth's core tables.
+// ---------------------------------------------------------------------------
+
+/// What each role may do is in src/lib/permissions.ts.
+enum StaffRole {
+  ADMIN
+  REVIEWER
+}
+
+model User {
+  id            String    @id @default(uuid(7))
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          StaffRole
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+}
+
+model Session {
+  id        String   @id @default(uuid(7))
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Holds the password hash. Better Auth also uses it for "sign in with ...".
+model Account {
+  id                    String    @id @default(uuid(7))
+  accountId             String
+  providerId            String
+  userId                String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(uuid(7))
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+/// Counts sign-in attempts, so that nobody can keep guessing passwords.
+model RateLimit {
+  id          String @id @default(uuid(7))
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+// ---------------------------------------------------------------------------
+// AI settings. An admin changes these on screen, no developer needed.
+// ---------------------------------------------------------------------------
+
+enum AiPlatformKind {
+  GOOGLE
+  OPENAI
+  ANTHROPIC
+  /// Any platform that copies OpenAI's format, reached by its web address.
+  OPENAI_COMPATIBLE
+}
+
+/// The jobs AI does in Clara.
+enum AiTask {
+  READ_LABEL
+}
+
+model AiPlatform {
+  id           String         @id @default(uuid(7))
+  name         String         @unique
+  kind         AiPlatformKind
+  /// Only for OPENAI_COMPATIBLE.
+  baseUrl      String?
+  /// Locked with ENCRYPTION_KEY from .env. Never sent to the browser.
+  encryptedKey String
+  /// The only part of the key that is ever shown.
+  keyLast4     String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  models AiModel[]
+}
+
+model AiModel {
+  id         String @id @default(uuid(7))
+  platformId String
+  /// The name the platform uses, for example "gemini-3.5-flash-lite".
+  modelId    String
+
+  /// The last test. All empty until the first one.
+  testedAt     DateTime?
+  testPassed   Boolean?
+  /// Why it failed. The values are in src/features/ai/problem.ts.
+  testProblem  String?
+  /// What the platform answered, without the key.
+  testDetail   String?
+  testMs       Int?
+  inputTokens  Int?
+  outputTokens Int?
+
+  createdAt DateTime @default(now())
+
+  platform AiPlatform @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  routes   AiRoute[]
+
+  @@unique([platformId, modelId])
+}
+
+/// Which model does which job. The lowest position is the main model, the
+/// others are backups.
+model AiRoute {
+  id       String @id @default(uuid(7))
+  task     AiTask
+  modelId  String
+  position Int
+
+  model AiModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@unique([task, modelId])
+  @@index([modelId])
+}
+
+/// Counts tries, for example of the sign-up code, to stop endless guessing.
+model AttemptCount {
+  key       String   @id
+  count     Int
+  startedAt DateTime
+}

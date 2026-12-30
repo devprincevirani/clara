@@ -1,0 +1,137 @@
+import { APICallError, type LanguageModel } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
+import { describe, expect, it } from "vitest";
+import { exampleLabel } from "@/config/example-label";
+import { explainFailure, problemOfStatus, withoutKey } from "@/features/ai/problem";
+import { missedIngredients, testModel } from "@/features/ai/test-model";
+
+const key = "sk-pretend-1234567890";
+
+/** A model that always gives this answer. No request leaves the computer. */
+function answering(text: string) {
+  return new MockLanguageModelV4({
+    doGenerate: async () => ({
+      content: [{ type: "text", text }],
+      finishReason: { unified: "stop", raw: undefined },
+      usage: {
+        inputTokens: { total: 1200, noCache: 1200, cacheRead: undefined, cacheWrite: undefined },
+        outputTokens: { total: 60, text: 60, reasoning: undefined },
+      },
+      warnings: [],
+    }),
+  });
+}
+
+const reading = (text: string) => JSON.stringify({ found: true, text });
+
+function failing(error: unknown): LanguageModel {
+  return new MockLanguageModelV4({
+    doGenerate: async () => {
+      throw error;
+    },
+  });
+}
+
+const apiError = (statusCode: number, message: string) =>
+  new APICallError({
+    message,
+    statusCode,
+    url: "https://api.example.com",
+    requestBodyValues: {},
+    isRetryable: false,
+  });
+
+describe("testModel", () => {
+  it("passes when every ingredient was read", async () => {
+    const model = answering(reading(exampleLabel));
+    expect(await testModel(model, key)).toMatchObject({
+      passed: true,
+      inputTokens: 1200,
+      outputTokens: 60,
+    });
+    // The model gets our instructions and the picture.
+    const prompt = JSON.stringify(model.doGenerateCalls[0]?.prompt);
+    expect(prompt).toContain("Never guess a word");
+    expect(prompt).toContain("image/jpeg");
+  });
+
+  it("fails when one number is wrong, and says which", async () => {
+    const wrong = exampleLabel.replace("INS 322", "INS 332");
+    expect(await testModel(answering(reading(wrong)), key)).toMatchObject({
+      passed: false,
+      problem: "misread",
+      detail: "INS 322",
+    });
+  });
+
+  it("fails when the answer is not in our form", async () => {
+    const result = await testModel(answering("Here is the list: Sugar"), key);
+    expect(result).toMatchObject({ passed: false, problem: "format" });
+  });
+
+  it("explains a refused key without repeating it", async () => {
+    const model = failing(apiError(401, `Incorrect API key provided: ${key}`));
+    expect(await testModel(model, key)).toMatchObject({
+      passed: false,
+      problem: "key",
+      detail: "Incorrect API key provided: [key]",
+    });
+  });
+});
+
+describe("missedIngredients", () => {
+  it("does not care about spaces, capitals and brackets", () => {
+    const text = exampleLabel.toUpperCase().replaceAll("(", " [").replaceAll(")", "] ");
+    expect(missedIngredients(text)).toEqual([]);
+  });
+
+  it("checks every name, also the ones in brackets", () => {
+    expect(missedIngredients("")).toEqual([
+      "Refined wheat flour",
+      "maida",
+      "Sugar",
+      "Edible vegetable oil",
+      "Palm oil",
+      "Cocoa solids (3%)",
+      "Dextrose",
+      "Milk solids",
+      "Iodised salt",
+      "Raising agent",
+      "INS 500(ii)",
+      "Emulsifier",
+      "Soya lecithin",
+      "INS 322",
+      "Flavour enhancer",
+      "INS 621",
+      "Colour",
+      "INS 150d",
+    ]);
+  });
+});
+
+describe("problems", () => {
+  it.each([
+    [401, "", "key"],
+    [403, "", "key"],
+    [400, "API key not valid. Please pass a valid API key.", "key"],
+    [400, "This model does not support images", "rejected"],
+    [404, "", "model"],
+    [402, "", "limit"],
+    [429, "", "limit"],
+    [503, "", "platformDown"],
+  ] as const)("explains status %i %s", (status, message, problem) => {
+    expect(problemOfStatus(status, message)).toBe(problem);
+  });
+
+  it("explains a timeout and a broken connection", () => {
+    const timeout = new DOMException("The operation timed out", "TimeoutError");
+    expect(explainFailure(timeout, key).problem).toBe("timeout");
+    expect(explainFailure(new TypeError("fetch failed"), key).problem).toBe("unreachable");
+  });
+
+  it("removes the key everywhere and keeps the text short", () => {
+    const text = withoutKey(`${key} and ${key} ${"x".repeat(1000)}`, key);
+    expect(text).not.toContain(key);
+    expect(text?.length).toBeLessThanOrEqual(300);
+  });
+});

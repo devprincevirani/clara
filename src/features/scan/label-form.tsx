@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import { limits } from "@/config/limits";
 import { site } from "@/config/site";
 import { useRouter } from "@/i18n/navigation";
@@ -31,24 +32,16 @@ export function LabelForm() {
 
   return (
     <form onSubmit={submit} noValidate className="max-w-2xl">
-      <label htmlFor="label" className="text-lg font-semibold">
-        {t("field")}
-      </label>
-      <textarea
-        id="label"
-        name="label"
-        rows={7}
-        // The browser ignores a later default once somebody has typed.
-        defaultValue={saved ?? ""}
-        aria-invalid={error !== null}
-        aria-describedby={error ? "label-error label-privacy" : "label-privacy"}
-        className="mt-2 block w-full rounded-control border border-control bg-paper p-4 aria-invalid:border-notice-line aria-invalid:border-2"
-      />
-      {error ? (
-        <p id="label-error" role="alert" className="mt-2 font-semibold text-notice-ink">
-          {error}
-        </p>
-      ) : null}
+      <Field name="label" label={t("field")} hint={t("privacy")} error={error}>
+        {(props) => (
+          <textarea
+            {...props}
+            rows={7}
+            // The browser ignores a later default once somebody has typed.
+            defaultValue={saved ?? ""}
+          />
+        )}
+      </Field>
       <Button
         type="submit"
         size="large"
@@ -58,9 +51,6 @@ export function LabelForm() {
       >
         {t("submit")}
       </Button>
-      <p id="label-privacy" className="mt-4 text-base text-ink-soft">
-        {t("privacy")}
-      </p>
     </form>
   );
 }

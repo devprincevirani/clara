@@ -160,5 +160,168 @@
     "stabilizer": "Stabilizer",
     "sweetener": "Sweetener",
     "thickener": "Thickener"
+  },
+  "staff": {
+    "header": {
+      "name": "Clara staff",
+      "ai": "AI settings",
+      "signOut": "Sign out"
+    },
+    "login": {
+      "title": "Staff sign in",
+      "body": "This page is for people who work on Clara. Shoppers do not need an account.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "pending": "Signing in",
+      "wrong": "The email or the password is not correct.",
+      "wait": "Too many attempts. Wait one minute and try again.",
+      "failed": "We could not sign you in right now. Try again.",
+      "signUp": "Create an account with a sign-up code"
+    },
+    "signUp": {
+      "title": "Create a staff account",
+      "body": "For people who work on Clara. You need the sign-up code from your admin.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "roles": {
+        "ADMIN": "Admin",
+        "REVIEWER": "Reviewer"
+      },
+      "roleHints": {
+        "ADMIN": "Can change everything, also the AI keys.",
+        "REVIEWER": "Checks ingredients. Cannot open the AI settings."
+      },
+      "password": "Password",
+      "passwordHint": "At least {min, number} characters.",
+      "code": "Sign-up code",
+      "codeHint": "It is not your password. Ask your admin for it.",
+      "submit": "Create the account",
+      "pending": "Creating the account",
+      "saved": "The account for {name} is ready.",
+      "signIn": "Go to the staff area",
+      "errors": {
+        "name": "Type a name.",
+        "email": "Type a valid email.",
+        "emailTaken": "There is already an account with this email.",
+        "password": "Use {min, number} to {max, number} characters.",
+        "noCode": "Type the sign-up code.",
+        "code": "This sign-up code is not correct.",
+        "wait": "Too many wrong codes. Wait {minutes, number} minutes and try again.",
+        "closed": "Sign-up is closed right now."
+      }
+    },
+    "home": {
+      "title": "Hello {name}",
+      "empty": "There is nothing for your role here yet."
+    },
+    "ai": {
+      "title": "AI settings",
+      "intro": "AI has one job in Clara: it copies the ingredient list from a photo. All explanations come from our own records.",
+      "inUse": {
+        "title": "Models that read photos",
+        "intro": "Clara asks the main model first. If it fails, Clara asks the backup.",
+        "empty": "No model is in use yet. Add a platform, test a model, then switch it on.",
+        "main": "Main",
+        "backup": "Backup {number, number}",
+        "makeMain": "Make main",
+        "stop": "Stop using"
+      },
+      "platforms": {
+        "title": "Platforms",
+        "empty": "No platform yet.",
+        "add": "Add a platform",
+        "models": "{count, plural, =0 {No models} one {# model} other {# models}}"
+      },
+      "keyEnding": "Key ending in {last4}"
+    },
+    "newPlatform": {
+      "title": "Add a platform",
+      "intro": "A platform is a company that runs AI models. You need an API key from it. The key works like a password.",
+      "kind": "Platform",
+      "otherKind": "Another platform",
+      "name": "Name",
+      "nameHint": "Only your team sees it.",
+      "address": "Web address",
+      "addressHint": "For platforms that work like OpenAI. It starts with https:// and often ends with /v1.",
+      "key": "API key",
+      "keyHint": "Clara locks the key before saving it. After that, only the last 4 characters are shown.",
+      "getKey": "Create a key at {name}",
+      "submit": "Save and choose a model",
+      "pending": "Saving",
+      "errors": {
+        "kind": "Choose a platform.",
+        "name": "Type a name.",
+        "nameTaken": "There is already a platform with this name.",
+        "address": "Use a public address that starts with https://.",
+        "key": "Paste the whole API key."
+      }
+    },
+    "platform": {
+      "googleFree": "With a free Gemini key, Google may use what you send to improve its products. Use a paid key before shoppers send photos.",
+      "key": {
+        "title": "API key",
+        "change": "Change the key",
+        "label": "New API key",
+        "hint": "Clara first tests the models in use with the new key. If a test fails, the old key stays.",
+        "submit": "Test and save",
+        "pending": "Testing, up to {seconds, number} seconds",
+        "saved": "The new key is saved.",
+        "failed": "{model} did not work with the new key, so the old key stays."
+      },
+      "models": {
+        "title": "Models",
+        "empty": "No model yet. Add the first one below.",
+        "inUse": "Reads photos",
+        "test": "Test again",
+        "pending": "Testing, up to {seconds, number} seconds",
+        "use": "Use for photos",
+        "remove": "Remove",
+        "removeTitle": "Remove {name}?",
+        "removeBody": "Clara will no longer use this model.",
+        "notTested": "Not tested with this key yet.",
+        "passed": "Passed on {date}. It read our sample label correctly in {seconds, number} seconds.",
+        "failed": "Failed on {date}.",
+        "tokens": "{input, number} tokens in, {output, number} tokens out.",
+        "detail": "The platform said: {detail}",
+        "missed": "It missed: {detail}"
+      },
+      "tokensHelp": "Tokens are small pieces of text or picture. Platforms charge for the tokens that go in and come out.",
+      "add": {
+        "title": "Add a model",
+        "label": "Model name",
+        "suggested": "You could start with {model}.",
+        "loading": "Looking up the models for this key.",
+        "found": "{count, plural, one {# model found.} other {# models found.}} Start typing to see them.",
+        "typeAnyway": "You can still type a name.",
+        "submit": "Add and test",
+        "pending": "Testing, up to {seconds, number} seconds",
+        "error": "Type the name of a model."
+      },
+      "remove": {
+        "title": "Remove this platform",
+        "body": "This deletes the key and the models of this platform.",
+        "button": "Remove the platform",
+        "confirmTitle": "Remove {name}?"
+      }
+    },
+    "problems": {
+      "key": "The platform did not accept the API key.",
+      "model": "The platform does not know this model, or the key may not use it.",
+      "limit": "A limit is reached, or there is no credit left.",
+      "rejected": "The platform refused the request. The model may not be able to read photos.",
+      "platformDown": "The platform has a problem right now. Try again later.",
+      "unreachable": "Clara could not reach the platform.",
+      "timeout": "The answer took too long.",
+      "format": "The answer was not in the form that Clara needs.",
+      "misread": "The model did not read our sample label correctly."
+    },
+    "cancel": "Cancel",
+    "notFound": {
+      "title": "We could not find this page",
+      "body": "It may have been removed.",
+      "back": "Go to the staff area"
+    }
   }
 }

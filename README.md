@@ -4,7 +4,7 @@
 
 Clara explains the ingredient list on packaged food. Take a photo of the list, check that the text was read correctly, and see what each ingredient is, why it is used and what to look out for, with the source.
 
-> **Status:** early development. You can type an ingredient list and get the full result. Reading a photo is not built yet.
+> **Status:** early development. You can type an ingredient list and get the full result. Staff can sign in and set up AI platforms. Reading a photo is not built yet.
 
 ## The problem
 
@@ -43,11 +43,12 @@ Not in version 1: other documents, shopper accounts, payments and a native app.
 | Languages | next-intl |
 | Tests | Vitest, Playwright |
 | Database | PostgreSQL, Prisma |
-| AI (later step) | AI SDK, with the platform chosen in the admin area |
+| Staff login | Better Auth |
+| AI | AI SDK, with the platform chosen in the staff area |
 
 ## Getting started
 
-Requires Node.js 22.18 or newer and PostgreSQL.
+Requires Node.js 22.19 or newer and PostgreSQL.
 
 ```bash
 git clone <your-repo-url>
@@ -56,12 +57,15 @@ npm install
 createdb clara
 createdb clara_test
 cp .env.example .env      # then replace YOUR_USER with your PostgreSQL user
+npm run secrets           # adds the two secrets that are missing in .env
 npm run db:migrate        # creates the tables
 npm run db:seed           # adds the starting ingredients
 npm run dev
 ```
 
-Open http://localhost:3100.
+Open http://localhost:3100. The staff area is at http://localhost:3100/admin.
+
+To make your own staff login, open http://localhost:3100/admin/sign-up. It asks for the sign-up code, which is `SIGN_UP_CODE` in `.env`. Anybody with this code can become an admin, so share it only with your team. Change it at any time, or empty it to close sign-up, then restart the app.
 
 | Command | What it does |
 |---|---|
@@ -73,9 +77,12 @@ Open http://localhost:3100.
 | `npm run test:db` | Runs the database tests. They empty `clara_test`, never `clara` |
 | `npm run test:e2e` | Builds the app and tests it in a browser at four screen sizes. Uses `clara_test` too, so do not run it together with `test:db` |
 | `npm run try -- "Sugar, INS 322"` | Shows how Clara understands an ingredient list |
+| `npm run staff` | Gives a staff member a new password, or adds one without the sign-up page |
+| `npm run secrets` | Adds missing secrets to `.env`. Never changes or shows one |
+| `npm run sample-label` | Makes the picture for the AI test again, after a change of the example label |
 | `npm run db:studio` | Opens the database in your browser |
 | `npm run db:seed` | Adds new starting ingredients. Never changes existing ones |
-| `npm run db:migrate` | Updates the tables after a change in `schema.prisma` |
+| `npm run db:migrate` | Updates the tables after a change in `schema.prisma`. Restart `npm run dev` after it |
 
 The first browser test run may need `npx playwright install chromium`.
 
@@ -95,12 +102,25 @@ The first browser test run may need `npx playwright install chromium`.
 | Words that name an allergen | `src/config/allergens.ts` |
 | Names of additive classes on labels | `src/config/additive-classes.ts` |
 | Food groups such as "edible vegetable oil" | `src/config/food-categories.ts` |
-| Longest list Clara accepts | `src/config/limits.ts` |
+| Longest list Clara accepts, longest wait for AI | `src/config/limits.ts` |
 | The example label | `src/config/example-label.ts` |
+| AI platform, model or key | The AI settings screen, no code |
+| Kinds of AI platform an admin can add | `src/config/ai-platforms.ts` and `src/features/ai/connection.ts` |
+| What Clara asks the AI | `src/features/ai/prompts/` |
+| Who may do what | `src/lib/permissions.ts` |
 
 ## Ingredient data
 
 Every ingredient has at least one official source, such as FSSAI or Codex (FAO and WHO), with the exact section. New records start as "not checked" and stay that way until a person compares them with the source.
+
+## AI platforms and keys
+
+An admin adds platforms at `/admin/ai`: Google Gemini, OpenAI, Anthropic, or another platform that works like OpenAI. A model can be used only after it has read our sample label correctly.
+
+- API keys are locked with AES-256-GCM before they are saved. The key that unlocks them, `ENCRYPTION_KEY`, is only in `.env`.
+- The browser only ever gets the last 4 characters of a key.
+- If you lose `ENCRYPTION_KEY`, enter the API keys again. Keep a copy of it in a password manager.
+- Another platform needs a public `https` address. Addresses inside a private network are refused.
 
 ## Privacy (design goals)
 

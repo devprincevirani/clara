@@ -1,7 +1,11 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 import { testDatabaseUrl } from "./tests/db/test-database-url";
+import { signUpCode } from "./tests/e2e/staff-accounts";
 
 const port = 3190;
+const fakeAiPort = 3191;
+const newSecret = () => randomBytes(32).toString("base64");
 const chrome = devices["Desktop Chrome"];
 
 /** The four widths every screen must work at. */
@@ -25,12 +29,26 @@ export default defineConfig({
     name,
     use: { ...chrome, viewport: { width, height }, hasTouch: touch },
   })),
-  webServer: {
-    // Do not add --hostname 127.0.0.1: the language rewrites then loop forever.
-    command: `npm run build && npx tsx tests/e2e/prepare-database.ts && npx next start --port ${port}`,
-    env: { DATABASE_URL: testDatabaseUrl() },
-    url: `http://localhost:${port}`,
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: `npx tsx tests/e2e/fake-ai.ts ${fakeAiPort}`,
+      url: `http://localhost:${fakeAiPort}`,
+      reuseExistingServer: false,
+    },
+    {
+      // Do not add --hostname 127.0.0.1: the language rewrites then loop forever.
+      command: `npm run build && npx tsx tests/e2e/prepare-database.ts && npx next start --port ${port}`,
+      env: {
+        DATABASE_URL: testDatabaseUrl(),
+        APP_URL: `http://localhost:${port}`,
+        AUTH_SECRET: newSecret(),
+        ENCRYPTION_KEY: newSecret(),
+        SIGN_UP_CODE: signUpCode,
+      OPENAI_BASE_URL: `http://localhost:${fakeAiPort}/v1`,
+      },
+      url: `http://localhost:${port}`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+  ],
 });

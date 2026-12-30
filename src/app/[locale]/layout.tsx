@@ -1,16 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Anek_Latin } from "next/font/google";
+import { hasLocale } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { Document, Main } from "@/components/layout/document";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { site } from "@/config/site";
 import { routing } from "@/i18n/routing";
-import "@/styles/globals.css";
-
-const anek = Anek_Latin({ subsets: ["latin"], variable: "--font-anek" });
 
 type LocaleLayoutProps = {
   children: ReactNode;
@@ -46,25 +43,14 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const t = await getTranslations("common");
+  // Shoppers do not need the texts of the staff screens.
+  const messages = { ...(await getMessages()), staff: undefined };
 
   return (
-    <html lang={locale} className={anek.variable}>
-      <body className="flex min-h-dvh flex-col">
-        <NextIntlClientProvider>
-          <a
-            href="#content"
-            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-control focus:bg-action focus:px-4 focus:py-3 focus:text-on-action"
-          >
-            {t("skipToContent")}
-          </a>
-          <SiteHeader />
-          <main id="content" tabIndex={-1} className="flex-1 outline-none">
-            {children}
-          </main>
-          <SiteFooter />
-        </NextIntlClientProvider>
-      </body>
-    </html>
+    <Document locale={locale} messages={messages}>
+      <SiteHeader />
+      <Main>{children}</Main>
+      <SiteFooter />
+    </Document>
   );
 }

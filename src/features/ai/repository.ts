@@ -1,0 +1,201 @@
+import { randomUUID } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
+import type { AiPlatformKind, AiTask } from "@/generated/prisma/enums";
+import type { Database } from "@/lib/prisma-client";
+import type { Vault } from "@/lib/vault";
+import type { Connection } from "./connection";
+import type { TestResult } from "./test-model";
+
+/** What the screens may see. The locked key is left out on purpose. */
+const platformFields = {
+  id: true,
+  name: true,
+  kind: true,
+  baseUrl: true,
+  keyLast4: true,
+  models: {
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      modelId: true,
+      testedAt: true,
+      testPassed: true,
+      testProblem: true,
+      testDetail: true,
+      testMs: true,
+      inputTokens: true,
+      outputTokens: true,
+      routes: { select: { task: true } },
+    },
+  },
+} satisfies Prisma.AiPlatformSelect;
+
+export type PlatformView = Prisma.AiPlatformGetPayload<{
+  select: typeof platformFields;
+}>;
+export type ModelView = PlatformView["models"][number];
+
+export function listPlatforms(db: Database): Promise<PlatformView[]> {
+  return db.aiPlatform.findMany({
+    select: platformFields,
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+export function findPlatform(db: Database, id: string) {
+  return db.aiPlatform.findUnique({ where: { id }, select: platformFields });
+}
+
+const lockKey = (vault: Vault, key: string, platformId: string) => ({
+  encryptedKey: vault.lock(key, platformId),
+  keyLast4: key.slice(-4),
+});
+
+export type NewPlatform = {
+  name: string;
+  kind: AiPlatformKind;
+  baseUrl: string | null;
+  key: string;
+};
+
+/** Returns the id of the new platform. */
+export async function addPlatform(
+  db: Database,
+  vault: Vault,
+  { key, ...platform }: NewPlatform,
+) {
+  const id = randomUUID();
+  await db.aiPlatform.create({
+    data: { id, ...platform, ...lockKey(vault, key, id) },
+  });
+  return id;
+}
+
+export async function removePlatform(db: Database, id: string) {
+  await db.aiPlatform.deleteMany({ where: { id } });
+}
+
+/** Unlocks the key. Use the result only to call the platform. */
+export async function loadConnection(
+  db: Database,
+  vault: Vault,
+  platformId: string,
+): Promise<Connection | null> {
+  const platform = await db.aiPlatform.findUnique({ where: { id: platformId } });
+  if (!platform) return null;
+  const { kind, baseUrl, encryptedKey } = platform;
+  return { kind, baseUrl, key: vault.unlock(encryptedKey, platformId) };
+}
+
+export function addModel(db: Database, platformId: string, modelId: string) {
+  const model = { platformId, modelId };
+  return db.aiModel.upsert({
+    where: { platformId_modelId: model },
+    create: model,
+    update: {},
+    select: { id: true },
+  });
+}
+
+export async function removeModel(db: Database, id: string) {
+  await db.aiModel.deleteMany({ where: { id } });
+}
+
+function testFields(result: TestResult) {
+  return {
+    testedAt: new Date(),
+    testPassed: result.passed,
+    testProblem: result.passed ? null : result.problem,
+    testDetail: result.passed ? null : result.detail,
+    testMs: result.ms,
+    inputTokens: result.inputTokens,
+    outputTokens: result.outputTokens,
+  };
+}
+
+const noTest = {
+  testedAt: null,
+  testPassed: null,
+  testProblem: null,
+  testDetail: null,
+  testMs: null,
+  inputTokens: null,
+  outputTokens: null,
+};
+
+export async function saveTest(db: Database, id: string, result: TestResult) {
+  await db.aiModel.updateMany({ where: { id }, data: testFields(result) });
+}
+
+/** Saves a new key. Old test results say nothing about it, so they go. */
+export async function saveKey(
+  db: Database,
+  vault: Vault,
+  platformId: string,
+  key: string,
+  tests: { id: string; result: TestResult }[],
+) {
+  await db.$transaction([
+    db.aiPlatform.update({
+      where: { id: platformId },
+      data: lockKey(vault, key, platformId),
+    }),
+    db.aiModel.updateMany({ where: { platformId }, data: noTest }),
+    ...tests.map(({ id, result }) =>
+      db.aiModel.update({ where: { id }, data: testFields(result) }),
+    ),
+  ]);
+}
+
+/** The models that do a job, the main one first. */
+export function listRoute(db: Database, task: AiTask) {
+  return db.aiRoute.findMany({
+    where: { task },
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+    select: {
+      model: {
+        select: {
+          id: true,
+          modelId: true,
+          testPassed: true,
+          platform: { select: { id: true, name: true } },
+        },
+      },
+    },
+  });
+}
+
+/** Puts a model at the end of the list. Only a tested model can be used. */
+export async function startUsing(db: Database, task: AiTask, modelId: string) {
+  return db.$transaction(async (tx) => {
+    const model = await tx.aiModel.findUnique({ where: { id: modelId } });
+    if (!model?.testPassed) return false;
+
+    const last = await tx.aiRoute.aggregate({
+      where: { task },
+      _max: { position: true },
+    });
+    await tx.aiRoute.upsert({
+      where: { task_modelId: { task, modelId } },
+      create: { task, modelId, position: (last._max.position ?? 0) + 1 },
+      update: {},
+    });
+    return true;
+  });
+}
+
+export async function stopUsing(db: Database, task: AiTask, modelId: string) {
+  await db.aiRoute.deleteMany({ where: { task, modelId } });
+}
+
+/** Moves a model to the top. The others keep their order behind it. */
+export async function makeMain(db: Database, task: AiTask, modelId: string) {
+  const first = await db.aiRoute.aggregate({
+    where: { task },
+    _min: { position: true },
+  });
+  await db.aiRoute.updateMany({
+    where: { task, modelId },
+    data: { position: (first._min.position ?? 0) - 1 },
+  });
+}
