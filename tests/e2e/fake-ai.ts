@@ -2,6 +2,7 @@
  * A pretend OpenAI for the browser tests. It is free, always answers the same
  * and needs no internet.
  *   Key that starts with "wrong": refused, and repeated in the answer.
+ *   Model "broken": always an error.
  *   Model "reads-well...": copies the sample label. Any other: one number wrong.
  */
 import { createServer } from "node:http";
@@ -28,6 +29,9 @@ createServer(async (request, response) => {
   let body = "";
   for await (const chunk of request) body += chunk;
   const { model } = JSON.parse(body) as { model: string };
+  if (model === "broken") {
+    return send(400, { error: { message: "This model is broken", type: "server_error" } });
+  }
   const text =
     model.startsWith("reads-well")
       ? exampleLabel
@@ -43,7 +47,7 @@ createServer(async (request, response) => {
         role: "assistant",
         id: "msg_1",
         content: [
-          { type: "output_text", text: JSON.stringify({ found: true, text }), annotations: [] },
+          { type: "output_text", text: JSON.stringify({ result: "read", text, unclear: [], cutOff: false }), annotations: [] },
         ],
       },
     ],

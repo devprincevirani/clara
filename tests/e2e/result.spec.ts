@@ -100,7 +100,7 @@ test("no allergen found is never shown as proof", async ({ page }) => {
 });
 
 test("the form explains what is wrong", async ({ page }) => {
-  await page.goto("/scan");
+  await page.goto("/scan/type");
   const field = page.getByRole("textbox", { name: "Ingredient list" });
   const submit = page.getByRole("button", { name: "Explain these ingredients" });
 
@@ -113,12 +113,12 @@ test("the form explains what is wrong", async ({ page }) => {
   await field.fill("a".repeat(5001));
   await submit.click();
   await expect(page.locator("#label-error")).toContainText("5,000 characters");
-  await expect(page).toHaveURL(/\/scan$/);
+  await expect(page).toHaveURL(/\/scan\/type$/);
 });
 
 test("a failed request keeps the text and can be tried again", async ({ page }) => {
   await page.route("**/api/scan/explain", (route) => route.abort());
-  await page.goto("/scan");
+  await page.goto("/scan/type");
   await page.getByRole("textbox").fill("Salt");
   await page.getByRole("button", { name: "Explain these ingredients" }).click();
   await expect(
@@ -138,7 +138,7 @@ test("words typed before the page is ready are kept", async ({ page }) => {
     await ready;
     await route.continue();
   });
-  await page.goto("/scan", { waitUntil: "commit" });
+  await page.goto("/scan/type", { waitUntil: "commit" });
 
   const submit = page.getByRole("button", { name: "Explain these ingredients" });
   await page.getByRole("textbox", { name: "Ingredient list" }).fill("Salt");
@@ -152,7 +152,7 @@ test("words typed before the page is ready are kept", async ({ page }) => {
 
 test("the form shows the saved list after a reload", async ({ page }) => {
   await explain(page, "Salt, Sugar");
-  await page.goto("/scan");
+  await page.goto("/scan/type");
   await expect(page.getByRole("textbox")).toHaveValue("Salt, Sugar");
 });
 
@@ -169,8 +169,10 @@ test("very long words do not break the page", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("'check another label' starts with an empty form", async ({ page }) => {
+test("'check another label' starts again with nothing filled in", async ({ page }) => {
   await explain(page, "Salt");
   await page.getByRole("button", { name: "Check another label" }).click();
+  await expect(page).toHaveURL(/\/scan$/);
+  await page.getByRole("link", { name: "Type the ingredients instead" }).click();
   await expect(page.getByRole("textbox")).toHaveValue("");
 });

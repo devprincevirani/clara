@@ -22,7 +22,8 @@ function answering(text: string) {
   });
 }
 
-const reading = (text: string) => JSON.stringify({ found: true, text });
+const reading = (text: string) =>
+  JSON.stringify({ result: "read", text, unclear: [], cutOff: false });
 
 function failing(error: unknown): LanguageModel {
   return new MockLanguageModelV4({
@@ -51,7 +52,7 @@ describe("testModel", () => {
     });
     // The model gets our instructions and the picture.
     const prompt = JSON.stringify(model.doGenerateCalls[0]?.prompt);
-    expect(prompt).toContain("Never guess a word");
+    expect(prompt).toContain("Never invent it");
     expect(prompt).toContain("image/jpeg");
   });
 

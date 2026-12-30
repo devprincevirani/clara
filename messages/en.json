@@ -10,9 +10,29 @@
   },
   "home": {
     "title": "Know what is in your packaged food",
-    "intro": "Clara explains the ingredient list in simple words and shows where each fact comes from.",
+    "intro": "Take a photo of the ingredient list. Clara explains it in simple words and shows where each fact comes from.",
+    "scan": "Scan a label",
     "type": "Type the ingredients",
     "example": "Try an example"
+  },
+  "photo": {
+    "title": "Take a photo of the ingredients",
+    "intro": "Fill the screen with the ingredient list. Use enough light and hold the phone still.",
+    "take": "Take a photo",
+    "choose": "Choose a photo",
+    "privacy": "Clara does not keep your photo. It is sent to {names} to be read.",
+    "type": "Type the ingredients instead",
+    "reading": "Reading the label",
+    "readingHint": "This is usually quick. It takes at most {seconds, number} seconds.",
+    "alt": "Your photo",
+    "cancel": "Cancel",
+    "problems": {
+      "unreadable": "We could not read this photo. Use more light and hold the phone closer.",
+      "noList": "We could not find an ingredient list in this photo.",
+      "unavailable": "Photo reading is not available right now. You can type the ingredients instead.",
+      "offline": "We could not send the photo. Check your internet connection and try again.",
+      "file": "We could not open this file. Choose a photo in JPG or PNG format."
+    }
   },
   "scan": {
     "title": "What does the ingredient list say?",
@@ -21,7 +41,32 @@
     "submit": "Explain these ingredients",
     "empty": "Type at least one ingredient.",
     "tooLong": "This text is too long. Use up to {max, number} characters.",
-    "privacy": "We do not keep your list. If we do not know an ingredient, we note its name so that we can add it."
+    "privacy": "We do not keep your list. If we do not know an ingredient, we note its name so that we can add it.",
+    "photoInstead": "Take a photo instead"
+  },
+  "check": {
+    "title": "Is this what the pack says?",
+    "intro": "Compare the list with the pack and fix what is wrong. A small mistake can hide an allergen.",
+    "photo": "Your photo",
+    "enlarge": "Make the photo larger",
+    "cutOff": "Part of the list seems to be missing in the photo. Add what is missing, or take another photo.",
+    "ingredients": "Ingredients",
+    "ingredient": "Ingredient {number, number}",
+    "addIngredient": "Add an ingredient",
+    "statements": "Allergen lines",
+    "statement": "Allergen line {number, number}",
+    "addStatement": "Add an allergen line",
+    "statementExample": "Contains wheat and milk",
+    "noStatement": "We did not see a line such as “Contains wheat”. If the pack has one, add it.",
+    "unclear": "Please check. This was hard to read.",
+    "remove": "Remove {name}",
+    "removeEmpty": "Remove this empty line",
+    "again": "Take another photo",
+    "none": {
+      "title": "No photo yet",
+      "body": "Take a photo of the ingredient list first.",
+      "action": "Scan a label"
+    }
   },
   "notFound": {
     "title": "We could not find this page",
@@ -38,8 +83,8 @@
     "exampleNote": "This is an example that we wrote. It is not a real product.",
     "none": {
       "title": "No ingredient list yet",
-      "body": "Type or paste an ingredient list first, and we will explain it here.",
-      "action": "Type the ingredients"
+      "body": "Scan or type an ingredient list first, and we will explain it here.",
+      "action": "Scan a label"
     },
     "noIngredients": {
       "title": "We could not find ingredients in this text",

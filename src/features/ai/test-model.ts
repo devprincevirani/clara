@@ -40,8 +40,8 @@ export async function testModel(
   const start = performance.now();
   const elapsed = () => Math.round(performance.now() - start);
   try {
-    const reading = await readLabel(model, sampleLabelPhoto);
-    const { inputTokens, outputTokens } = reading;
+    const answer = await readLabel(model, sampleLabelPhoto);
+    const { reading, inputTokens, outputTokens } = answer;
     const missed = missedIngredients(reading.text);
     const cost = { ms: elapsed(), inputTokens, outputTokens };
     return missed.length === 0

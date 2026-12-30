@@ -1,3 +1,5 @@
+import { splitParts, withoutPartTitle } from "./part-titles";
+
 /** One ingredient as the label writes it. */
 export type LabelItem = {
   /** Exactly as on the label, with brackets and amounts. */
@@ -99,9 +101,10 @@ function readItem(text: string, depth = 0): LabelItem | null {
   const isAmount = (part: string) =>
     percentPattern.test(part) && !part.replace(percentPattern, "").trim();
 
-  const name = releaseNumbers(outside.replace(percentPattern, " "))
+  const words = releaseNumbers(outside.replace(percentPattern, " "))
     .replace(/\s+/g, " ")
     .replace(/^[\s.:*•\-–]+|[\s.:*•\-–]+$/g, "");
+  const name = depth === 0 ? withoutPartTitle(words) : words;
   const parts = inside
     .filter((part) => !isAmount(part))
     .map((part) => part.replace(/^\s*contains?\b[\s:]*/i, ""))
@@ -184,7 +187,9 @@ export function parseLabel(input: string): ParsedLabel {
   // With commas, a new line only means that the pack was narrow. Without
   // commas, each line is one ingredient.
   const hasCommas = /[,;]/.test(text);
-  const items = splitList(list.replace(/\s*\n\s*/g, hasCommas ? " " : ", "));
+  const items = splitList(
+    splitParts(list).replace(/\s*\n\s*/g, hasCommas ? " " : ", "),
+  );
 
   return { items: items.flatMap((item) => readItem(item) ?? []), statements };
 }

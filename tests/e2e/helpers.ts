@@ -11,13 +11,22 @@ export async function expectNoSidewaysScroll(page: Page) {
 }
 
 export async function expectAccessible(page: Page) {
+  // Halfway through a colour change, the contrast is not the real one.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity)
+        .map(({ finished }) => finished),
+    ),
+  );
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }
 
 /** Types a list, sends it and waits for the result. */
 export async function explain(page: Page, text: string) {
-  await page.goto("/scan");
+  await page.goto("/scan/type");
   await page.getByRole("textbox", { name: "Ingredient list" }).fill(text);
   await page.getByRole("button", { name: "Explain these ingredients" }).click();
   await expect(

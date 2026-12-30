@@ -4,6 +4,8 @@ export const site = {
   links: {
     home: "/",
     scan: "/scan",
+    scanType: "/scan/type",
+    scanCheck: "/scan/check",
     result: "/scan/result",
     staff: "/admin",
     staffLogin: "/admin/login",

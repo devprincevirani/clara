@@ -7,7 +7,8 @@ import { site } from "@/config/site";
 import { allItems } from "@/features/ingredients/build-result";
 import type { LabelResult, ResultItem } from "@/features/ingredients/result";
 import { useRouter } from "@/i18n/navigation";
-import { replaceName, saveLabelText } from "../label-text";
+import { saveLabelText, startWithText, useEditLink } from "../label-store";
+import { replaceName } from "../replace-name";
 import { AllergenNotice } from "./allergen-notice";
 import { DetailsSheet } from "./details-sheet";
 import { ItemSection } from "./item-section";
@@ -23,6 +24,7 @@ export function ResultSections({ text, result }: ResultSectionsProps) {
   const className = useTranslations("additiveClasses");
   const format = useFormatter();
   const router = useRouter();
+  const editLink = useEditLink();
   const [selected, setSelected] = useState<ResultItem | null>(null);
 
   const context = useMemo(() => {
@@ -42,12 +44,12 @@ export function ResultSections({ text, result }: ResultSectionsProps) {
 
   function correct(item: ResultItem, name: string) {
     const corrected = replaceName(text, item.name, name);
-    if (corrected === text) router.push(site.links.scan);
+    if (corrected === text) router.push(editLink);
     else saveLabelText(corrected);
   }
 
   function startAgain() {
-    saveLabelText("");
+    startWithText(null);
     router.push(site.links.scan);
   }
 

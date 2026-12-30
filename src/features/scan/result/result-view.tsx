@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { exampleLabel } from "@/config/example-label";
 import { site } from "@/config/site";
 import { Link } from "@/i18n/navigation";
-import { useLabelText } from "../label-text";
+import { useEditLink, useLabelText } from "../label-store";
 import { ResultSections } from "./result-sections";
 import { useLabelResult } from "./use-label-result";
 
@@ -25,6 +25,7 @@ function Loading() {
 function LoadedResult({ text }: { text: string }) {
   const t = useTranslations("result");
   const { state, retry } = useLabelResult(text);
+  const editLink = useEditLink();
 
   if (state.status === "loading") return <Loading />;
   if (state.status === "failed") {
@@ -38,7 +39,7 @@ function LoadedResult({ text }: { text: string }) {
     return (
       <PageIntro title={t("noIngredients.title")} body={t("noIngredients.body")}>
         <Button asChild>
-          <Link href={site.links.scan}>{t("change")}</Link>
+          <Link href={editLink}>{t("change")}</Link>
         </Button>
       </PageIntro>
     );
@@ -48,7 +49,7 @@ function LoadedResult({ text }: { text: string }) {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <h1 className="text-title font-bold">{t("title")}</h1>
         <Button asChild variant="secondary">
-          <Link href={site.links.scan}>{t("change")}</Link>
+          <Link href={editLink}>{t("change")}</Link>
         </Button>
         {text === exampleLabel ? (
           <p className="w-full text-ink-soft">{t("exampleNote")}</p>

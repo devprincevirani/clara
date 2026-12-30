@@ -158,7 +158,9 @@ export function listRoute(db: Database, task: AiTask) {
           id: true,
           modelId: true,
           testPassed: true,
-          platform: { select: { id: true, name: true } },
+          platform: {
+            select: { id: true, name: true, kind: true, baseUrl: true },
+          },
         },
       },
     },

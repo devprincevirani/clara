@@ -79,6 +79,40 @@ describe("ingredient list", () => {
   });
 });
 
+describe("packs with more than one list", () => {
+  const noodles =
+    "Noodles: Refined wheat flour (62%), Palm oil, Salt. Tastemaker: Salt, Sugar, Citric acid (INS 330). Contains wheat.";
+
+  it("keeps the last word of one list apart from the next list", () => {
+    expect(parseLabel(noodles).items.map(({ name }) => name)).toEqual([
+      "Refined wheat flour",
+      "Palm oil",
+      "Salt",
+      "Salt",
+      "Sugar",
+      "Citric acid",
+    ]);
+  });
+
+  it("works with a title on a new line", () => {
+    const names = parseLabel("Noodles: Flour, Salt\nMasala mix: Sugar, Onion").items.map(
+      ({ name }) => name,
+    );
+    expect(names).toEqual(["Flour", "Salt", "Sugar", "Onion"]);
+  });
+
+  it("keeps the title in the text, because the pack shows it", () => {
+    expect(parseLabel(noodles).items[3]?.text).toBe("Tastemaker: Salt");
+  });
+
+  it("keeps the job of an additive and a title that names an allergen", () => {
+    const names = parseLabel("Sugar. Colour: Caramel. Peanut filling: Salt").items.map(
+      ({ name }) => name,
+    );
+    expect(names).toEqual(["Sugar", "Colour: Caramel", "Peanut filling: Salt"]);
+  });
+});
+
 describe("statements", () => {
   it("separates them from the list", () => {
     const text = "Sugar, Salt. Contains wheat, milk. May contain traces of nuts.";

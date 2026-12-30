@@ -3,7 +3,7 @@ import { exampleLabel } from "@/config/example-label";
 import { buildResult } from "@/features/ingredients/build-result";
 import { matchLabel } from "@/features/ingredients/match";
 import { labelRuns, labelSegments } from "@/features/scan/label-segments";
-import { replaceName } from "@/features/scan/label-text";
+import { replaceName } from "@/features/scan/replace-name";
 import { seedIndex } from "./seed-index";
 
 const itemsOf = (text: string) =>

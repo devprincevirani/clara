@@ -7,7 +7,7 @@ import { Field } from "@/components/ui/field";
 import { limits } from "@/config/limits";
 import { site } from "@/config/site";
 import { useRouter } from "@/i18n/navigation";
-import { saveLabelText, useLabelText } from "./label-text";
+import { startWithText, useLabelText } from "./label-store";
 
 export function LabelForm() {
   const t = useTranslations("scan");
@@ -26,7 +26,7 @@ export function LabelForm() {
       field.focus();
       return;
     }
-    saveLabelText(text);
+    startWithText(text);
     router.push(site.links.result);
   }
 

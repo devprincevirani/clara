@@ -3,12 +3,12 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
-import { site } from "@/config/site";
 import type {
   IngredientDetails,
   ResultItem,
 } from "@/features/ingredients/result";
 import { Link } from "@/i18n/navigation";
+import { useEditLink } from "../label-store";
 import { useResult } from "./result-context";
 
 function Fact({ title, children }: { title: string; children: ReactNode }) {
@@ -93,6 +93,7 @@ export function DetailsSheet({ item, onClose, onCorrect }: DetailsSheetProps) {
   const groupName = useTranslations("allergenGroups");
   const className = useTranslations("additiveClasses");
   const format = useFormatter();
+  const editLink = useEditLink();
   const { result, nameOf, recordOf } = useResult();
   if (!item) return null;
 
@@ -139,7 +140,7 @@ export function DetailsSheet({ item, onClose, onCorrect }: DetailsSheetProps) {
                 : null}
               {item.status === "conflict" ? (
                 <Button asChild variant="secondary" className="mt-4 w-full">
-                  <Link href={site.links.scan}>{t("changeText")}</Link>
+                  <Link href={editLink}>{t("changeText")}</Link>
                 </Button>
               ) : null}
             </dd>

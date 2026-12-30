@@ -4,7 +4,7 @@
 
 Clara explains the ingredient list on packaged food. Take a photo of the list, check that the text was read correctly, and see what each ingredient is, why it is used and what to look out for, with the source.
 
-> **Status:** early development. You can type an ingredient list and get the full result. Staff can sign in and set up AI platforms. Reading a photo is not built yet.
+> **Status:** early development. You can scan or type an ingredient list, check it and get the full result. Scanning works after an admin has added an AI platform. There is no limit per visitor yet, so do not put it on the internet before that is built.
 
 ## The problem
 
@@ -102,7 +102,7 @@ The first browser test run may need `npx playwright install chromium`.
 | Words that name an allergen | `src/config/allergens.ts` |
 | Names of additive classes on labels | `src/config/additive-classes.ts` |
 | Food groups such as "edible vegetable oil" | `src/config/food-categories.ts` |
-| Longest list Clara accepts, longest wait for AI | `src/config/limits.ts` |
+| Longest list Clara accepts, photo size, longest wait for AI | `src/config/limits.ts` |
 | The example label | `src/config/example-label.ts` |
 | AI platform, model or key | The AI settings screen, no code |
 | Kinds of AI platform an admin can add | `src/config/ai-platforms.ts` and `src/features/ai/connection.ts` |
@@ -122,10 +122,19 @@ An admin adds platforms at `/admin/ai`: Google Gemini, OpenAI, Anthropic, or ano
 - If you lose `ENCRYPTION_KEY`, enter the API keys again. Keep a copy of it in a password manager.
 - Another platform needs a public `https` address. Addresses inside a private network are refused.
 
-## Privacy (design goals)
+## Photos
 
-- Do not store uploaded photos
-- Tell users which outside AI service reads their photo
+1. The browser makes the photo smaller. This also removes hidden details, such as the place where it was taken.
+2. The server sends it to the main model. If that one fails or is slow, the backup gets the photo.
+3. The shopper compares the text with the photo and corrects it. Words that were hard to read are marked.
+4. The photo is only in memory. It is never saved, and it is never written to a log.
+
+To try it on a phone, use the same Wi-Fi as your computer and open the "Network" address that `npm run dev` shows.
+
+## Privacy
+
+- Uploaded photos are not stored
+- The photo screen names the outside AI service that reads the photo
 - No account needed to use Clara
 
 ## Later ideas

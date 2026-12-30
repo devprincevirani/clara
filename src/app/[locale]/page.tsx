@@ -16,7 +16,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     <PageIntro title={t("title")} body={t("intro")}>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button asChild size="large">
-          <Link href={site.links.scan}>{t("type")}</Link>
+          <Link href={site.links.scan}>{t("scan")}</Link>
+        </Button>
+        <Button asChild variant="secondary" size="large">
+          <Link href={site.links.scanType}>{t("type")}</Link>
         </Button>
         <ExampleButton variant="secondary" size="large">
           {t("example")}
