@@ -1,30 +1,35 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { expectNoSidewaysScroll } from "./helpers";
+import { expectAccessible, expectNoSidewaysScroll } from "./helpers";
 
-for (const path of ["/", "/scan", "/scan/type", "/scan/check", "/scan/result", "/no-such-page"]) {
+for (const path of ["/", "/scan/check", "/scan/result", "/no-such-page"]) {
   test(`${path} fits the screen and is accessible`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectNoSidewaysScroll(page);
-
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations).toEqual([]);
+    await expectAccessible(page);
   });
 }
 
-test("the main button starts a scan", async ({ page }) => {
+test("the example works on the home page without leaving it", async ({ page }) => {
   await page.goto("/");
-  const button = page.getByRole("link", { name: "Scan a label" });
+  const example = page.getByRole("region", { name: "Tap a word to try it" });
+  await expect(example).toContainText("It is not a real product.");
+  // Something is explained before the first tap.
+  await expect(example).toContainText("Lecithin made from soybeans.");
 
+  await example.getByRole("button", { name: "INS 621" }).click();
+  await expect(example).toContainText("Monosodium glutamate (MSG)");
+  await expect(example.getByRole("link", { name: /^FSSAI/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expectAccessible(page);
+});
+
+test("the photo button is on the first screen", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: /^(Take|Choose) a photo$/ }).first();
+  await expect(button).toBeInViewport({ ratio: 1 });
   const box = await button.boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(56);
-
-  await button.click();
-  await expect(page).toHaveURL(/\/scan$/);
-  await expect(
-    page.getByRole("button", { name: "Choose a photo" }),
-  ).toBeVisible();
 });
 
 test("an unknown address shows our own 404 page", async ({ page }) => {

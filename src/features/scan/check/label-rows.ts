@@ -1,4 +1,5 @@
 import { parseLabel } from "@/features/ingredients/parse-list";
+import type { PhotoNotes } from "../label-store";
 
 /** The list as separate lines that can be corrected one by one. */
 export type LabelRows = { ingredients: string[]; statements: string[] };
@@ -41,4 +42,20 @@ export function isUnclear(row: string, unclear: string[]) {
   if (row.includes("?")) return true;
   const simple = simplify(row);
   return unclear.some((word) => simplify(word) && simple.includes(simplify(word)));
+}
+
+/**
+ * True when a person must look at the list before we explain it: a word was
+ * hard to read, or a part is missing. Otherwise the result comes at once.
+ */
+export function needsCheck(
+  text: string,
+  { unclear, cutOff }: Pick<PhotoNotes, "unclear" | "cutOff">,
+) {
+  const { ingredients, statements } = toRows(text);
+  return (
+    cutOff ||
+    unclear.length > 0 ||
+    [...ingredients, ...statements].some((row) => isUnclear(row, []))
+  );
 }

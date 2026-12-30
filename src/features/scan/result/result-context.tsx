@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import { allItems } from "@/features/ingredients/build-result";
 import type {
   IngredientDetails,
   LabelResult,
@@ -15,11 +16,31 @@ type ResultContextValue = {
   nameOf: (item: ResultItem) => string;
   recordOf: (item: ResultItem) => IngredientDetails | undefined;
   open: (item: ResultItem) => void;
+  /** The item whose details are open. */
+  selected: ResultItem | null;
 };
 
 export const ResultContext = createContext<ResultContextValue | null>(null);
 
-/** Shared by all sections of the result page. */
+export function createResultContext(
+  result: LabelResult,
+  selected: ResultItem | null,
+  open: (item: ResultItem) => void,
+): ResultContextValue {
+  const byKey = new Map(allItems(result.items).map((item) => [item.key, item]));
+  const recordOf = (item: ResultItem) =>
+    item.status === "matched" ? result.details[item.ingredientIds[0]!] : undefined;
+  return {
+    result,
+    selected,
+    open,
+    recordOf,
+    itemAt: (key) => byKey.get(key)!,
+    nameOf: (item) => recordOf(item)?.displayName ?? item.name,
+  };
+}
+
+/** Shared by everything that shows a result. */
 export function useResult() {
   const value = useContext(ResultContext);
   if (!value) throw new Error("useResult needs a ResultContext.");

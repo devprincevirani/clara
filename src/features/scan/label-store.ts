@@ -1,8 +1,12 @@
-import { site } from "@/config/site";
 import { createTabStore } from "@/lib/tab-store";
 
 /** What the AI told us about the photo, besides the text. */
-export type PhotoNotes = { unclear: string[]; cutOff: boolean };
+export type PhotoNotes = {
+  unclear: string[];
+  cutOff: boolean;
+  /** True after the shopper has compared the list with the photo. */
+  checked: boolean;
+};
 
 const text = createTabStore<string>("clara.label");
 const notes = createTabStore<PhotoNotes>("clara.photo-notes");
@@ -25,6 +29,12 @@ export const usePhotoUrl = photo.use;
 /** Keeps the photo, if there is one: the list is still about the same pack. */
 export const saveLabelText = text.save;
 
+/** Saves a list that the shopper has compared with the pack. */
+export function saveCheckedList(list: string, about: PhotoNotes | null) {
+  text.save(list);
+  if (about) notes.save({ ...about, checked: true });
+}
+
 /** Starts with a list that did not come from a photo. */
 export function startWithText(list: string | null) {
   text.save(list);
@@ -36,9 +46,4 @@ export function startWithPhoto(list: string, about: PhotoNotes, url: string) {
   text.save(list);
   notes.save(about);
   setPhoto(url);
-}
-
-/** Where to correct the list: next to the photo, or in the text box. */
-export function useEditLink() {
-  return usePhotoNotes() ? site.links.scanCheck : site.links.scanType;
 }

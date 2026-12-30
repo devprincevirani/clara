@@ -1,6 +1,7 @@
 import { site } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { Container } from "./container";
+import { Logo } from "./logo";
 
 export function SiteHeader() {
   return (
@@ -8,9 +9,9 @@ export function SiteHeader() {
       <Container className="flex min-h-16 items-center">
         <Link
           href={site.links.home}
-          className="inline-flex min-h-touch items-center text-2xl font-bold tracking-tight text-action"
+          className="inline-flex min-h-touch items-center"
         >
-          {site.name}
+          <Logo />
         </Link>
       </Container>
     </header>

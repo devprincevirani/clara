@@ -9,7 +9,8 @@ import { site } from "@/config/site";
 import { useRouter } from "@/i18n/navigation";
 import { startWithText, useLabelText } from "./label-store";
 
-export function LabelForm() {
+/** With "focus" the cursor starts in the field, so typing needs no extra tap. */
+export function LabelForm({ focus = false }: { focus?: boolean }) {
   const t = useTranslations("scan");
   const router = useRouter();
   const saved = useLabelText();
@@ -31,12 +32,13 @@ export function LabelForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-2xl">
-      <Field name="label" label={t("field")} hint={t("privacy")} error={error}>
+    <form onSubmit={submit} noValidate className="max-w-xl">
+      <Field name="label" label={t("field")} hint={t("hint")} error={error}>
         {(props) => (
           <textarea
             {...props}
-            rows={7}
+            rows={6}
+            autoFocus={focus}
             // The browser ignores a later default once somebody has typed.
             defaultValue={saved ?? ""}
           />
@@ -51,6 +53,7 @@ export function LabelForm() {
       >
         {t("submit")}
       </Button>
+      <p className="mt-4 text-base text-ink-soft">{t("privacy")}</p>
     </form>
   );
 }

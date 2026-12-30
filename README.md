@@ -13,7 +13,8 @@ People often buy packaged food without understanding the ingredient list. Scient
 ## Version 1: food labels
 
 - Take or upload a photo of an ingredient list, or type it
-- Check and correct the text before seeing the result
+- Go from photo to result in one tap. When words were hard to read, check them first
+- Compare the list with the photo and correct it at any time
 - See allergens, sources of added sugar, additives and cautions
 - Tap any ingredient for details, the original text and the source
 - English first, with the app ready for Hindi and Gujarati
@@ -30,7 +31,7 @@ Not in version 1: other documents, shopper accounts, payments and a native app.
 
 1. The user takes a photo of the ingredient list.
 2. A vision-capable AI model reads the text. This is the only job AI does.
-3. The user checks and corrects the text.
+3. When a word was hard to read, the user checks the text first. Otherwise the result comes at once, with the photo and a reminder to compare.
 4. Clara matches each ingredient with its own database.
 5. Clara builds the explanation from those records.
 
@@ -103,7 +104,9 @@ The first browser test run may need `npx playwright install chromium`.
 | Names of additive classes on labels | `src/config/additive-classes.ts` |
 | Food groups such as "edible vegetable oil" | `src/config/food-categories.ts` |
 | Longest list Clara accepts, photo size, longest wait for AI | `src/config/limits.ts` |
-| The example label | `src/config/example-label.ts` |
+| The example label on the home page | `src/config/example-label.ts` |
+| Official documents named on the home page | `src/config/sources.ts` |
+| Logo | `src/components/layout/logo.tsx` and `src/app/icon.svg` |
 | AI platform, model or key | The AI settings screen, no code |
 | Kinds of AI platform an admin can add | `src/config/ai-platforms.ts` and `src/features/ai/connection.ts` |
 | What Clara asks the AI | `src/features/ai/prompts/` |
@@ -115,7 +118,7 @@ Every ingredient has at least one official source, such as FSSAI or Codex (FAO a
 
 ## AI platforms and keys
 
-An admin adds platforms at `/admin/ai`: Google Gemini, OpenAI, Anthropic, or another platform that works like OpenAI. A model can be used only after it has read our sample label correctly.
+An admin adds platforms at `/admin/ai`: Google Gemini, OpenAI, Anthropic, or another platform that works like OpenAI. A model can be used only after it has read our sample label correctly. The first one that passes starts by itself.
 
 - API keys are locked with AES-256-GCM before they are saved. The key that unlocks them, `ENCRYPTION_KEY`, is only in `.env`.
 - The browser only ever gets the last 4 characters of a key.
@@ -126,7 +129,7 @@ An admin adds platforms at `/admin/ai`: Google Gemini, OpenAI, Anthropic, or ano
 
 1. The browser makes the photo smaller. This also removes hidden details, such as the place where it was taken.
 2. The server sends it to the main model. If that one fails or is slow, the backup gets the photo.
-3. The shopper compares the text with the photo and corrects it. Words that were hard to read are marked.
+3. If the AI marked a word as hard to read, or a part is missing, the shopper checks the list first (`needsCheck` in `src/features/scan/check/label-rows.ts`). Otherwise the result opens at once.
 4. The photo is only in memory. It is never saved, and it is never written to a log.
 
 To try it on a phone, use the same Wi-Fi as your computer and open the "Network" address that `npm run dev` shows.

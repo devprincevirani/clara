@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { Notice } from "@/components/ui/notice";
+import { usePhotoNotes } from "../label-store";
 import { useResult } from "./result-context";
 
 export function AllergenNotice() {
@@ -8,19 +9,21 @@ export function AllergenNotice() {
   const format = useFormatter();
   const { result } = useResult();
   const { present, possible } = result.allergens;
+  const notes = usePhotoNotes();
+  const lineMissing =
+    notes && !notes.checked && !result.statements.some(({ kind }) => kind === "contains");
   const unsure = result.unknown.length + result.toCheck.length;
 
   return (
     <Notice title={t("title")}>
       {present.length === 0 ? <p>{t("noneFound")}</p> : null}
-      <ul className="space-y-2.5">
-        {present.map(({ group, foundIn, declaredOnLabel }) => (
+      <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        {present.map(({ group, foundIn }) => (
           <li key={group}>
             <strong className="block text-xl font-bold">{groupName(group)}</strong>
             {foundIn.length > 0
               ? t("foundIn", { names: format.list(foundIn) })
-              : t("declaredOnly")}{" "}
-            {foundIn.length > 0 && declaredOnLabel ? t("declared") : null}
+              : t("declaredOnly")}
           </li>
         ))}
       </ul>
@@ -31,6 +34,7 @@ export function AllergenNotice() {
           })}
         </p>
       ) : null}
+      {lineMissing ? <p className="mt-3">{t("lineMissing")}</p> : null}
       {unsure > 0 ? (
         <p className="mt-3">{t("unsure", { count: unsure })}</p>
       ) : null}

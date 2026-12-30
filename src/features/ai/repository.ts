@@ -186,6 +186,12 @@ export async function startUsing(db: Database, task: AiTask, modelId: string) {
   });
 }
 
+/** Saves the admin a click: the very first model that works starts at once. */
+export async function startUsingFirst(db: Database, task: AiTask, modelId: string) {
+  if ((await db.aiRoute.count({ where: { task } })) > 0) return false;
+  return startUsing(db, task, modelId);
+}
+
 export async function stopUsing(db: Database, task: AiTask, modelId: string) {
   await db.aiRoute.deleteMany({ where: { task, modelId } });
 }

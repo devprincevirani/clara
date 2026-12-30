@@ -16,6 +16,9 @@ const screens = [
   { name: "desktop", width: 1440, height: 900, touch: false },
 ];
 
+/** Changes the settings of the whole app, so it waits for all other tests. */
+const lastTests = "no-ai.spec.ts";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -25,10 +28,19 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: "retain-on-failure",
   },
-  projects: screens.map(({ name, width, height, touch }) => ({
-    name,
-    use: { ...chrome, viewport: { width, height }, hasTouch: touch },
-  })),
+  projects: [
+    ...screens.map(({ name, width, height, touch }) => ({
+      name,
+      testIgnore: lastTests,
+      use: { ...chrome, viewport: { width, height }, hasTouch: touch },
+    })),
+    {
+      name: "without-ai",
+      testMatch: lastTests,
+      dependencies: screens.map(({ name }) => name),
+      use: { ...chrome, viewport: { width: 390, height: 844 }, hasTouch: true },
+    },
+  ],
   webServer: [
     {
       command: `npx tsx tests/e2e/fake-ai.ts ${fakeAiPort}`,

@@ -32,9 +32,14 @@ function useAvailableModels(platformId: string) {
   return available;
 }
 
-type AddModelFormProps = { platformId: string; suggested?: string };
+type AddModelFormProps = {
+  platformId: string;
+  suggested?: string;
+  /** Puts the suggested name in the field, so one click is enough. */
+  fill?: boolean;
+};
 
-export function AddModelForm({ platformId, suggested }: AddModelFormProps) {
+export function AddModelForm({ platformId, suggested, fill }: AddModelFormProps) {
   const t = useTranslations("staff.platform.add");
   const problems = useTranslations("staff.problems");
   const [state, action] = useActionState(addModel.bind(null, platformId), null);
@@ -68,7 +73,7 @@ export function AddModelForm({ platformId, suggested }: AddModelFormProps) {
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
-              defaultValue={state?.value}
+              defaultValue={state?.value ?? (fill ? suggested : undefined)}
             />
             <datalist id="available-models">
               {models.map((model) => (

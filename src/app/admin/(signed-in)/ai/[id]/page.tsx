@@ -53,10 +53,11 @@ export default async function PlatformPage({ params }: PlatformPageProps) {
         )}
       </Section>
 
-      <Section title={t("add.title")}>
+      <Section title={t("add.title")} intro={t("add.first")}>
         <AddModelForm
           platformId={id}
           suggested={aiPlatforms[kind].suggestedModel}
+          fill={models.length === 0}
         />
       </Section>
 

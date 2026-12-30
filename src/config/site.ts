@@ -3,9 +3,7 @@ export const site = {
   name: "Clara",
   links: {
     home: "/",
-    scan: "/scan",
-    scanType: "/scan/type",
-    scanCheck: "/scan/check",
+    check: "/scan/check",
     result: "/scan/result",
     staff: "/admin",
     staffLogin: "/admin/login",

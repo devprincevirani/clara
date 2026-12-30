@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { officialSources } from "@/config/sources";
 import { recordAliases } from "@/features/ingredients/import-records";
 import { ingredientRecordSchema } from "@/features/ingredients/record";
 import { loadSeedRecords } from "../../prisma/seed/load";
@@ -22,6 +23,12 @@ describe("starting ingredients", () => {
         records.flatMap((r) => recordAliases(r).map((a) => a.normalized)),
       ),
     ).toEqual([]);
+  });
+
+  it("uses only documents that the home page names", () => {
+    const named = new Set<string>(officialSources.map(({ title }) => title));
+    const used = records.flatMap(({ sources }) => sources.map(({ title }) => title));
+    expect(used.filter((title) => !named.has(title))).toEqual([]);
   });
 
   it("links every variant to a general record", () => {

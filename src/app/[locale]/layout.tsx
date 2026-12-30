@@ -7,6 +7,7 @@ import { Document, Main } from "@/components/layout/document";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { site } from "@/config/site";
+import { ScanProvider } from "@/features/scan/photo/scan-provider";
 import { routing } from "@/i18n/routing";
 
 type LocaleLayoutProps = {
@@ -49,7 +50,9 @@ export default async function LocaleLayout({
   return (
     <Document locale={locale} messages={messages}>
       <SiteHeader />
-      <Main>{children}</Main>
+      <ScanProvider>
+        <Main>{children}</Main>
+      </ScanProvider>
       <SiteFooter />
     </Document>
   );

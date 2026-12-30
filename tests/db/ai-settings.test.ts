@@ -80,6 +80,20 @@ describe("models in use", () => {
     expect(await routeNames()).toEqual([]);
   });
 
+  it("starts the first model that works by itself, and only that one", async () => {
+    const platformId = await addPlatform();
+    const start = async (name: string, result?: typeof failed) =>
+      repository.startUsingFirst(
+        db,
+        "READ_LABEL",
+        await addTestedModel(platformId, name, result),
+      );
+    expect(await start("broken", failed)).toBe(false);
+    expect(await start("one")).toBe(true);
+    expect(await start("two")).toBe(false);
+    expect(await routeNames()).toEqual(["one"]);
+  });
+
   it("keeps the main model first and changes the order on request", async () => {
     const platformId = await addPlatform();
     const ids: string[] = [];

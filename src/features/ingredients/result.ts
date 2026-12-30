@@ -59,6 +59,8 @@ export type LabelResult = {
   };
 
   // The lists below hold keys of items, each ingredient once, in label order.
+  /** Every ingredient, also the ones we do not know. */
+  ingredients: string[];
   addedSugars: string[];
   additives: string[];
   cautions: string[];

@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 const buttonStyles = cva(
   [
     "inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-5 py-2.5",
-    "text-center font-semibold transition-colors",
+    "text-center font-semibold transition active:translate-y-px",
     "disabled:pointer-events-none disabled:opacity-50",
   ],
   {

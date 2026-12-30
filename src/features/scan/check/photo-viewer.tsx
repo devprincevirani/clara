@@ -4,22 +4,39 @@ import { X, ZoomIn } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
 
-/** The photo beside the list. A tap shows it large enough to read. */
-export function PhotoViewer({ url }: { url: string }) {
+/**
+ * The photo beside the list. A tap shows it large enough to read. With "small"
+ * it is only a little picture.
+ */
+export function PhotoViewer({ url, small = false }: { url: string; small?: boolean }) {
   const t = useTranslations("check");
   const common = useTranslations("common");
-  // eslint-disable-next-line @next/next/no-img-element -- a photo in this tab, not a file on our server
-  const photo = (className: string) => <img src={url} alt={t("photo")} className={className} />;
+  const photo = (className: string) => (
+    // eslint-disable-next-line @next/next/no-img-element -- a photo in this tab, not a file on our server
+    <img src={url} alt={t("photo")} className={className} />
+  );
 
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="group block w-full cursor-zoom-in overflow-hidden rounded-control border border-line bg-surface text-left">
-        {photo("mx-auto max-h-[45dvh] w-full object-contain lg:max-h-[70dvh]")}
-        <span className="flex min-h-touch items-center justify-center gap-2 border-t border-line bg-paper font-semibold text-action group-hover:bg-surface">
-          <ZoomIn aria-hidden className="size-5" />
-          {t("enlarge")}
-        </span>
-      </Dialog.Trigger>
+      {small ? (
+        <Dialog.Trigger
+          aria-label={t("enlarge")}
+          className="relative block size-20 cursor-zoom-in overflow-hidden rounded-control border border-control bg-paper"
+        >
+          {photo("size-full object-cover")}
+          <span className="absolute right-1 bottom-1 rounded-md bg-paper p-1 text-action">
+            <ZoomIn aria-hidden className="size-4" />
+          </span>
+        </Dialog.Trigger>
+      ) : (
+        <Dialog.Trigger className="group block w-full cursor-zoom-in overflow-hidden rounded-panel border border-line bg-surface text-left">
+          {photo("mx-auto max-h-[45dvh] w-full object-contain")}
+          <span className="flex min-h-touch items-center justify-center gap-2 border-t border-line bg-paper font-semibold text-action group-hover:bg-surface">
+            <ZoomIn aria-hidden className="size-5" />
+            {t("enlarge")}
+          </span>
+        </Dialog.Trigger>
+      )}
       <Dialog.Portal>
         <Dialog.Content
           aria-describedby={undefined}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exampleLabel } from "@/config/example-label";
-import { fromRows, isUnclear, toRows } from "@/features/scan/check/label-rows";
+import { fromRows, isUnclear, needsCheck, toRows } from "@/features/scan/check/label-rows";
 
 describe("rows of a label", () => {
   it("shows one row for each ingredient and each allergen line", () => {
@@ -67,5 +67,20 @@ describe("isUnclear", () => {
   it("marks a word that could not be read at all", () => {
     expect(isUnclear("[?] solids", [])).toBe(true);
     expect(isUnclear("?", [])).toBe(true);
+  });
+});
+
+describe("needsCheck", () => {
+  const clear = { unclear: [], cutOff: false };
+
+  it("goes straight to the result when everything was read clearly", () => {
+    expect(needsCheck(exampleLabel, clear)).toBe(false);
+  });
+
+  it("asks a person first when something was not clear", () => {
+    expect(needsCheck("Sugar, Salt", { ...clear, unclear: ["Salt"] })).toBe(true);
+    expect(needsCheck("Sugar, Salt", { ...clear, cutOff: true })).toBe(true);
+    expect(needsCheck("Sugar, [?]", clear)).toBe(true);
+    expect(needsCheck("Sugar. Contains [?]", clear)).toBe(true);
   });
 });

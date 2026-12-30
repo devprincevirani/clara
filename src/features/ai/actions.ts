@@ -129,6 +129,7 @@ export async function addModel(
   const platform = id.parse(platformId);
   const model = await repository.addModel(db, platform, name.data);
   await testAndSave(platform, model.id, name.data);
+  await repository.startUsingFirst(db, task, model.id);
   refresh();
   return null;
 }

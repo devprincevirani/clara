@@ -85,6 +85,13 @@ export function buildResult(
     const id = item.ingredientIds[0];
     if (item.status === "matched" && id && !found.has(id)) found.set(id, item);
   }
+  /** The same record twice, or the same unknown name twice, is one ingredient. */
+  const once = new Map<string, string>();
+  for (const item of ingredients) {
+    const id = item.status === "matched" ? item.ingredientIds[0] : undefined;
+    const same = id ?? `${item.status} ${item.name.toLowerCase()}`;
+    if (!once.has(same)) once.set(same, item.key);
+  }
   const keysWhere = (test: (record: IngredientDetails) => boolean) =>
     [...found].flatMap(([id, { key }]) => {
       const record = details[id];
@@ -108,6 +115,7 @@ export function buildResult(
       })),
       possible: [...possible],
     },
+    ingredients: [...once.values()],
     addedSugars: keysWhere((record) => record.isAddedSugar),
     additives: keysWhere((record) => record.kind === "ADDITIVE"),
     cautions: keysWhere((record) => record.caution !== null),

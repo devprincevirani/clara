@@ -26,7 +26,8 @@ export async function expectAccessible(page: Page) {
 
 /** Types a list, sends it and waits for the result. */
 export async function explain(page: Page, text: string) {
-  await page.goto("/scan/type");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Type the list" }).click();
   await page.getByRole("textbox", { name: "Ingredient list" }).fill(text);
   await page.getByRole("button", { name: "Explain these ingredients" }).click();
   await expect(
@@ -39,4 +40,11 @@ export function section(page: Page, title: string) {
   return page
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+}
+
+/** One ingredient in "Every ingredient". */
+export function ingredient(page: Page, name: string | RegExp) {
+  return section(page, "Every ingredient")
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("button", { name }) });
 }

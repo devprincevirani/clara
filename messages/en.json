@@ -10,18 +10,54 @@
   },
   "home": {
     "title": "Know what is in your packaged food",
-    "intro": "Take a photo of the ingredient list. Clara explains it in simple words and shows where each fact comes from.",
-    "scan": "Scan a label",
-    "type": "Type the ingredients",
-    "example": "Try an example"
+    "intro": "Photograph the ingredient list. Clara explains each ingredient and shows the source.",
+    "example": {
+      "title": "Tap a word to try it",
+      "note": "We wrote this example. It is not a real product."
+    },
+    "steps": {
+      "title": "How it works",
+      "photo": {
+        "title": "Photograph the list",
+        "body": "Fill the screen with the ingredient list. Use enough light and hold the phone still."
+      },
+      "compare": {
+        "title": "Compare it with the pack",
+        "body": "Clara marks words that were hard to read, so that you can correct them.",
+        "clear": "Milk solids",
+        "unclear": "Soya lecithin"
+      },
+      "read": {
+        "title": "Read about each ingredient",
+        "body": "Allergens come first. Then you see what each ingredient is, why it is used and the source.",
+        "name": "Soy lecithin"
+      }
+    },
+    "limits": {
+      "title": "What Clara does not do",
+      "scores": {
+        "title": "Give scores",
+        "body": "You get facts about each ingredient. What you buy is your choice."
+      },
+      "guess": {
+        "title": "Guess",
+        "body": "If we have no record of an ingredient, Clara says so."
+      },
+      "photos": {
+        "title": "Keep your photos",
+        "body": "We never save them. The AI service named next to the photo button reads the text."
+      }
+    },
+    "sources": {
+      "title": "Where the facts come from",
+      "intro": "AI only copies the words from your photo. The explanations come from our own records, and each record names an official document."
+    }
   },
   "photo": {
-    "title": "Take a photo of the ingredients",
-    "intro": "Fill the screen with the ingredient list. Use enough light and hold the phone still.",
     "take": "Take a photo",
     "choose": "Choose a photo",
-    "privacy": "Clara does not keep your photo. It is sent to {names} to be read.",
-    "type": "Type the ingredients instead",
+    "privacy": "We do not keep your photo. It is sent to {names} to be read.",
+    "type": "Type the list",
     "reading": "Reading the label",
     "readingHint": "This is usually quick. It takes at most {seconds, number} seconds.",
     "alt": "Your photo",
@@ -29,20 +65,21 @@
     "problems": {
       "unreadable": "We could not read this photo. Use more light and hold the phone closer.",
       "noList": "We could not find an ingredient list in this photo.",
-      "unavailable": "Photo reading is not available right now. You can type the ingredients instead.",
+      "unavailable": "Photo reading is not available right now. You can type the list instead.",
       "offline": "We could not send the photo. Check your internet connection and try again.",
       "file": "We could not open this file. Choose a photo in JPG or PNG format."
-    }
+    },
+    "drop": "You can also drop a photo on this page or paste it.",
+    "none": "Photo reading is not available right now. You can type the list instead.",
+    "problemTitle": "Please try again"
   },
   "scan": {
-    "title": "What does the ingredient list say?",
-    "intro": "Type it from the pack, or paste it from a shop website. Keep the numbers and brackets, they help us read it correctly.",
     "field": "Ingredient list",
     "submit": "Explain these ingredients",
     "empty": "Type at least one ingredient.",
     "tooLong": "This text is too long. Use up to {max, number} characters.",
     "privacy": "We do not keep your list. If we do not know an ingredient, we note its name so that we can add it.",
-    "photoInstead": "Take a photo instead"
+    "hint": "Keep the numbers and brackets, they help us read it."
   },
   "check": {
     "title": "Is this what the pack says?",
@@ -63,10 +100,13 @@
     "removeEmpty": "Remove this empty line",
     "again": "Take another photo",
     "none": {
-      "title": "No photo yet",
-      "body": "Take a photo of the ingredient list first.",
-      "action": "Scan a label"
-    }
+      "title": "No list yet",
+      "body": "Take a photo of an ingredient list first, or type one.",
+      "action": "Go to the start"
+    },
+    "typedTitle": "Fix the list",
+    "submit": "Show the result",
+    "unclearShort": "Please check"
   },
   "notFound": {
     "title": "We could not find this page",
@@ -79,12 +119,11 @@
     "title": "What this label says",
     "loading": "Reading the list",
     "change": "Change the text",
-    "another": "Check another label",
-    "exampleNote": "This is an example that we wrote. It is not a real product.",
+    "another": "Scan another label",
     "none": {
       "title": "No ingredient list yet",
-      "body": "Scan or type an ingredient list first, and we will explain it here.",
-      "action": "Scan a label"
+      "body": "Take a photo of an ingredient list first, or type one.",
+      "action": "Go to the start"
     },
     "noIngredients": {
       "title": "We could not find ingredients in this text",
@@ -98,13 +137,13 @@
     "allergens": {
       "title": "Allergens",
       "foundIn": "Found in {names}.",
-      "declared": "The allergen line on the label names it too.",
       "declaredOnly": "Named in the allergen line on the label.",
       "possible": "The label says it may contain: {names}.",
       "noneFound": "We did not find an allergen in this text. That does not prove that the food is free of them.",
       "unsure": "{count, plural, one {We are not sure about # ingredient on this label, so it could also contain an allergen.} other {We are not sure about # ingredients on this label, so they could also contain an allergen.}}",
       "always": "If you have an allergy, always check the original label.",
-      "scope": "We look for the 8 groups that FSSAI requires on packs. Sesame and mustard are not among them."
+      "scope": "We look for the 8 groups that FSSAI requires on packs. Sesame and mustard are not among them.",
+      "lineMissing": "We did not see a line such as “Contains wheat” in your photo. If the pack has one, add it to the list."
     },
     "summary": {
       "title": "In short",
@@ -113,35 +152,32 @@
       "sugar": "Added sugar comes from {names}.",
       "noSugar": "We did not recognise an added sugar.",
       "additives": "{count, plural, one {We recognised # additive.} other {We recognised # additives.}}",
-      "noAdditives": "We did not recognise an additive."
-    },
-    "check": {
-      "title": "Please compare with the pack",
-      "intro": "We are not sure about these. A small spelling mistake can change the meaning.",
-      "didYouMean": "Did you mean {names}?"
-    },
-    "sugar": {
-      "title": "Added sugar",
-      "intro": "The ingredient list does not say how much. Look for “Added sugars” in the nutrition table on the pack.",
-      "position": "Number {position, number} of {total, number} on the list"
-    },
-    "additives": {
-      "title": "Additives",
-      "intro": "Each additive has a job in the food. Tap one to read what it does."
-    },
-    "cautions": {
-      "title": "Points to check"
-    },
-    "unknown": {
-      "title": "Not enough information",
-      "intro": "We have no record of these yet, and we do not guess.",
-      "listedAs": "The label lists it as: {name}",
-      "classOnly": "The label does not say which one."
+      "noAdditives": "We did not recognise an additive.",
+      "sugarAmount": "The ingredient list does not say how much. Look for “Added sugars” in the nutrition table on the pack."
     },
     "label": {
       "title": "The full list",
       "heading": "Ingredients",
       "hint": "Tap a word to read about it. Allergens are in bold. A dotted line means not enough information."
+    },
+    "fix": "Fix the list",
+    "fromPhoto": "We read this from your photo. Compare it with the pack.",
+    "compare": "Is something different on the pack?",
+    "ingredients": {
+      "title": "Every ingredient",
+      "intro": "In the order of the label. Tap one for more and for the source.",
+      "didYouMean": "Did you mean {names}?",
+      "listedAs": "The label lists it as: {name}. We have no record of it yet, and we do not guess.",
+      "noRecord": "We have no record of it yet, and we do not guess.",
+      "notChecked": "{count, plural, one {# explanation is not checked yet. A person on our team still has to compare it with the source.} other {# explanations are not checked yet. A person on our team still has to compare them with the sources.}}"
+    },
+    "tags": {
+      "allergen": "Allergen",
+      "addedSugar": "Added sugar",
+      "additive": "Additive",
+      "ins": "INS {number}",
+      "check": "Please check",
+      "unknown": "Not enough information"
     }
   },
   "details": {
@@ -165,7 +201,10 @@
     "useSuggestion": "Yes, it is {name}",
     "changeText": "Change the text",
     "conflictTitle": "The name and the number do not match",
-    "conflictBody": "The name and the number belong to different ingredients: {names}. Compare them with the pack and correct the text."
+    "conflictBody": "The name and the number belong to different ingredients: {names}. Compare them with the pack and correct the text.",
+    "previous": "Previous",
+    "next": "Next",
+    "place": "{place, number} of {total, number}"
   },
   "allergenGroups": {
     "GLUTEN_CEREAL": "Cereals with gluten",
@@ -342,7 +381,8 @@
         "typeAnyway": "You can still type a name.",
         "submit": "Add and test",
         "pending": "Testing, up to {seconds, number} seconds",
-        "error": "Type the name of a model."
+        "error": "Type the name of a model.",
+        "first": "If no model reads photos yet, this one starts as soon as it passes the test."
       },
       "remove": {
         "title": "Remove this platform",
