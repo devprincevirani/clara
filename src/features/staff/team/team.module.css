@@ -1,0 +1,96 @@
+/* The team: one row for each person. The names are the largest thing here. */
+.list {
+  outline: none;
+}
+.list > li {
+  display: grid;
+  gap: 1rem 3vw;
+  padding: 1.5rem var(--spacing-gutter) 1.75rem;
+  border-top: 2px solid var(--color-ink);
+  /* What is said must not cover this person. */
+  scroll-margin-top: 8rem;
+}
+.list > li > * {
+  min-width: 0;
+}
+.list h2 {
+  font-size: clamp(2.125rem, 3.6vw, 3.5rem);
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+}
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+
+/* What happened last. It stays in view while the list moves below it. */
+.said {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  padding: 0.875rem var(--spacing-gutter);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.join {
+  display: grid;
+}
+.photo {
+  position: relative;
+  min-height: 34svh;
+}
+.words {
+  padding: clamp(2.5rem, 9vh, 6rem) var(--spacing-gutter);
+}
+.words h2 {
+  font-size: clamp(2.25rem, 4vw, 3.875rem);
+  line-height: 0.96;
+}
+.words p {
+  max-width: 36rem;
+  margin-top: 1.125rem;
+  color: var(--color-ink-soft);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .buttons {
+    display: flex;
+  }
+}
+@media (min-width: 52rem) {
+  .join {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .words {
+    padding-left: 5vw;
+  }
+}
+@media (min-width: 64rem) {
+  .list > li {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 0.9fr) 21rem;
+    align-items: center;
+    padding-block: 1.75rem;
+  }
+  .facts {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+  }
+}

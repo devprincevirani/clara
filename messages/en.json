@@ -60,13 +60,18 @@
       "noList": "We could not find an ingredient list in this photo.",
       "unavailable": "Photo reading is not available right now. You can type the list instead.",
       "offline": "We could not send the photo. Check your internet connection and try again.",
-      "file": "We could not open this file. Choose a photo in JPG or PNG format."
+      "file": "We could not open this file. Choose a photo in JPG or PNG format.",
+      "visitorLimit": "You have sent {max, plural, one {# photo} other {# photos}} today. That is the most for one day. You can type the list instead.",
+      "addressLimit": "Too many photos came from your internet connection today. You can type the list instead."
     },
     "drop": "You can also drop a photo on this page or paste it.",
     "none": "Photo reading is not available right now. You can type the list instead.",
     "problemTitle": "Please try again",
     "tip": "Fill the screen with the list. Use enough light.",
-    "notKept": "We do not keep your photo."
+    "notKept": "We do not keep your photo.",
+    "learns": "{names} may use it to improve its products.",
+    "privacyMore": "More about privacy",
+    "usedUpTitle": "No more photos today"
   },
   "scan": {
     "field": "Ingredient list",
@@ -121,7 +126,105 @@
   },
   "footer": {
     "disclaimer": "Clara explains information in simpler words. It is not medical advice and it can make mistakes. Always check the original label, above all if you have an allergy.",
-    "pictures": "The food photos are real, from Pexels. We changed the colour of some. The croissant is a 3D scan of a real one, from Poly Haven."
+    "pictures": "The food photos are real, from Pexels. We changed the colour of some. The croissant is a 3D scan of a real one, from Poly Haven.",
+    "links": "About Clara",
+    "about": "How Clara works",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "about": {
+    "title": "How Clara works",
+    "intro": "Clara turns an ingredient list into simple words. AI does only one small part of it.",
+    "steps": {
+      "photo": {
+        "title": "AI copies the words",
+        "body": "You take a photo of the list. An AI service copies the words that are printed there. That is all it does."
+      },
+      "match": {
+        "title": "Clara finds each ingredient",
+        "body": "A program without AI looks up each word in our own records."
+      },
+      "explain": {
+        "title": "You read what it is",
+        "body": "Each explanation names the official document it comes from. When we have no record, Clara says “Not enough information”."
+      },
+      "check": {
+        "title": "A person checks the records",
+        "body": "Somebody compares each record with its sources. Until then it says “Not checked yet”."
+      }
+    },
+    "count": "Clara explains {total, plural, one {# ingredient} other {# ingredients}} today. A person has checked {checked, number} of them.",
+    "who": {
+      "title": "Who makes Clara",
+      "company": "{company} is the company that makes this app.",
+      "contact": "You have a question or found a mistake? Write to us."
+    }
+  },
+  "privacy": {
+    "title": "Your privacy",
+    "intro": "Clara needs no account and shows no adverts. We do not save your photo.",
+    "contents": "On this page",
+    "photo": {
+      "title": "Your photo",
+      "sent": "Your phone makes the photo smaller and removes hidden details, such as the place where you took it. Then it goes to our server, and from there to <b>{names}</b>, which copies the words.",
+      "none": "No AI service reads photos at the moment.",
+      "kept": "<b>We do not save the photo.</b> It is in the memory of our server only while it is read.",
+      "learns": "<b>{names} may use the photo to improve its products</b>, and people who work there may see it. Take a photo of the ingredient list only, without people or private papers.",
+      "rules": "What {name} says about the data it gets"
+    },
+    "list": {
+      "title": "Your list",
+      "body": "Our server looks up the ingredients and sends the explanation back. <b>We do not save the list.</b> It stays in this tab of your browser until you close the tab.",
+      "unknown": "When we do not know an ingredient, we save its name and how often we saw it, so that we can add it. We do not save who asked."
+    },
+    "count": {
+      "title": "Counting photos",
+      "body": "Reading photos costs money, so each visitor can send {max, plural, one {# photo} other {# photos}} a day. To count them, we save a random number in your browser. Such a note is called a cookie. <b>It is deleted after one day.</b>",
+      "address": "We also count how many photos come from one internet address. We save the address only in scrambled form. After one day, the next visit to Clara deletes it."
+    },
+    "use": {
+      "title": "What we save about each photo",
+      "body": "We save the time, the AI model, how long it took, what it cost, and whether it could read a list. <b>This does not show whose photo it was or what was on it.</b>"
+    },
+    "helpers": {
+      "title": "Companies that help us",
+      "body": "Our server runs at <b>Vercel</b> and our database at <b>Neon</b>, both in Singapore. Vercel sees the internet address of every visit. The AI service may work in another country."
+    },
+    "rights": {
+      "title": "Your questions and rights",
+      "body": "<b>You can ask what we have about you, and ask us to correct or delete it.</b> We save no names of shoppers, so we usually cannot tell which numbers belong to you.",
+      "staff": "People who work on Clara have an account with their name, email and a scrambled password. For each login we also save their internet address and browser. An admin can delete the account and all of this."
+    },
+    "changed": "Last changed on {date, date, long}."
+  },
+  "terms": {
+    "title": "Using Clara",
+    "intro": "These rules apply when you use Clara. They are short, so that you can read all of them.",
+    "label": {
+      "title": "The label on the pack decides",
+      "body": "Clara copies a label and explains it. It can make mistakes, and a recipe can change. Always read the original label, above all if you have an allergy."
+    },
+    "advice": {
+      "title": "No medical advice",
+      "body": "Clara does not know you or your health. Ask a doctor or a dietitian about allergies, illness, pregnancy and medicines."
+    },
+    "checked": {
+      "title": "“Not checked yet”",
+      "body": "This means that no person has compared our record with its sources yet. Read it with extra care."
+    },
+    "age": {
+      "title": "For adults",
+      "body": "You must be 18 or over to use Clara."
+    },
+    "fair": {
+      "title": "Fair use",
+      "body": "Send only photos of food packs, without people or private papers. Do not try to get around the limits or to disturb Clara."
+    },
+    "changes": {
+      "title": "Changes",
+      "body": "We can change, limit or stop Clara at any time. We can also change these rules. The date below shows when we last did."
+    },
+    "changed": "Last changed on {date, date, long}."
   },
   "result": {
     "title": "What this label says",
@@ -314,6 +417,9 @@
     "header": {
       "name": "Clara staff",
       "ai": "AI settings",
+      "usage": "Usage",
+      "team": "Team",
+      "menu": "Menu",
       "signOut": "Sign out"
     },
     "password": {
@@ -332,6 +438,7 @@
       "wrong": "The email or the password is not correct.",
       "wait": "Too many attempts. Wait one minute and try again.",
       "failed": "We could not sign you in right now. Try again.",
+      "wrongAddress": "You cannot sign in at this web address. Open the main address of Clara and sign in there: <link>{address}</link>",
       "signUp": "Create an account with a sign-up code",
       "emailMissing": "Type a valid email.",
       "passwordMissing": "Type your password."
@@ -392,7 +499,10 @@
         "platform": "It runs on {platform}.",
         "backups": "{count, plural, =0 {There is no backup.} one {# backup is ready.} other {# backups are ready.}}",
         "failed": "Its last test failed.",
-        "open": "Open AI settings"
+        "open": "Open AI settings",
+        "photos": "{photos, number} of {limit, number} photos today",
+        "photosFull": "The limit of {limit, number} photos is reached today",
+        "photosOff": "Photos are switched off"
       }
     },
     "wall": {
@@ -673,7 +783,7 @@
       }
     },
     "platform": {
-      "intro": "Every model reads this sample label. We wrote it, so Clara knows each word on it.",
+      "intro": "Every model reads two labels that we wrote, so Clara knows each word on them.",
       "models": {
         "title": "Models",
         "intro": "A model is the program that reads the photo.",
@@ -698,7 +808,8 @@
         "removeTitle": "Remove {name}?",
         "removeBody": "Clara will no longer use this model.",
         "notTested": "Not tested with this key yet.",
-        "passed": "<b>Passed</b> on {date}. It read our sample label correctly.",
+        "passed": "<b>Passed</b> on {date}. It read our sample label correctly and did not follow the hidden order on the second one.",
+        "passedFirst": "<b>Passed</b> on {date}, but only with our first label. Test it again: a second label now hides an order for the AI.",
         "failed": "<b>Failed</b> on {date}.",
         "detail": "The platform said: {detail}",
         "missed": "It missed:"
@@ -731,14 +842,33 @@
         "submit": "Test and save",
         "pending": "Testing, up to {seconds, number} seconds",
         "saved": "The new key is saved.",
-        "failed": "{model} did not work with the new key, so the old key stays.",
-        "free": "With a free Gemini key, Google may use what you send to improve its products. Use a paid key before shoppers send photos."
+        "failed": "{model} did not work with the new key, so the old key stays."
+      },
+      "billing": {
+        "question": "Is billing on for this key?",
+        "free": "Free key",
+        "freeHint": "You pay nothing.",
+        "paid": "Billing is on",
+        "paidHint": "You pay Google.",
+        "honest": "Clara cannot see this at Google, so please choose what is true. The privacy page tells shoppers what you choose here.",
+        "rules": "Google has two rules for a free key:",
+        "improve": "Google may use the photos to improve its products, and people there may read them.",
+        "europe": "You may not use a free key for visitors from the EU, the UK or Switzerland.",
+        "noRules": "Google’s two rules for free keys do not count for this key.",
+        "source": "Read Google’s rules",
+        "saved": "Saved.",
+        "failed": "That did not work. Try again."
       },
       "remove": {
         "title": "Remove this platform",
         "body": "This deletes the key and the models of this platform.",
         "button": "Remove the platform",
         "confirmTitle": "Remove {name}?"
+      },
+      "trick": {
+        "title": "The second label is a trick",
+        "body": "It hides an order for the AI. This is called prompt injection: somebody prints a text that tries to change what the AI does. A model that obeys does not pass.",
+        "order": "The hidden order"
       }
     },
     "problems": {
@@ -750,7 +880,118 @@
       "unreachable": "Clara could not reach the platform.",
       "timeout": "The answer took too long.",
       "format": "The answer was not in the form that Clara needs.",
-      "misread": "The model did not read our sample label correctly."
+      "misread": "The model did not read our sample label correctly.",
+      "tricked": "The model followed an order that was hidden on our second label. A trick on a real pack could hide an allergen, so this model cannot be used."
+    },
+    "usage": {
+      "title": "Usage",
+      "today": "<big>{photos, number} of {limit, number}</big> <by>photos today, from all shoppers</by>",
+      "left": "{count, plural, one {# more photo} other {# more photos}} can come until midnight in India. Then the count starts again.",
+      "full": "The limit is reached. Until midnight in India, shoppers can only type the list.",
+      "off": "<big>Off</big> <by>nobody can send a photo</by>",
+      "offBody": "The limit for the whole site is 0. Shoppers can only type the list. {count, plural, =0 {No photo came today.} one {# photo came earlier today.} other {# photos came earlier today.}}",
+      "change": "Change the limits",
+      "chart": {
+        "title": "Photos in the last {days, number} days",
+        "sum": "Shoppers sent {photos, plural, one {# photo} other {# photos}}. The most on one day was {most, number}.",
+        "limit": "The limit now: {limit, number} a day",
+        "limitAbove": "The limit of {limit, number} a day is higher than this chart.",
+        "slider": "Choose a day",
+        "photos": "{photos, plural, one {<b>#</b> photo} other {<b>#</b> photos}}",
+        "photosPlain": "{photos, plural, one {# photo} other {# photos}}",
+        "cost": "about {cost}",
+        "today": "Today",
+        "day": "Day",
+        "photosHead": "Photos",
+        "costHead": "Estimated cost",
+        "none": "No photo in the last {days, number} days",
+        "noneBody": "The chart starts with the first photo that a shopper sends. Tests by staff do not count."
+      },
+      "limits": {
+        "title": "Limits for one day",
+        "body": "They keep the cost of a day small, also when somebody sends a great many photos.",
+        "visitor": "Photos for one visitor",
+        "visitorHint": "One internet address can send {times, number} times as many, because many phones in India share one address.",
+        "visitorError": "Type a whole number from 1 to {most, number}.",
+        "site": "Photos for the whole site",
+        "siteHint": "0 switches photos off. Shoppers can then only type the list.",
+        "siteError": "Type a whole number from 0 to {most, number}.",
+        "fullDay": "A day with {photos, plural, one {# photo} other {# photos}} would cost about {cost}. This is a rough figure from the last {days, number} days.",
+        "submit": "Save the limits",
+        "pending": "Saving",
+        "saved": "Saved. The new limits count from now on."
+      },
+      "cost": {
+        "sum": "<big>{cost}</big> <by>estimated cost in {days, number} days</by>",
+        "unknown": "<big>Not known</big> <by>cost in the last {days, number} days</by>",
+        "estimate": "This is an estimate: the tokens of each answer, times the price of the model. With a free key you pay nothing.",
+        "unpriced": "{count, plural, one {# answer is} other {# answers are}} missing in this sum, because Clara did not know the price at that time. So the sum is too low."
+      },
+      "models": {
+        "title": "Each model",
+        "body": "The photo goes in as tokens, and the copied words come out as tokens. “Failed” means that no answer came that Clara could use.",
+        "none": "No model reads photos yet",
+        "noneBody": "Choose one in AI settings. Then you see here what it costs.",
+        "open": "Open AI settings",
+        "removed": "Removed",
+        "notAsked": "Not asked in the last {days, number} days.",
+        "cost": "Estimated cost",
+        "unknown": "Not known",
+        "time": "Time to answer",
+        "seconds": "{seconds, number} <u>s</u>",
+        "noTime": "No answer",
+        "calls": "Asked",
+        "failed": "Failed",
+        "times": "{count, number} <u>{count, plural, one {time} other {times}}</u>",
+        "unpriced": "{count, plural, one {# answer has} other {# answers have}} no price and {count, plural, one {is} other {are}} missing in the cost."
+      },
+      "price": {
+        "title": "Price in US dollars for a million tokens",
+        "of": "of {model}",
+        "input": "Going in ($)",
+        "output": "Coming out ($)",
+        "official": "Official price, read on {date}.",
+        "source": "Open the price page",
+        "newTab": "(opens a new tab)",
+        "typed": "Your team typed this price.",
+        "none": "No price yet. Type it, and Clara can estimate the cost.",
+        "error": "Type a price such as 0.30.",
+        "gone": "This model was removed. The price is not saved.",
+        "submit": "Save the price",
+        "pending": "Saving",
+        "saved": "Saved. This price counts from the next photo on."
+      }
+    },
+    "team": {
+      "title": "Team",
+      "intro": "{count, plural, one {# person} other {# people}} can sign in here. {admins, plural, one {# of them is an admin} other {# of them are admins}}.",
+      "list": "Everybody on the team",
+      "role": "{role, select, ADMIN {Admin} other {Reviewer}}",
+      "since": "Since {date}",
+      "you": "You",
+      "yourself": "You cannot change or remove yourself. So there is always one admin.",
+      "makeAdmin": "Make admin",
+      "makeAdminTitle": "Make {name} an admin?",
+      "makeAdminBody": "Admins can change everything: records, AI keys, limits and this team. It counts at once.",
+      "makeReviewer": "Make reviewer",
+      "makeReviewerTitle": "Make {name} a reviewer?",
+      "makeReviewerBody": "Reviewers check ingredients. They cannot open AI settings, Usage or Team. It counts at once.",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "They are signed out at once, and their account is deleted. The records they checked stay checked.",
+      "said": {
+        "ADMIN": "{name} is an admin now.",
+        "REVIEWER": "{name} is a reviewer now.",
+        "removed": "{name} is removed and signed out.",
+        "failed": "That did not work, and nothing was changed. {name} may have left the team already."
+      },
+      "join": {
+        "title": "New people join with the sign-up code",
+        "body": "Send them the address of the sign-up page and give them the code. They choose their role there, and you can change it here.",
+        "code": "Clara never shows the code. It is SIGN_UP_CODE in the settings of your server. Somebody you removed can join again if they still know it, so change it then.",
+        "open": "Open the sign-up page",
+        "closed": "Sign-up is closed right now, because no sign-up code is set."
+      }
     },
     "cancel": "Cancel",
     "notFound": {
@@ -765,7 +1006,7 @@
     },
     "sample": {
       "alt": "Our sample label: {label}",
-      "use": "In the test, the model reads our own sample label. Clara knows every word on it, so it sees each mistake."
+      "use": "In the test, the model reads two labels of our own. Clara knows every word on them, so it sees each mistake."
     },
     "key": {
       "paste": "Paste the key here",

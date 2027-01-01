@@ -239,6 +239,9 @@ model AiPlatform {
   encryptedKey String
   /// The only part of the key that is ever shown.
   keyLast4     String
+  /// False until an admin says that the key is paid. Only Google makes a
+  /// difference: see learnsFromPhotos in src/features/ai/photo-companies.ts.
+  billingOn    Boolean        @default(false)
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
@@ -254,6 +257,8 @@ model AiModel {
   /// The last test. All empty until the first one.
   testedAt     DateTime?
   testPassed   Boolean?
+  /// False for a test from the time when there was no label with a hidden order.
+  testedTrick  Boolean   @default(false)
   /// Why it failed. The values are in src/features/ai/problem.ts.
   testProblem  String?
   /// What the platform answered, without the key.
@@ -261,6 +266,11 @@ model AiModel {
   testMs       Int?
   inputTokens  Int?
   outputTokens Int?
+
+  /// US dollars for a million tokens, as the admin typed them. Empty: the price
+  /// in src/config/model-prices.ts counts, if there is one.
+  inputPrice  Float?
+  outputPrice Float?
 
   createdAt DateTime @default(now())
 
@@ -284,7 +294,47 @@ model AiRoute {
   @@index([modelId])
 }
 
-/// Counts tries, for example of the sign-up code, to stop endless guessing.
+enum ReadingResult {
+  READ
+  UNREADABLE
+  NO_LIST
+  /// The model gave no answer that we can use.
+  FAILED
+  /// The shopper left before the answer came.
+  CANCELLED
+}
+
+/// One call of a model with a shopper's photo, for the usage page. Holds no
+/// photo, no text from the label and nothing about the shopper.
+model PhotoReading {
+  id           String        @id @default(uuid(7))
+  createdAt    DateTime      @default(now())
+  /// Names, not links: the numbers stay when a model is removed.
+  platform     String
+  modelId      String
+  /// 1 is the main model, 2 the first backup that was asked for this photo.
+  attempt      Int
+  result       ReadingResult
+  ms           Int
+  inputTokens  Int?
+  outputTokens Int?
+  /// US dollars, with the price of that moment. Empty when it is not known.
+  cost         Float?
+
+  @@index([createdAt])
+}
+
+/// What an admin sets on screen. One row, or none: then the numbers in
+/// src/config/limits.ts count.
+model AppSettings {
+  id               Int @id @default(1)
+  /// Photos a day for one shopper, and for the whole site.
+  photosPerVisitor Int
+  photosPerDay     Int
+}
+
+/// Counts tries, for example of the sign-up code, to stop endless guessing, and
+/// the photos of a day.
 model AttemptCount {
   key       String   @id
   count     Int

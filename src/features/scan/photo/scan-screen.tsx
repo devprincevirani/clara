@@ -23,6 +23,8 @@ export type ScanState = {
   /** Null until the browser has made the photo smaller. */
   photo: ScanPhoto | null;
   problem: Exclude<SendResult["status"], "read"> | "file" | null;
+  /** The photos that one shopper may send in a day, when they are used up. */
+  max?: number;
 };
 
 type ScanScreenProps = {
@@ -127,7 +129,9 @@ function Space({ children }: { children: ReactNode }) {
 export function ScanScreen({ state, onPhoto, onClose, onType }: ScanScreenProps) {
   const t = useTranslations("photo");
   const common = useTranslations("common");
-  const { left, problem } = state;
+  const { left, problem, max = 0 } = state;
+  /** Another photo does not help today, but typing does. */
+  const usedUp = problem === "visitorLimit" || problem === "addressLimit";
   const heading = useRef<HTMLHeadingElement>(null);
   /** Closed by the shopper: the keyboard goes back to the button it came from. */
   const opener = useRef<Element | null>(null);
@@ -164,17 +168,21 @@ export function ScanScreen({ state, onPhoto, onClose, onType }: ScanScreenProps)
           </div>
           <div className={styles.words}>
             <Dialog.Title ref={heading} tabIndex={-1} className={styles.title}>
-              {t(problem ? "problemTitle" : "reading")}
+              {t(usedUp ? "usedUpTitle" : problem ? "problemTitle" : "reading")}
             </Dialog.Title>
             {problem ? (
               <>
                 <p role="alert" className={styles.problem}>
                   <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
-                  {t(`problems.${problem}`)}
+                  {t(`problems.${problem}`, { max })}
                 </p>
                 <div className={styles.ways}>
-                  <PhotoButtons onPhoto={onPhoto} />
-                  <Button variant="secondary" size="large" onClick={onType}>
+                  {usedUp ? null : <PhotoButtons onPhoto={onPhoto} />}
+                  <Button
+                    variant={usedUp ? "primary" : "secondary"}
+                    size="large"
+                    onClick={onType}
+                  >
                     {t("type")}
                   </Button>
                 </div>

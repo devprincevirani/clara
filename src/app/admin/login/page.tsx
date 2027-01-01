@@ -37,7 +37,7 @@ export default async function LoginPage() {
           <div className={styles.loginSide}>
             <h1 className={styles.title}>{t("title")}</h1>
             <p className="mb-9 mt-4 text-[1.1875rem] text-ink-soft">{t("body")}</p>
-            <LoginForm />
+            <LoginForm mainAddress={env.APP_URL} />
             {env.SIGN_UP_CODE ? (
               <p className="mt-5">
                 <Link

@@ -37,10 +37,10 @@ export async function addPlatform(
   const t = await getTranslations("staff.newPlatform.errors");
 
   const text = (field: string) => String(form.get(field) ?? "").trim();
-  const values = { name: text("name"), address: text("address") };
+  const values = { name: text("platform-name"), address: text("base-url") };
   const kind = z.enum(AiPlatformKind).safeParse(form.get("kind"));
   const name = z.string().min(1).max(60).safeParse(values.name);
-  const key = apiKey.safeParse(form.get("key"));
+  const key = apiKey.safeParse(form.get("api-key"));
   const needsAddress = kind.data === "OPENAI_COMPATIBLE";
   const baseUrl = needsAddress ? readPublicUrl(values.address) : null;
 
@@ -71,6 +71,12 @@ export async function addPlatform(
   redirect(site.links.aiPlatform(platformId));
 }
 
+export async function setBilling(platformId: string, billingOn: boolean) {
+  await requireAdmin();
+  await repository.setBilling(db, id.parse(platformId), z.boolean().parse(billingOn));
+  refresh();
+}
+
 export async function removePlatform(platformId: string) {
   await requireAdmin();
   await repository.removePlatform(db, id.parse(platformId));
@@ -87,7 +93,7 @@ export async function changeKey(
   await requireAdmin();
   const t = await getTranslations("staff");
 
-  const key = apiKey.safeParse(form.get("key"));
+  const key = apiKey.safeParse(form.get("api-key"));
   if (!key.success) return { error: t("newPlatform.errors.key") };
 
   const failure = await replaceKey(

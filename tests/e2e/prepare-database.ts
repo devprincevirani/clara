@@ -15,6 +15,8 @@ await db.unknownIngredient.deleteMany();
 await db.aiPlatform.deleteMany();
 await db.rateLimit.deleteMany();
 await db.attemptCount.deleteMany();
+await db.appSettings.deleteMany();
+await db.photoReading.deleteMany();
 await db.user.deleteMany();
 await importRecords(db, loadSeedRecords());
 await saveStaff(db, admin);

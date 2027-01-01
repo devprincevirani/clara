@@ -18,6 +18,12 @@ export const auth = betterAuth({
   appName: site.name,
   baseURL: env.APP_URL,
   secret: env.AUTH_SECRET,
+  // Vercel gives every version an address of its own. A page may sign in at the
+  // address it came from. A page of another site still may not.
+  trustedOrigins: (request) => {
+    const host = request?.headers.get("host");
+    return host ? [`${new URL(env.APP_URL).protocol}//${host}`] : [];
+  },
   database: prismaAdapter(db, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,

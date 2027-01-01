@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, expectNoSidewaysScroll, explain } from "./helpers";
+import { expectAccessible, expectNoSidewaysScroll } from "./helpers";
+import { sendUnknown } from "./send-unknown";
 import { admin, reviewer, signUpCode } from "./staff-accounts";
 
 /** Attempts are counted for each address, so every test gets its own. */
@@ -151,7 +152,7 @@ test("guessing passwords is stopped", async ({ page }) => {
 
 test("the start page shows every record and who reads photos", async ({ page }) => {
   // So there is at least one word that Clara does not know.
-  await explain(page, `Salt, Testword ${randomLetters()}`);
+  await sendUnknown(page, `Testword ${randomLetters()}`);
   await signIn(page, admin);
   await page.goto("/admin");
   await expect(page.getByText(/^\d+ of \d+ ingredients checked by a person$/)).toBeVisible();
@@ -197,7 +198,7 @@ test("the start page shows every record and who reads photos", async ({ page }) 
 
 test("every part of the start page leads to its work", async ({ page }) => {
   const word = `Testword ${randomLetters()}`;
-  await explain(page, `Salt, ${word}`);
+  await sendUnknown(page, word);
   await signIn(page, reviewer);
   await page.goto("/admin");
 
@@ -291,7 +292,7 @@ test("an admin adds, tests, uses and removes a platform", async ({ page }) => {
 
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(page.getByText(`Key ending in ${key.slice(-4)}`)).toBeVisible();
-  await expect(page.getByText("2 models found.")).toBeVisible();
+  await expect(page.getByText("3 models found.")).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: /^Test$/ })).toHaveAttribute("aria-current", "step");
   await expect(page).toHaveTitle(new RegExp(name));
   await expectAccessible(page);
@@ -304,6 +305,13 @@ test("an admin adds, tests, uses and removes a platform", async ({ page }) => {
   await expect(card("reads-badly")).toContainText("Failed on");
   await expect(card("reads-badly")).toContainText("It missed: INS 322");
   await expect(card("reads-badly").getByRole("button", { name: "Use for photos" })).toHaveCount(0);
+
+  // The same for a model that obeys the order on our second label.
+  await page.getByLabel("Model name").fill("obeys-orders");
+  await page.getByRole("button", { name: "Add and test" }).click();
+  await expect(card("obeys-orders")).toContainText("followed an order that was hidden");
+  await expect(card("obeys-orders")).toContainText("It missed: Milk solids");
+  await expect(card("obeys-orders").getByRole("button", { name: "Use for photos" })).toHaveCount(0);
 
   await page.getByLabel("Model name").fill("broken");
   await page.getByRole("button", { name: "Add and test" }).click();

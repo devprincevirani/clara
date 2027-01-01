@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { connection } from "next/server";
-import { photoReaderNames } from "@/features/ai/photo-readers";
+import { openPhotoCompanies } from "@/features/scan/open-photo-companies";
 import { ResultView } from "@/features/scan/result/result-view";
 
 export async function generateMetadata({
@@ -22,5 +22,5 @@ export default async function ResultPage({
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   await connection();
-  return <ResultView readers={await photoReaderNames()} />;
+  return <ResultView readers={await openPhotoCompanies()} />;
 }

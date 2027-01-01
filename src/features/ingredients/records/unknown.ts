@@ -22,7 +22,10 @@ export type UnknownWord = Awaited<ReturnType<typeof listUnknown>>[number];
  * and a word whose record is gone comes back. Words that a person called "not
  * an ingredient" stay away.
  */
-export async function refreshUnknown(tx: Database | Transaction) {
+export async function refreshUnknown(tx: Transaction) {
+  // One at a time, until the change is saved. Otherwise a word that somebody
+  // answers at this moment looks unanswered here, and would come back.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('unknown words'))`;
   const index = await loadIngredientIndex(tx);
   const words = await tx.unknownIngredient.findMany({
     where: { status: { not: "IGNORED" } },

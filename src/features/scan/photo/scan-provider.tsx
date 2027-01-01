@@ -85,7 +85,8 @@ export function ScanProvider({ children }: { children: ReactNode }) {
       // Cancelled: the screen has already moved on.
       if (controller.signal.aborted) return;
       if (answer.status !== "read") {
-        setState({ left: null, photo, problem: answer.status });
+        const max = answer.status === "visitorLimit" ? answer.max : undefined;
+        setState({ left: null, photo, problem: answer.status, max });
         return;
       }
 

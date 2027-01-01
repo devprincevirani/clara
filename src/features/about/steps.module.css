@@ -1,0 +1,111 @@
+/* On a phone: the words, and below them a picture from edge to edge. */
+.words {
+  padding: 3.5rem var(--spacing-gutter) 1.75rem;
+}
+.picture {
+  position: relative;
+  height: clamp(24rem, 104vw, 38rem);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+/* Words need less room than a photo. */
+.picture:has(.count) {
+  height: auto;
+}
+.pack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+}
+
+/* What Clara finds for the first ingredients of the label. */
+.foods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 3px;
+  height: 100%;
+}
+.foods li {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.name {
+  position: absolute;
+  inset: auto 0 0;
+  /* The same left edge as the words on a tile without a photo. */
+  padding: 2.5rem 7cqw 0.75rem;
+  background: linear-gradient(to top, rgb(12 14 20 / 0.94), rgb(12 14 20 / 0.72) 45%, transparent);
+  color: #fff;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* A record: the words lie over the lower part of its photo. */
+.record {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 0.625rem;
+  padding: 9rem var(--spacing-gutter) 1.5rem;
+  background: linear-gradient(
+    to top,
+    rgb(12 14 20 / 0.96) 0,
+    rgb(12 14 20 / 0.86) calc(100% - 9rem),
+    rgb(12 14 20 / 0) 100%
+  );
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.4;
+}
+.recordName {
+  font-size: clamp(2.375rem, 4.6vw, 4.25rem);
+  line-height: 0.92;
+}
+.recordName span {
+  color: var(--color-ink-soft);
+  font-size: 0.55em;
+}
+
+/* The honest number, as large as a photo. */
+.count {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 3.5rem var(--spacing-gutter);
+  background: #dcdfe5;
+  color: var(--color-tag-ink);
+  font-size: clamp(2.5rem, 5.4vw, 5.5rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.018em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* On a wide screen the pictures make one strip on the right. */
+@media (min-width: 64rem) {
+  .step {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .step + .step {
+    margin-top: 3px;
+  }
+  .picture,
+  .picture:has(.count) {
+    height: clamp(34rem, 84svh, 52rem);
+  }
+  .words {
+    padding-block: 2rem;
+  }
+  .record,
+  .count {
+    padding-inline: clamp(1.5rem, 3.5vw, 4rem);
+  }
+}

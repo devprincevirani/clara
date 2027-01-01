@@ -9,7 +9,7 @@ import { useReady } from "@/lib/use-ready";
 import { looksLikeEmail } from "./looks-like-email";
 import { PasswordInput } from "./password-input";
 
-type Problem = "email" | "password" | "wrong" | "wait" | "failed";
+type Problem = "email" | "password" | "wrong" | "wait" | "wrongAddress" | "failed";
 
 async function signIn(email: string, password: string): Promise<Problem | null> {
   try {
@@ -19,14 +19,17 @@ async function signIn(email: string, password: string): Promise<Problem | null> 
       body: JSON.stringify({ email, password }),
     });
     if (response.ok) return null;
+    if (response.status === 401) return "wrong";
     if (response.status === 429) return "wait";
-    return response.status < 500 ? "wrong" : "failed";
+    // The server only takes a login from the address that it knows.
+    return response.status === 403 ? "wrongAddress" : "failed";
   } catch {
     return "failed";
   }
 }
 
-export function LoginForm() {
+/** "mainAddress" is where signing in always works. */
+export function LoginForm({ mainAddress }: { mainAddress: string }) {
   const t = useTranslations("staff.login");
   const ready = useReady();
   const [pending, setPending] = useState(false);
@@ -91,6 +94,23 @@ export function LoginForm() {
         {problem === "wait" || problem === "failed" ? (
           <div className="mb-4">
             <ErrorText>{t(problem)}</ErrorText>
+          </div>
+        ) : null}
+        {problem === "wrongAddress" ? (
+          <div className="mb-4">
+            <ErrorText>
+              {t.rich("wrongAddress", {
+                address: new URL(mainAddress).host,
+                link: (address) => (
+                  <a
+                    href={new URL(site.links.staffLogin, mainAddress).href}
+                    className="flex min-h-touch w-fit items-center font-bold underline underline-offset-4 wrap-anywhere"
+                  >
+                    {address}
+                  </a>
+                ),
+              })}
+            </ErrorText>
           </div>
         ) : null}
         <Button

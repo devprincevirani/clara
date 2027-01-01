@@ -16,6 +16,20 @@ type KeyFieldProps = {
   error?: string | null;
 };
 
+/**
+ * Browsers ignore "off" on a password field. They then fill in the password of
+ * the admin, and the email in the field before it. A code that is used once has
+ * no saved value. "new-password" also stops it, but Safari then offers a
+ * password of its own. The others are for programs that keep passwords.
+ */
+const notALogin = {
+  autoComplete: "one-time-code",
+  "data-1p-ignore": true,
+  "data-bwignore": true,
+  "data-lpignore": "true",
+  "data-form-type": "other",
+};
+
 /** The same rule as on the server, which decides. */
 const looksWhole = (key: string) => /^[\x21-\x7e]{8,500}$/.test(key);
 
@@ -62,7 +76,7 @@ export function KeyField({ label, hint, beside, answer, error }: KeyFieldProps) 
 
   return (
     <Field
-      name="key"
+      name="api-key"
       label={label}
       beside={beside}
       hint={hint}
@@ -74,7 +88,7 @@ export function KeyField({ label, hint, beside, answer, error }: KeyFieldProps) 
             {...props}
             ref={input}
             type="password"
-            autoComplete="off"
+            {...notALogin}
             autoCapitalize="none"
             spellCheck={false}
             placeholder={t("paste")}

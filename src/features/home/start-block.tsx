@@ -1,19 +1,20 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import type { PhotoCompany } from "@/features/ai/photo-companies";
 import { cn } from "@/lib/cn";
 import { useReady } from "@/lib/use-ready";
 import { LabelForm } from "../scan/label-form";
 import { PhotoButtons } from "../scan/photo/photo-buttons";
+import { PhotoPrivacy } from "../scan/photo/photo-privacy";
 import { useScan } from "../scan/photo/scan-provider";
 import { usePhotoDrop } from "../scan/photo/use-photo-drop";
 import styles from "./home.module.css";
 
 /** "readers" are the companies that may get the photo. Empty: only typing. */
-export function StartBlock({ readers }: { readers: string[] }) {
+export function StartBlock({ readers }: { readers: PhotoCompany[] }) {
   const t = useTranslations("photo");
-  const format = useFormatter();
   const ready = useReady();
   const { read, typing, setTyping } = useScan();
   const holding = usePhotoDrop(read);
@@ -47,9 +48,7 @@ export function StartBlock({ readers }: { readers: string[] }) {
       <div className={styles.notes}>
         <p className="hidden pointer-coarse:block">{t("tip")}</p>
         <p className="hidden pointer-fine:block">{t("drop")}</p>
-        <p>
-          {t("privacy", { names: format.list(readers, { type: "disjunction" }) })}
-        </p>
+        <PhotoPrivacy readers={readers} />
       </div>
       {typing ? (
         <div data-typing className={styles.paper}>

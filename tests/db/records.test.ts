@@ -288,6 +288,22 @@ describe("words Clara did not know", () => {
     expect((await load("sugar")).names).toContain("Crystal sugar");
   });
 
+  it("stay answered when many people answer at the same moment", async () => {
+    // Letters only, because a number could be read as an additive.
+    const names = [..."abcdefghijkl"].map((letter) => `Testleaf ${letter.repeat(5)}`);
+    // Everybody gives a word to another record, so nobody waits for the others.
+    const answers: { slug: string; wordId: string }[] = [];
+    for (const [index, name] of names.entries()) {
+      answers.push({ slug: records[index]!.slug, wordId: (await word(name)).id });
+    }
+    for (let round = 0; round < 5; round++) {
+      await Promise.all(answers.map((answer) => addName(db, answer)));
+      expect(await waiting()).toEqual([]);
+      await Promise.all(answers.map((answer) => removeName(db, answer)));
+      expect(await waiting()).toEqual(names);
+    }
+  });
+
   it("are listed with the most seen one first", async () => {
     await word("Vanillin");
     await word("Rice bran");

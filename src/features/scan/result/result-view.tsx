@@ -5,6 +5,7 @@ import { useRef, useState, type ComponentProps } from "react";
 import { PageIntro } from "@/components/layout/page-intro";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
+import type { PhotoCompany } from "@/features/ai/photo-companies";
 import { Link } from "@/i18n/navigation";
 import { useLabelText } from "../label-store";
 import { useScan } from "../photo/scan-provider";
@@ -62,7 +63,7 @@ function LoadedResult({ text, ...props }: LoadedResultProps) {
 }
 
 /** "readers" are the companies that may get the next photo. */
-export function ResultView({ readers }: { readers: string[] }) {
+export function ResultView({ readers }: { readers: PhotoCompany[] }) {
   const t = useTranslations("result.none");
   const text = useLabelText();
   // Here, so that a corrected list opens in the same view.

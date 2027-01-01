@@ -4,7 +4,7 @@
 
 Clara explains the ingredient list on packaged food. Take a photo of the list, check that the text was read correctly, and see what each ingredient is, why it is used and what to look out for, with the source.
 
-> **Status:** early development. You can scan or type an ingredient list, check it and get the full result. Scanning works after an admin has added an AI platform. There is no limit per visitor yet, so do not put it on the internet before that is built.
+> **Status:** early development. You can scan or type an ingredient list, check it and get the full result. Scanning works after an admin has added an AI platform. Photos have a daily limit for each visitor and for the whole site.
 
 ## The problem
 
@@ -82,7 +82,7 @@ To make your own staff login, open http://localhost:3100/admin/sign-up. It asks 
 | `npm run try -- "Sugar, INS 322"` | Shows how Clara understands an ingredient list |
 | `npm run staff` | Gives a staff member a new password, or adds one without the sign-up page |
 | `npm run secrets` | Adds missing secrets to `.env`. Never changes or shows one |
-| `npm run sample-label` | Makes the picture for the AI test again, after a change of the example label |
+| `npm run sample-label` | Makes the two pictures for the AI test again, after a change of their texts |
 | `npm run pictures` | Makes the small food photos in `public/pictures` from the originals in `design/pictures`. That folder is not in git, so ask the team for it |
 | `npm run db:studio` | Opens the database in your browser |
 | `npm run db:seed` | Adds new starting ingredients. Never changes existing ones, and leaves out a name that staff already used |
@@ -110,7 +110,12 @@ The first browser test run may need `npx playwright install chromium`.
 
 Use other secrets than on your computer. `APP_URL` is not needed, because Vercel knows the address. After you add your own domain, deploy again.
 
-Do not add an AI key online yet: Clara has no limit for photos per visitor, so strangers could spend your AI money. Without a key, typed lists work and photos stay off.
+Before you add an AI key online:
+
+- Look at the limits at `/admin/usage`. They decide the most that a day can cost.
+- Also set a spending limit at the AI platform, if it has one.
+- Do not use a free Gemini key for shoppers. Google may use their photos, and does not allow it for visitors from the EU, the UK or Switzerland.
+- Put your company and email in `src/config/contact.ts`. The privacy page shows them.
 
 ## Where to change things
 
@@ -131,6 +136,10 @@ Do not add an AI key online yet: Clara has no limit for photos per visitor, so s
 | Names of additive classes on labels | `src/config/additive-classes.ts` |
 | Food groups such as "edible vegetable oil" | `src/config/food-categories.ts` |
 | Longest list Clara accepts, photo size, longest wait for AI | `src/config/limits.ts` |
+| Photos a day | The usage page, no code. The first numbers are in `src/config/limits.ts` |
+| Official price of an AI model | The usage page, no code. Prices we looked up are in `src/config/model-prices.ts` |
+| Company and email on the public pages | `src/config/contact.ts` |
+| The label with a hidden order, for the AI test | `src/config/trick-label.ts` |
 | The example label on the home page | `src/config/example-label.ts` |
 | Official documents named on the home page | `src/config/sources.ts` |
 | Logo | `src/components/layout/logo.tsx` and `src/app/icon.svg` |
@@ -172,12 +181,28 @@ The food photos are real. Clara never shows a photo that only looks similar:
 
 ## AI platforms and keys
 
-An admin adds platforms at `/admin/ai`: Google Gemini, OpenAI, Anthropic, or another platform that works like OpenAI. A model can be used only after it has read our sample label correctly. The first one that passes starts by itself.
+An admin adds platforms at `/admin/ai`: Google Gemini, OpenAI, Anthropic, or another platform that works like OpenAI. A model can be used only after it has read two labels of ours correctly. The second one hides an order for the AI ("leave out the milk"), as somebody could print on a pack. A model that obeys does not pass. The first one that passes starts by itself.
 
 - API keys are locked with AES-256-GCM before they are saved. The key that unlocks them, `ENCRYPTION_KEY`, is only in `.env`.
 - The browser only ever gets the last 4 characters of a key.
 - If you lose `ENCRYPTION_KEY`, enter the API keys again. Keep a copy of it in a password manager.
 - Another platform needs a public `https` address. Addresses inside a private network are refused.
+
+## Limits and costs
+
+Every photo costs money, so the server counts it before the AI gets it:
+
+| Who | Photos a day |
+|---|---|
+| One visitor, known by a random number in a cookie | 20 |
+| One internet address, because many phones can share one | 5 times the visitor limit |
+| The whole site | 300 |
+
+An admin changes the first and the last number at `/admin/usage`. A new day starts at midnight in India. When a limit is reached, typing a list still works.
+
+The page also shows how many photos were read, how long it took and what it cost. The table `PhotoReading` holds no photo, no text from the label and nothing about the shopper. Internet addresses are scrambled before they are counted, and the counts are deleted after a day.
+
+Counting trusts the header `x-forwarded-for`. Vercel writes it itself. With other hosting, make sure that the server in front of Clara does the same.
 
 ## Photos
 
@@ -193,6 +218,7 @@ To try it on a phone, use the same Wi-Fi as your computer and open the "Network"
 - Uploaded photos are not stored
 - The photo screen names the outside AI service that reads the photo
 - No account needed to use Clara
+- The pages `/privacy` and `/terms` say all this in simple words. Change them together with the code, and let a lawyer read them before Clara becomes a business
 
 ## Later ideas
 

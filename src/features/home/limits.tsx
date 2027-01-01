@@ -1,7 +1,6 @@
-import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/layout/container";
-import { officialSources } from "@/config/sources";
+import { Sources } from "./sources";
 
 const limits = ["scores", "guess", "photos"] as const;
 
@@ -28,27 +27,8 @@ export function Limits() {
             </div>
           ))}
         </dl>
-        <div className="mt-20 grid gap-x-[5vw] gap-y-6 lg:mt-28 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div>
-            <h2 className="text-heading">{t("sources.title")}</h2>
-            <p className="mt-4 max-w-xl text-xl text-ink-soft">{t("sources.intro")}</p>
-          </div>
-          <ul className="space-y-5">
-            {officialSources.map(({ publisher, title, url }) => (
-              <li key={url}>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-touch items-center gap-2 text-xl font-bold text-action underline underline-offset-4"
-                >
-                  {publisher}
-                  <ExternalLink aria-hidden className="size-5 shrink-0" />
-                </a>
-                <p className="text-ink-soft">{title}</p>
-              </li>
-            ))}
-          </ul>
+        <div className="mt-20 lg:mt-28">
+          <Sources withIntro />
         </div>
       </Container>
     </section>

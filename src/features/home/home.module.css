@@ -53,17 +53,10 @@
   right: -9vw;
   width: 80vw;
   height: 80%;
-  transition:
-    transform 600ms var(--ease-out-soft),
-    opacity 300ms;
 }
 
-/* The text box: a white label, in front of the croissant. */
+/* The text box: a white label. */
 .paper {
-  position: absolute;
-  top: 5rem;
-  right: var(--spacing-gutter);
-  width: min(38rem, 44vw);
   animation: paper-comes 450ms var(--ease-out-soft) both;
 }
 @keyframes paper-comes {
@@ -72,8 +65,50 @@
     transform: translateY(2.5rem) rotate(2deg);
   }
 }
-.hero:has([data-typing]) .food {
-  transform: translate(9%, 16%) scale(0.92);
+/* While somebody types: the words, the label and the croissant in a row. */
+@media (min-width: 64rem) {
+  .hero:has([data-typing]) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .start:has([data-typing]) {
+    display: grid;
+    grid-template-columns: max-content min(38rem, 36vw);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(1.5rem, 3.5vw, 4rem);
+    align-items: start;
+    padding-right: 0;
+  }
+  .start:has([data-typing]) .notes {
+    max-width: clamp(22rem, 30vw, 27rem);
+  }
+  .paper {
+    grid-area: 1 / 2 / span 3;
+    margin-top: 1rem;
+  }
+  .hero:has([data-typing]) .food {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: auto;
+    /* Its end goes over the edge of the screen, so that it stays large. */
+    margin-right: clamp(-16rem, -14vw, -8rem);
+    margin-left: clamp(1rem, 2vw, 2.5rem);
+    animation: food-steps-aside 600ms var(--ease-out-soft) both;
+  }
+  .hero:has([data-typing]) .example {
+    grid-column: 1 / -1;
+  }
+}
+/* Here is room for all of it. */
+@media (min-width: 110rem) {
+  .hero:has([data-typing]) .food {
+    margin-right: 0;
+  }
+}
+@keyframes food-steps-aside {
+  from {
+    transform: translateX(-30%) scale(1.4);
+  }
 }
 
 /* The example list. */
@@ -184,6 +219,9 @@
   .hero {
     grid-template-rows: auto minmax(11.5rem, 1fr) auto;
   }
+  .hero:has([data-typing]) {
+    grid-template-rows: auto minmax(clamp(15rem, 44vw, 21rem), 1fr) auto;
+  }
   .start {
     /* The buttons lie above the list. */
     z-index: 3;
@@ -192,21 +230,18 @@
   .title {
     font-size: clamp(3.5rem, min(23vw, 15.5vh), 11rem);
   }
-  .food,
-  .hero:has([data-typing]) .food {
+  .food {
     position: relative;
     inset: auto;
     width: auto;
     height: auto;
     margin: 0 -6vw;
-    transform: none;
   }
-  .hero:has([data-typing]) .food {
-    display: none;
+  /* Below the label it stays inside its row. */
+  .hero:has([data-typing]) .food > * {
+    inset: 0;
   }
   .paper {
-    position: static;
-    width: auto;
     margin-top: 1.25rem;
     /* Its place must be known at once, to scroll there. */
     animation: none;

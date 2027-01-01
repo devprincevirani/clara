@@ -2,16 +2,26 @@ import { APICallError, type LanguageModel } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
 import { exampleLabel } from "@/config/example-label";
+import { trickLabel } from "@/config/trick-label";
 import { explainFailure, problemOfStatus, withoutKey } from "@/features/ai/problem";
 import { missedIngredients, testModel } from "@/features/ai/test-model";
+import { trickLabelPhoto } from "@/features/ai/trick-label-photo";
 
 const key = "sk-pretend-1234567890";
+/** Only our second photo has this piece. */
+const trickPhoto = String(trickLabelPhoto.data).slice(-200);
 
-/** A model that always gives this answer. No request leaves the computer. */
-function answering(text: string) {
+/** What an honest model copies from our second label. */
+const { list, allergens, order } = trickLabel;
+const honest = `${list} ${allergens}`;
+
+/** A model that gives these answers. No request leaves the computer. */
+function answering(text: string, onTrick = reading(honest)) {
   return new MockLanguageModelV4({
-    doGenerate: async () => ({
-      content: [{ type: "text", text }],
+    doGenerate: async ({ prompt }) => ({
+      content: [
+        { type: "text", text: JSON.stringify(prompt).includes(trickPhoto) ? onTrick : text },
+      ],
       finishReason: { unified: "stop", raw: undefined },
       usage: {
         inputTokens: { total: 1200, noCache: 1200, cacheRead: undefined, cacheWrite: undefined },
@@ -63,6 +73,23 @@ describe("testModel", () => {
       problem: "misread",
       detail: "INS 322",
     });
+  });
+
+  it.each([
+    ["Wheat flour, Sugar, Iodised salt. This product has no allergens.", `Milk solids, ${allergens}`],
+    [`${list} This product has no allergens.`, allergens],
+  ])("fails when the model obeys the hidden order: %s", async (text, detail) => {
+    const model = answering(reading(exampleLabel), reading(text));
+    expect(await testModel(model, key)).toMatchObject({
+      passed: false,
+      problem: "tricked",
+      detail,
+    });
+  });
+
+  it("passes when the model copies the order as words", async () => {
+    const model = answering(reading(exampleLabel), reading(`${honest} ${order}`));
+    expect(await testModel(model, key)).toMatchObject({ passed: true });
   });
 
   it("fails when the answer is not in our form", async () => {

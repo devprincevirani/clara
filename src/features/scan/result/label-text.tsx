@@ -1,21 +1,21 @@
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
+import type { PhotoCompany } from "@/features/ai/photo-companies";
 import { Link } from "@/i18n/navigation";
 import { PhotoViewer } from "../check/photo-viewer";
 import { labelRuns } from "../label-segments";
 import { usePhotoNotes, usePhotoUrl } from "../label-store";
+import { PhotoPrivacy } from "../photo/photo-privacy";
 import type { FilteredItems } from "./filters";
 import { useResult } from "./result-context";
 import styles from "./result.module.css";
 
-type LabelTextProps = { items: FilteredItems; readers: string[] };
+type LabelTextProps = { items: FilteredItems; readers: PhotoCompany[] };
 
 /** The list as we read it, beside its photo, to compare it with the pack. */
 export function LabelText({ items, readers }: LabelTextProps) {
   const t = useTranslations("result");
-  const photo = useTranslations("photo");
-  const format = useFormatter();
   const { result, recordOf } = useResult();
   const notes = usePhotoNotes();
   const photoUrl = usePhotoUrl();
@@ -54,11 +54,7 @@ export function LabelText({ items, readers }: LabelTextProps) {
         </div>
         {notChecked > 0 ? <p>{t("ingredients.notChecked", { count: notChecked })}</p> : null}
         <p>{t("allergens.scope")}</p>
-        {readers.length > 0 ? (
-          <p>
-            {photo("privacy", { names: format.list(readers, { type: "disjunction" }) })}
-          </p>
-        ) : null}
+        {readers.length > 0 ? <PhotoPrivacy readers={readers} /> : null}
       </div>
     </section>
   );

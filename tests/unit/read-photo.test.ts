@@ -40,9 +40,9 @@ const broken = () =>
     },
   });
 
-const reader = (model: LanguageModel | null, onFailure = vi.fn()): Reader => ({
+const reader = (model: LanguageModel | null, onTry = vi.fn()): Reader => ({
   load: async () => model,
-  onFailure,
+  onTry,
 });
 
 describe("readPhoto", () => {
@@ -63,10 +63,22 @@ describe("readPhoto", () => {
   });
 
   it("asks the backup when the main model fails or its key is gone", async () => {
-    const onFailure = vi.fn();
-    const readers = [reader(broken(), onFailure), reader(null), reader(answering({}))];
+    const onTry = vi.fn();
+    const unlocked = async () => Promise.reject(new Error("cannot unlock the key"));
+    const readers = [
+      reader(broken(), onTry),
+      reader(null, onTry),
+      { load: unlocked, onTry },
+      reader(answering({}), onTry),
+    ];
     expect(await readPhoto(readers, photo, running())).toMatchObject({ status: "read" });
-    expect(onFailure).toHaveBeenCalledOnce();
+    // Every try is heard, with what it used.
+    expect(onTry.mock.calls.map(([outcome]) => outcome)).toMatchObject([
+      { attempt: 1, result: "FAILED", inputTokens: null },
+      { attempt: 2, result: "FAILED", inputTokens: null },
+      { attempt: 3, result: "READ", inputTokens: 1, outputTokens: 1 },
+    ]);
+    expect(JSON.stringify(onTry.mock.calls.at(-1))).not.toContain("Sugar");
   });
 
   it("says so when no model can read", async () => {
@@ -99,23 +111,42 @@ describe("readPhoto", () => {
   });
 
   it("leaves enough time for the backup when the main model is slow", async () => {
-    const onFailure = vi.fn();
+    const onTry = vi.fn();
     const slow = new MockLanguageModelV4({
       doGenerate: ({ abortSignal }) =>
         new Promise((_, reject) => {
           abortSignal?.addEventListener("abort", () => reject(abortSignal.reason));
         }),
     });
-    const readers = [reader(slow, onFailure), reader(answering({}))];
+    const readers = [reader(slow, onTry), reader(answering({}))];
     const answer = await readPhoto(readers, photo, running(), 0.4);
     expect(answer).toMatchObject({ status: "read" });
-    expect(onFailure).toHaveBeenCalledOnce();
+    expect(onTry).toHaveBeenCalledOnce();
   });
 
   it("asks nobody after the shopper has left", async () => {
     const model = answering({});
     await readPhoto([reader(model)], photo, AbortSignal.abort());
     expect(model.doGenerateCalls).toHaveLength(0);
+  });
+
+  it("counts the tokens of an answer in the wrong form", async () => {
+    const onTry = vi.fn();
+    await readPhoto([reader(answering({ result: "nonsense" }), onTry)], photo, running());
+    expect(onTry.mock.calls[0]?.[0]).toMatchObject({ result: "FAILED", inputTokens: 1 });
+  });
+
+  it("does not call it a failure when the shopper leaves", async () => {
+    const onTry = vi.fn();
+    const leaving = new AbortController();
+    const model = new MockLanguageModelV4({
+      doGenerate: async () => {
+        leaving.abort();
+        throw new Error("stopped");
+      },
+    });
+    await readPhoto([reader(model, onTry)], photo, leaving.signal);
+    expect(onTry.mock.calls[0]?.[0]).toMatchObject({ result: "CANCELLED" });
   });
 });
 

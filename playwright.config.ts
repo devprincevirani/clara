@@ -25,8 +25,10 @@ const screens = [
   { name: "desktop", width: 1440, height: 900, touch: false },
 ];
 
-/** Changes the settings of the whole app, so it waits for all other tests. */
+/** They change the settings of the whole app, so they wait for all other tests. */
+const limitTests = "limits.spec.ts";
 const lastTests = "no-ai.spec.ts";
+const phone = { ...chrome, viewport: { width: 390, height: 844 }, hasTouch: true };
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -45,15 +47,16 @@ export default defineConfig({
   projects: [
     ...screens.map(({ name, width, height, touch }) => ({
       name,
-      testIgnore: lastTests,
+      testIgnore: [limitTests, lastTests],
       use: { ...chrome, viewport: { width, height }, hasTouch: touch },
     })),
     {
-      name: "without-ai",
-      testMatch: lastTests,
+      name: "limits",
+      testMatch: limitTests,
       dependencies: screens.map(({ name }) => name),
-      use: { ...chrome, viewport: { width: 390, height: 844 }, hasTouch: true },
+      use: phone,
     },
+    { name: "without-ai", testMatch: lastTests, dependencies: ["limits"], use: phone },
   ],
   webServer: [
     {

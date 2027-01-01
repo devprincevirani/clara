@@ -16,6 +16,7 @@ export const aiProblems = [
   "timeout",
   "format",
   "misread",
+  "tricked",
 ] as const;
 
 export type AiProblem = (typeof aiProblems)[number];

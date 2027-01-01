@@ -24,8 +24,13 @@ const envSchema = z.object({
 /** Vercel knows the address itself, also when you add your own domain later. */
 const vercelAddress = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
+/** Easily copied from .env by mistake. Online, nobody could sign in with it. */
+const isLocal = (address = "") => /^https?:\/\/(localhost|127\.0\.0\.1)\b/.test(address);
+const typedAddress =
+  vercelAddress && isLocal(process.env.APP_URL) ? undefined : process.env.APP_URL;
+
 /** Settings from .env or the hosting. Stops with a clear error when one is missing. */
 export const env = envSchema.parse({
   ...process.env,
-  APP_URL: process.env.APP_URL || (vercelAddress && `https://${vercelAddress}`),
+  APP_URL: typedAddress || (vercelAddress && `https://${vercelAddress}`),
 });

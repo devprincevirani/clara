@@ -11,6 +11,7 @@ import { requireStaff } from "@/features/staff/session";
 import { StaffTexts } from "@/features/staff/staff-texts";
 import styles from "@/features/staff/start.module.css";
 import { UnknownWords } from "@/features/staff/unknown-words";
+import { loadToday } from "@/features/staff/usage/load";
 import { spread } from "@/features/staff/wall-layout";
 import { db } from "@/lib/db";
 import { can } from "@/lib/permissions";
@@ -37,11 +38,12 @@ function toTile(record: IngredientDetails): WallTile {
 /** The start page: how far the work is, and what comes next. */
 export default async function StaffHomePage() {
   const staff = await requireStaff();
-  const [t, overview, readers] = await Promise.all([
+  const [t, overview, readers, today] = await Promise.all([
     getTranslations("staff.home"),
     loadOverview(db, await getLocale()),
     // Nothing about AI is loaded for somebody who may not manage it.
     can(staff.role, "ai.manage") ? loadPhotoReaders(db) : null,
+    can(staff.role, "usage.manage") ? loadToday(db) : null,
   ]);
   const { total, checked, records, next, unknown } = overview;
   const hasPhoto = ({ slug }: IngredientDetails) => slug in ingredientPhotos;
@@ -64,7 +66,7 @@ export default async function StaffHomePage() {
       </section>
       {total > 0 ? <NextRecord record={next} /> : null}
       <UnknownWords {...unknown} isMain={!next} />
-      {readers ? <AiState readers={readers} /> : null}
+      {readers ? <AiState readers={readers} today={today} /> : null}
       <StaffTexts of={["wall"]}>
         <RecordWall
           tiles={spread(

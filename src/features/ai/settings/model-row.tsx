@@ -29,15 +29,18 @@ function TestReport({ model }: { model: ModelView }) {
   if (!testedAt) return <p>{t("notTested")}</p>;
 
   const date = format.dateTime(testedAt, { dateStyle: "long", timeStyle: "short" });
-  if (testPassed) return <p>{t.rich("passed", { date, b })}</p>;
+  if (testPassed) {
+    return <p>{t.rich(model.testedTrick ? "passed" : "passedFirst", { date, b })}</p>;
+  }
 
   const problem = (model.testProblem ?? "unreachable") as AiProblem;
+  const isMissing = problem === "misread" || problem === "tricked";
   return (
     <>
       <p>
         {t.rich("failed", { date, b })} {problems(problem)}
       </p>
-      {detail && problem === "misread" ? (
+      {detail && isMissing ? (
         <p className="mt-2 flex flex-wrap items-center gap-2">
           <strong>{t("missed")}</strong>{" "}
           {detail.split(", ").map((name) => (
@@ -45,7 +48,7 @@ function TestReport({ model }: { model: ModelView }) {
           ))}
         </p>
       ) : null}
-      {detail && problem !== "misread" ? (
+      {detail && !isMissing ? (
         <p className="mt-2 text-base text-ink-soft wrap-anywhere">
           {t("detail", { detail })}
         </p>

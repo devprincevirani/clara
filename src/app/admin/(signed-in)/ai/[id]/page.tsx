@@ -9,12 +9,14 @@ import { aiPlatforms } from "@/config/ai-platforms";
 import { removePlatform } from "@/features/ai/actions";
 import { findPlatform } from "@/features/ai/repository";
 import { AddModelForm } from "@/features/ai/settings/add-model-form";
+import { BillingChoice } from "@/features/ai/settings/billing-choice";
 import { KeyForm } from "@/features/ai/settings/key-form";
 import { ModelList } from "@/features/ai/settings/model-list";
 import styles from "@/features/ai/settings/platform.module.css";
 import { SampleLabel } from "@/features/ai/settings/sample-label";
 import { Steps } from "@/features/ai/settings/steps";
 import { TokenPieces } from "@/features/ai/settings/token-pieces";
+import { TrickLabel } from "@/features/ai/settings/trick-label";
 import { Photo } from "@/features/pictures/photo";
 import { requireStaff } from "@/features/staff/session";
 import { StaffTexts } from "@/features/staff/staff-texts";
@@ -36,7 +38,7 @@ export async function generateMetadata({ params }: PlatformPageProps): Promise<M
 
 export default async function PlatformPage({ params }: PlatformPageProps) {
   const platform = await loadPlatform((await params).id);
-  const { id, name, kind, baseUrl, keyLast4, models } = platform;
+  const { id, name, kind, baseUrl, keyLast4, billingOn, models } = platform;
   const staff = await getTranslations("staff");
   const t = await getTranslations("staff.platform");
   const isNew = models.length === 0;
@@ -79,6 +81,7 @@ export default async function PlatformPage({ params }: PlatformPageProps) {
         </div>
 
         <TokenPieces />
+        <TrickLabel />
 
         <div className={`day ${styles.end}`}>
           <section>
@@ -94,7 +97,7 @@ export default async function PlatformPage({ params }: PlatformPageProps) {
               <p className="mt-4 text-ink-soft wrap-anywhere">{baseUrl}</p>
             ) : null}
             {kind === "GOOGLE" ? (
-              <p className="mt-4 max-w-prose">{t("key.free")}</p>
+              <BillingChoice platformId={id} billingOn={billingOn} />
             ) : null}
             <KeyForm platformId={id} />
           </section>

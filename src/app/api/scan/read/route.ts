@@ -1,5 +1,11 @@
+import { after } from "next/server";
 import { limits } from "@/config/limits";
+import { photoCompanies } from "@/features/ai/photo-companies";
 import { readPhotoWithModelsInUse } from "@/features/ai/photo-readers";
+import { countPhoto, forgetOldCounts } from "@/features/scan/photo-limit";
+import { readVisitor } from "@/features/scan/visitor";
+import { db } from "@/lib/db";
+import { env } from "@/lib/env";
 import { readBytes } from "@/lib/read-bytes";
 
 const mediaType = "image/jpeg";
@@ -20,6 +26,14 @@ export async function POST(request: Request) {
     return Response.json({ error: "not-a-photo" }, { status: 415 });
   }
 
-  const answer = await readPhotoWithModelsInUse({ data, mediaType }, request.signal);
-  return Response.json(answer, { headers: { "Cache-Control": "no-store" } });
+  const headers = { "Cache-Control": "no-store" };
+  // Without a model nothing is sent and nothing costs money, so nothing counts.
+  if ((await photoCompanies()).length === 0) {
+    return Response.json({ status: "unavailable" }, { headers });
+  }
+  after(() => forgetOldCounts(db));
+  const refused = await countPhoto(db, env.AUTH_SECRET, await readVisitor(request));
+  const answer =
+    refused ?? (await readPhotoWithModelsInUse({ data, mediaType }, request.signal));
+  return Response.json(answer, { headers });
 }

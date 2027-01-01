@@ -4,8 +4,11 @@ import { exampleLabel } from "@/config/example-label";
 import { limits } from "@/config/limits";
 import { explainLabel } from "@/features/ingredients/explain-label";
 import { saveUnknownNames } from "@/features/ingredients/repository";
+import { countList, forgetOldCounts } from "@/features/scan/photo-limit";
+import { addressOf } from "@/features/scan/visitor";
 import { routing } from "@/i18n/routing";
 import { db } from "@/lib/db";
+import { env } from "@/lib/env";
 
 const requestSchema = z.object({
   text: z.string().trim().min(1).max(limits.labelText),
@@ -40,7 +43,11 @@ export async function POST(request: Request) {
     // Our own example would only make the counts wrong.
     if (text === exampleLabel) return;
     try {
-      await saveUnknownNames(db, unknown);
+      const mayNote =
+        unknown.length > 0 &&
+        (await countList(db, env.AUTH_SECRET, addressOf(request.headers)));
+      if (mayNote) await saveUnknownNames(db, unknown);
+      await forgetOldCounts(db);
     } catch {
       console.error("Could not save unknown ingredient names.");
     }

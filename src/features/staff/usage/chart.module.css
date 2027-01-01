@@ -1,0 +1,166 @@
+/* The photos of the last days, one bar for each day. */
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.625rem;
+}
+
+/* The day that is chosen. Always in the same place, so no finger covers it. */
+.chosen {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.1875rem;
+  line-height: 1.35;
+}
+.chosen > :first-child {
+  font-size: 1.625rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1;
+}
+.chosen b {
+  font-size: clamp(2.75rem, 4.2vw, 4.125rem);
+  letter-spacing: -0.015em;
+}
+
+/* Equal steps from the bottom to the top, as the lines of the plot. */
+.scale {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  align-items: end;
+  color: var(--color-ink-soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.scale span {
+  display: flex;
+  align-items: center;
+  height: 0;
+}
+
+.plot {
+  position: relative;
+  height: clamp(11rem, 34svh, 19rem);
+}
+.line {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  translate: 0 50%;
+  background: var(--color-line);
+}
+.line:first-child {
+  background: var(--color-control);
+}
+.bars,
+.dates {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+}
+.bars {
+  position: absolute;
+  inset: 0;
+}
+.bars span {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+.bars span[data-chosen="true"] {
+  background: var(--color-line);
+}
+.bars i {
+  width: min(1.5rem, 100% - 2px);
+  border-radius: 4px 4px 0 0;
+  background: var(--color-cocoa);
+  transform-origin: bottom;
+  animation: rise 500ms var(--ease-out-soft) both;
+}
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* The light parts of the line keep it visible on top of a bar. */
+.limit,
+.key[data-line="true"]::before {
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--color-ink) 0 6px,
+    var(--color-paper) 0 10px
+  );
+}
+.limit {
+  position: absolute;
+  inset-inline: 0;
+  translate: 0 50%;
+}
+
+/* As wide as one day, so that a tap always lands on the day below the finger. */
+.plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.plot input::-webkit-slider-thumb {
+  appearance: none;
+  width: calc(100% / var(--days));
+  height: 100%;
+}
+.plot input::-moz-range-thumb {
+  width: calc(100% / var(--days));
+  height: 100%;
+  border: 0;
+}
+.plot:has(:focus-visible) {
+  outline: 3px solid var(--color-action);
+  outline-offset: 3px;
+}
+
+.dates {
+  grid-column: 2;
+  margin-top: 0.5rem;
+  color: var(--color-ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+/* Each date stands in the middle below its day. */
+.dates span {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  justify-self: center;
+  white-space: nowrap;
+}
+.dates span:first-child {
+  justify-content: flex-start;
+  justify-self: start;
+}
+.dates span:last-child {
+  justify-content: flex-end;
+  justify-self: end;
+}
+
+.key {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+}
+.key[data-line="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 2rem;
+  margin-right: 0.625rem;
+  vertical-align: middle;
+}

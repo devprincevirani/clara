@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { site } from "@/config/site";
+import type { PhotoCompany } from "@/features/ai/photo-companies";
 import type { LabelResult, ResultItem } from "@/features/ingredients/result";
 import { useRouter } from "@/i18n/navigation";
 import { useBackCloses } from "@/lib/use-back-closes";
@@ -33,7 +34,7 @@ type ResultProps = {
   text: string;
   result: LabelResult;
   /** The companies that may get the next photo. Empty: only typing. */
-  readers: string[];
+  readers: PhotoCompany[];
   view: View;
   onView: (view: View) => void;
   /** The name that was just corrected. The new result starts there. */

@@ -2,13 +2,14 @@ import { Camera, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
+import type { PhotoCompany } from "@/features/ai/photo-companies";
 import { Link } from "@/i18n/navigation";
 import { PhotoButton } from "../photo/photo-button";
 import { useScan } from "../photo/scan-provider";
 import { usePhotoDrop } from "../photo/use-photo-drop";
 
 /** The next label: a photo, or typing when no AI model can read a photo. */
-function Another({ readers, large = false }: { readers: string[]; large?: boolean }) {
+function Another({ readers, large = false }: { readers: PhotoCompany[]; large?: boolean }) {
   const t = useTranslations("result");
   const { read, setTyping } = useScan();
   const className = large ? "w-full" : undefined;
@@ -42,7 +43,7 @@ export function PhotoDrop() {
  * Lies over the empty part of the site header. On a wide screen it stays at the
  * top, so the next label is always one tap away.
  */
-export function TopActions({ readers }: { readers: string[] }) {
+export function TopActions({ readers }: { readers: PhotoCompany[] }) {
   const t = useTranslations("result");
   return (
     <div className="-mt-16 flex h-16 items-center justify-end gap-6 bg-paper px-gutter lg:sticky lg:top-0 lg:z-5">
@@ -60,7 +61,7 @@ export function TopActions({ readers }: { readers: string[] }) {
 }
 
 /** The same on a small screen: always in reach of the thumb. */
-export function NextLabel({ readers }: { readers: string[] }) {
+export function NextLabel({ readers }: { readers: PhotoCompany[] }) {
   return (
     <div
       data-bottom-bar

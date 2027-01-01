@@ -12,6 +12,18 @@ export const limits = {
     /** Longest time a shopper waits for a photo, backup models included. */
     seconds: 40,
   },
+  /**
+   * Photos that shoppers may send in a day. An admin can change the first two
+   * on the usage page. These numbers count until then.
+   */
+  photosPerDay: { visitor: 20, site: 300, most: 100_000 },
+  /**
+   * Many phones can share one internet address, above all in India. So an
+   * address may send as many photos as this number of visitors.
+   */
+  visitorsPerAddress: 5,
+  /** After so many lists in a day from one address, we note no more unknown words. */
+  listsPerAddress: 100,
   /** Longest time we wait for an AI answer. */
   aiSeconds: 30,
   /** What staff may write in one record. */

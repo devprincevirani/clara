@@ -59,7 +59,13 @@ export function PlatformForm({ title, table }: PlatformFormProps) {
   const isOther = kind === "OPENAI_COMPATIBLE";
   const { name: usualName = "", keyPage } = kind ? aiPlatforms[kind] : {};
   const nameField = (
-    <Field name="name" label={t("name")} hint={t("nameHint")} error={state?.errors.name}>
+    <Field
+      // A plain "name" makes Safari offer the name of the admin.
+      name="platform-name"
+      label={t("name")}
+      hint={t("nameHint")}
+      error={state?.errors.name}
+    >
       {(props) => (
         <input
           {...props}
@@ -134,7 +140,7 @@ export function PlatformForm({ title, table }: PlatformFormProps) {
               <>
                 {nameField}
                 <Field
-                  name="address"
+                  name="base-url"
                   label={t("address")}
                   hint={t("addressHint")}
                   error={state?.errors.address}

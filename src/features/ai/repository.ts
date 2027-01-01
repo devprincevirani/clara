@@ -13,6 +13,7 @@ const platformFields = {
   kind: true,
   baseUrl: true,
   keyLast4: true,
+  billingOn: true,
   models: {
     orderBy: { createdAt: "asc" },
     select: {
@@ -20,6 +21,7 @@ const platformFields = {
       modelId: true,
       testedAt: true,
       testPassed: true,
+      testedTrick: true,
       testProblem: true,
       testDetail: true,
       testMs: true,
@@ -71,6 +73,11 @@ export async function addPlatform(
   return id;
 }
 
+/** Whether the key is paid. It decides what Google may do with the photos. */
+export async function setBilling(db: Database, id: string, billingOn: boolean) {
+  await db.aiPlatform.updateMany({ where: { id }, data: { billingOn } });
+}
+
 export async function removePlatform(db: Database, id: string) {
   await db.aiPlatform.deleteMany({ where: { id } });
 }
@@ -105,6 +112,7 @@ function testFields(result: TestResult) {
   return {
     testedAt: new Date(),
     testPassed: result.passed,
+    testedTrick: true,
     testProblem: result.passed ? null : result.problem,
     testDetail: result.passed ? null : result.detail,
     testMs: result.ms,
@@ -116,6 +124,7 @@ function testFields(result: TestResult) {
 const noTest = {
   testedAt: null,
   testPassed: null,
+  testedTrick: false,
   testProblem: null,
   testDetail: null,
   testMs: null,
@@ -158,8 +167,10 @@ export async function listRoute(db: Database, task: AiTask) {
           id: true,
           modelId: true,
           testPassed: true,
+          inputPrice: true,
+          outputPrice: true,
           platform: {
-            select: { id: true, name: true, kind: true, baseUrl: true },
+            select: { id: true, name: true, kind: true, baseUrl: true, billingOn: true },
           },
         },
       },

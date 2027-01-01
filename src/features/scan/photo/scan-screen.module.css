@@ -362,7 +362,7 @@
   .hint,
   .problem {
     max-width: none;
-    margin-top: 0.75rem;
+    margin-top: 1.125rem;
   }
   .ways {
     display: grid;
@@ -375,6 +375,10 @@
     padding-inline: 0.25rem;
     font-size: clamp(1.0625rem, 4.7vw, 1.1875rem);
     white-space: nowrap;
+  }
+  /* When no more photos can be sent, only typing is left. */
+  .ways > button:only-child {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 39.99rem) and (orientation: portrait) and (pointer: coarse) {

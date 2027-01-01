@@ -1,0 +1,57 @@
+/* The second label lies on a real photo, as the first one does. */
+.trick {
+  display: grid;
+}
+.words {
+  align-self: center;
+  padding: clamp(3rem, 9vh, 5rem) var(--spacing-gutter) 2rem;
+}
+.words p {
+  max-width: 34rem;
+  margin-top: 1.125rem;
+  color: var(--color-ink-soft);
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.55;
+}
+.table {
+  position: relative;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(2.5rem, 9vh, 6rem) var(--spacing-gutter);
+}
+.paper {
+  position: relative;
+  --edge: clamp(1.125rem, 2.4vw, 2.25rem);
+  padding: var(--edge);
+  background: #fbf8f1;
+  color: #12141b;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.45;
+  box-shadow:
+    0 2px 2px rgb(0 0 0 / 0.35),
+    0 30px 50px rgb(0 0 0 / 0.5);
+  transform: rotate(1.4deg);
+}
+/* On a real pack it would look like the rest. Here it is made visible. */
+.order {
+  margin: 1.125rem calc(var(--edge) * -1) calc(var(--edge) * -1);
+  padding: 1rem var(--edge) var(--edge);
+  background: var(--color-night);
+  color: #fff;
+}
+.order strong {
+  display: block;
+}
+@media (min-width: 52rem) {
+  .trick {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+  .words {
+    padding-block: clamp(3.5rem, 11vh, 7rem);
+    padding-right: 4vw;
+  }
+  .paper {
+    max-width: 44rem;
+  }
+}

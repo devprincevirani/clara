@@ -6,6 +6,7 @@ import {
   explain,
   ingredient,
 } from "./helpers";
+import { sendUnknown } from "./send-unknown";
 import { admin, reviewer } from "./staff-accounts";
 
 /** Attempts are counted for each address, so every test gets its own. */
@@ -50,9 +51,6 @@ const notOne = (page: Page) => page.getByRole("button", { name: "Not an ingredie
 const undo = (page: Page) => page.getByRole("button", { name: "Undo" });
 const picker = (page: Page) => page.getByRole("dialog", { name: "is another name for" });
 
-/** A shopper sends the word on a label. */
-const send = (page: Page, word: string) => explain(page, `Salt, ${word}`);
-
 /** Takes the word out of the list, wherever it stands there. */
 async function openWord(page: Page, word: string) {
   await page.goto("/admin/unknown");
@@ -84,7 +82,7 @@ async function writeRecord(page: Page, name: string, allergen?: string) {
 
 /** What a shopper reads about the word. Its record may have another name. */
 async function shopperReads(page: Page, word: string, name = word) {
-  await send(page, word);
+  await explain(page, `Salt, ${word}`);
   await ingredient(page, name).getByRole("button").first().click();
   return page.getByRole("dialog");
 }
@@ -97,7 +95,7 @@ test("the unknown words are closed without a login", async ({ page }) => {
 });
 
 test("a reviewer sees nothing about AI beside the words", async ({ page }) => {
-  await send(page, newWord());
+  await sendUnknown(page, newWord());
   await signIn(page, reviewer);
   const source = await (await page.request.get("/admin/unknown")).text();
   expect(source).toContain("Not an ingredient");
@@ -108,7 +106,7 @@ test("a reviewer sees nothing about AI beside the words", async ({ page }) => {
 
 test("a word that is no ingredient leaves, and comes back with Undo", async ({ page }) => {
   const word = newWord();
-  await send(page, word);
+  await sendUnknown(page, word);
   await signIn(page, reviewer);
   await openWord(page, word);
   await expect(page).toHaveTitle(/^Words Clara did not know/);
@@ -141,7 +139,7 @@ test("a word that is no ingredient leaves, and comes back with Undo", async ({ p
   // It stays away, also when shoppers send it again.
   await notOne(page).click();
   await expect(said(page)).toContainText(`“${word}” is not an ingredient.`);
-  await send(page, word);
+  await sendUnknown(page, word);
   await page.goto("/admin/unknown");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(inList(page, word)).toHaveCount(0);
@@ -154,7 +152,7 @@ test("a word becomes another name for a record", async ({ page }) => {
   await page.getByRole("button", { name: "It matches the source" }).click();
   await expect(said(page)).toContainText(`${name} is checked.`);
 
-  await send(page, word);
+  await sendUnknown(page, word);
   await openWord(page, word);
   await same(page).click();
   await expect(picker(page)).toContainText("Sunflower lecithin is not soy lecithin.");
@@ -209,7 +207,7 @@ test("Undo takes the other name away again", async ({ page }) => {
   const [word, name] = [newWord(), newWord()];
   await signIn(page, reviewer);
   const address = await writeRecord(page, name);
-  await send(page, word);
+  await sendUnknown(page, word);
   await openWord(page, word);
   await same(page).click();
   await picker(page).getByRole("searchbox").fill(name);
@@ -228,7 +226,7 @@ test("Undo takes the other name away again", async ({ page }) => {
 
 test("a word gets its own record", async ({ page }) => {
   const word = newWord();
-  await send(page, word);
+  await sendUnknown(page, word);
   await signIn(page, reviewer);
   await openWord(page, word);
 
@@ -256,7 +254,7 @@ test("a word gets its own record", async ({ page }) => {
 
 test("two people never answer the same word", async ({ page, browser }) => {
   const word = newWord();
-  await send(page, word);
+  await sendUnknown(page, word);
   await signIn(page, reviewer);
   const other = await openSecond(browser, admin);
   await openWord(page, word);
@@ -290,7 +288,7 @@ test("the whole job works with the keyboard", async ({ page }) => {
   const [word, name] = [newWord(), newWord()];
   await signIn(page, reviewer);
   await writeRecord(page, name);
-  await send(page, word);
+  await sendUnknown(page, word);
   await openWord(page, word);
 
   // From the word, Tab goes through the three answers.
@@ -337,7 +335,7 @@ test("the Back button closes the records first, and then leaves the page", async
   const [word, name] = [newWord(), newWord()];
   await signIn(page, reviewer);
   await writeRecord(page, name);
-  await send(page, word);
+  await sendUnknown(page, word);
   await page.goto("/admin");
   await page.getByRole("link", { name: "Answer these words" }).click();
   await inList(page, word).click();
@@ -364,7 +362,7 @@ test("the Back button closes the records first, and then leaves the page", async
 
 test("a very long word fits on its slip", async ({ page }) => {
   const word = `Partially hydrogenated vegetable fat of ${newWord()}`;
-  await send(page, word);
+  await sendUnknown(page, word);
   await signIn(page, reviewer);
   await openWord(page, word);
   const room = await slip(page, word).evaluate((node: HTMLElement) => {
