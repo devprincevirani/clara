@@ -6,22 +6,24 @@ type ContactProps = {
   withQuestion?: boolean;
 };
 
-/** Who runs Clara, and where to write to. */
+/** Who runs Clara and, when there is an address, where to write to. */
 export function Contact({ withQuestion = false }: ContactProps) {
   const t = useTranslations("about.who");
 
   return (
     <>
-      {contact.company ? <p>{t("company", { company: contact.company })}</p> : null}
-      {withQuestion ? <p>{t("contact")}</p> : null}
-      <p>
-        <a
-          href={`mailto:${contact.email}`}
-          className="inline-flex min-h-touch items-center font-bold text-action underline underline-offset-4 wrap-anywhere"
-        >
-          {contact.email}
-        </a>
-      </p>
+      <p>{t("company", { company: contact.company })}</p>
+      {contact.email && withQuestion ? <p>{t("contact")}</p> : null}
+      {contact.email ? (
+        <p>
+          <a
+            href={`mailto:${contact.email}`}
+            className="inline-flex min-h-touch items-center font-bold text-action underline underline-offset-4 wrap-anywhere"
+          >
+            {contact.email}
+          </a>
+        </p>
+      ) : null}
     </>
   );
 }

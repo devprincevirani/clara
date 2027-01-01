@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
 import { listPlatforms, listRoute } from "@/features/ai/repository";
 import { PhotoWay } from "@/features/ai/settings/photo-way";
@@ -22,18 +23,26 @@ export default async function AiSettingsPage() {
     listPlatforms(db),
   ]);
 
+  // With a platform but no model, the next step stands in the picture below.
+  const choosesModel = platforms.length > 0 && route.length === 0;
+
   return (
     <div data-night-page>
-      <div className="grid items-center gap-x-[4vw] gap-y-3 px-gutter pt-1 lg:grid-cols-[auto_minmax(0,1fr)]">
-        <h1 className="text-title max-sm:text-[2.875rem]">{t("title")}</h1>
-        <div className="text-[1.1875rem]">
-          <p className="max-w-xl leading-normal text-ink-soft">{t("intro")}</p>
-          <Link
-            href={site.links.aiPrompt}
-            className="mt-1 inline-flex min-h-touch items-center font-bold underline decoration-2 underline-offset-4 hover:decoration-4"
+      <div className="px-gutter pt-5 lg:pt-7">
+        <h1 className="text-title max-sm:text-[2.625rem]">{t("title")}</h1>
+        <p className="mt-2.5 max-w-3xl text-lg leading-snug text-ink-soft">{t("intro")}</p>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Button
+            asChild
+            size="large"
+            variant={choosesModel ? "secondary" : "primary"}
+            className="max-sm:px-5 max-sm:text-body"
           >
-            {prompt("link")}
-          </Link>
+            <Link href={site.links.aiNew}>{t("platforms.add")}</Link>
+          </Button>
+          <Button asChild size="large" variant="secondary" className="max-sm:px-5 max-sm:text-body">
+            <Link href={site.links.aiPrompt}>{prompt("link")}</Link>
+          </Button>
         </div>
       </div>
       <PhotoWay route={route} platforms={platforms} />

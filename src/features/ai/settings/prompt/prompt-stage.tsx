@@ -83,7 +83,7 @@ export function PhotoStage(props: PhotoStageProps) {
       <div className={styles.noPhoto}>
         <p>{t("hint")}</p>
         {canRead ? (
-          <PhotoButton size="large" onPhoto={onChoose}>
+          <PhotoButton size="large" variant="secondary" onPhoto={onChoose}>
             {t("choose")}
           </PhotoButton>
         ) : null}

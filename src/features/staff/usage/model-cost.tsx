@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Tag } from "@/components/ui/tag";
 import { toSeconds } from "@/features/ai/settings/scale";
 import type { ModelUsage } from "@/features/ai/usage";
+import { SummaryFold } from "@/features/staff/summary-fold";
 import { dollars } from "./money";
 import { PriceForm } from "./price-form";
 import styles from "./usage.module.css";
@@ -13,8 +14,9 @@ const u = (unit: ReactNode) => <small>{unit}</small>;
 export function ModelCost({ model, days }: { model: ModelUsage; days: number }) {
   const t = useTranslations("staff.usage.models");
   const states = useTranslations("staff.platform.models");
+  const prices = useTranslations("staff.usage.price");
   const format = useFormatter();
-  const { id, modelId, platform, inUse, calls, failed, ms, cost, unpriced } = model;
+  const { id, modelId, platform, inUse, calls, failed, ms, cost, unpriced, price } = model;
 
   const numbers = [
     [
@@ -56,7 +58,23 @@ export function ModelCost({ model, days }: { model: ModelUsage; days: number }) 
           <p className="mt-5">{t("unpriced", { count: unpriced })}</p>
         ) : null}
       </div>
-      {id === null ? null : <PriceForm {...model} id={id} />}
+      {id === null ? null : (
+        <SummaryFold
+          heading="h4"
+          title={prices("title")}
+          now={
+            price
+              ? prices("now", {
+                  input: format.number(price.input, dollars(price.input)),
+                  output: format.number(price.output, dollars(price.output)),
+                })
+              : prices("none")
+          }
+          className={styles.price}
+        >
+          <PriceForm {...model} id={id} />
+        </SummaryFold>
+      )}
     </li>
   );
 }

@@ -1,14 +1,48 @@
-/* The usage page: photos of today, the last days, the limits and the cost. */
+/* The usage page: photos of today and the cost, the limits, the last days and each model. */
 
-/* "6 of 300", as large as the numbers allow. */
+/* The top: two numbers beside each other, and below each one what it means. */
+.top {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem clamp(1.25rem, 4vw, 4rem);
+  align-items: start;
+  overflow: hidden;
+  padding: 1.25rem var(--spacing-gutter) 1.75rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+.top > :first-child {
+  z-index: -2;
+}
+/* White words stay easy to read on the photo. */
+.top::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgb(18 14 9 / 0.7);
+}
+.top > p,
+.top > div {
+  text-wrap: pretty;
+}
+.top h1 {
+  grid-column: 1 / -1;
+  font-size: var(--text-title);
+  line-height: 0.9;
+}
+/* As large as the numbers allow. */
 .number {
   container-type: inline-size;
   min-width: 0;
 }
 .big {
-  display: block;
-  margin-top: 0.75rem;
-  font-size: min(12rem, 100cqw / var(--wide));
+  display: flex;
+  align-items: flex-end;
+  height: clamp(3.25rem, 13vw, 8.5rem);
+  font-size: min(clamp(3.75rem, 15vw, 9.75rem), 100cqw / var(--wide));
   font-weight: 800;
   font-stretch: 78%;
   line-height: 0.86;
@@ -17,64 +51,30 @@
 }
 .by {
   display: block;
-  margin-top: 0.625rem;
-  font-size: clamp(1.625rem, 7.6vw, 2.75rem);
+  margin-top: 0.5rem;
+  font-size: clamp(1.25rem, 2.6vw, 2.25rem);
   font-weight: 800;
   font-stretch: 78%;
-  line-height: 1;
-  letter-spacing: -0.015em;
+  line-height: 1.05;
   text-wrap: balance;
 }
 
-/* The words beside a very large number. */
-.beside {
-  display: grid;
-  gap: 1.25rem;
-  justify-items: start;
-  max-width: 34rem;
-  font-size: 1.1875rem;
-  line-height: 1.5;
-}
-
-.today {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: 1.5rem 4vw;
-  overflow: hidden;
-  /* The header lies on the photo. */
-  margin-top: -4rem;
-  padding: 4.25rem var(--spacing-gutter) 2rem;
-}
-.today > :first-child {
-  z-index: -2;
-}
-/* White words stay easy to read on the photo. */
-.today::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: rgb(18 14 9 / 0.7);
-}
-
 .days,
-.limits,
-.costs {
-  padding: clamp(2.5rem, 7vh, 4.5rem) var(--spacing-gutter);
+.models {
+  padding: clamp(1.75rem, 5vh, 3.25rem) var(--spacing-gutter);
 }
 .days h2,
-.limits h2,
-.costs h2 {
-  font-size: clamp(2.25rem, 4vw, 3.875rem);
+.models > h2 {
+  font-size: clamp(2.125rem, 3.4vw, 3.25rem);
   line-height: 0.96;
 }
 
 /* The two limits, as large as the numbers they decide. */
 .limits {
-  display: grid;
-  gap: 2rem clamp(1.5rem, 4vw, 4rem);
-  scroll-margin-top: 0;
+  padding-inline: var(--spacing-gutter);
+}
+.limits[open] {
+  padding-bottom: 2.25rem;
 }
 .limitFields {
   display: grid;
@@ -102,23 +102,13 @@
   font-weight: 700;
 }
 
-/* Smaller than the photos of today, which come first. */
-.sum .big {
-  margin-top: 0;
-  font-size: min(clamp(5rem, 9vw, 8.5rem), 100cqw / var(--wide));
-}
-.sum {
-  display: grid;
-  gap: 1.5rem 4vw;
-  margin-bottom: clamp(3rem, 8vh, 5rem);
-}
 .models {
-  margin-top: 1.5rem;
+  padding-top: 0;
 }
 .model {
   display: grid;
-  gap: 1.75rem clamp(1.5rem, 4vw, 4rem);
-  padding-block: 1.375rem 2.5rem;
+  gap: 1.125rem clamp(1.5rem, 4vw, 4rem);
+  padding-block: 1.25rem 1.25rem;
   border-top: 2px solid var(--color-ink);
 }
 .model > * {
@@ -144,6 +134,12 @@
   font-size: 0.5em;
   font-weight: 700;
 }
+.price > summary {
+  padding-block: 0.75rem;
+}
+.price[open] {
+  padding-bottom: 1.25rem;
+}
 .priceFields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -165,17 +161,13 @@
     grid-column: 1 / -1;
   }
 }
-@media (min-width: 52rem) {
-  .today,
-  .sum {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    align-items: end;
+@media (max-width: 39.99rem) {
+  /* Two narrow columns are for the numbers, not for the sentences. */
+  .top > .number ~ :not(.number) {
+    grid-column: 1 / -1;
   }
-  .today {
-    padding-bottom: 2.75rem;
-  }
-  .limits {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  .price {
+    border-top: 1px solid var(--color-line);
   }
 }
 @media (min-width: 40rem) and (max-width: 63.99rem) {
@@ -184,6 +176,11 @@
   }
   .model > :first-child {
     grid-column: 1 / -1;
+  }
+}
+@media (min-width: 40rem) {
+  .price > summary {
+    padding-top: 0;
   }
 }
 @media (min-width: 64rem) {

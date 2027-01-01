@@ -6,9 +6,7 @@
   /* Not "hidden": then the answer could not stay beside the text. */
   overflow: clip;
   gap: 2rem clamp(1.75rem, 4vw, 4.5rem);
-  /* The header lies on the photo. */
-  margin-top: -4rem;
-  padding: 4.5rem var(--spacing-gutter) clamp(2rem, 6vh, 4.5rem);
+  padding: 1.25rem var(--spacing-gutter) clamp(2rem, 6vh, 4.5rem);
 }
 .desk > * {
   min-width: 0;
@@ -392,7 +390,7 @@
   /* The answer stays beside the text, however long that is. */
   .try {
     position: sticky;
-    top: 1.5rem;
+    top: calc(var(--staff-stuck) + 1.5rem);
     scroll-margin-block: 1.5rem 7rem;
   }
   /* Below both sides, and always on the screen while you work here. */

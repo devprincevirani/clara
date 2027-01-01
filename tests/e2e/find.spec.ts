@@ -59,7 +59,11 @@ test("an unknown ingredient is looked up, and the page fills in by itself", asyn
 
   const source = details.getByRole("link", { name: `Source: MedlinePlus, ${name}` }).first();
   await expect(source).toHaveAttribute("href", /^https:\/\/medlineplus\.gov\//);
-  const proof = details.getByRole("button", { name: "What the source says" }).first();
+  // On a phone the warnings with their sources stand above this part.
+  const proof = details
+    .locator("dl > div")
+    .filter({ has: page.getByRole("term").getByText("What it is", { exact: true }) })
+    .getByRole("button", { name: "What the source says" });
   await expect(details.getByText(rootSays.what)).toBeHidden();
   await proof.click();
   await expect(proof).toHaveAttribute("aria-expanded", "true");

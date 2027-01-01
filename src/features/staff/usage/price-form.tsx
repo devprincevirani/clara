@@ -22,12 +22,12 @@ export function PriceForm({ id, modelId, price, official }: PriceFormProps) {
   return (
     <form ref={form} action={action} noValidate>
       <fieldset>
-        <legend className="mb-2 text-lg font-bold">
-          {t("title")} <span className="sr-only">{t("of", { model: modelId })}</span>
+        {/* The title above the form says it for the eyes. */}
+        <legend className="sr-only">
+          {t("title")} {t("of", { model: modelId })}
         </legend>
-        <p className="mb-4">
-          {official ? (
-            <>
+        {official ? (
+          <p className="mb-4">
               {t("official", {
                 date: format.dateTime(new Date(`${official.readOn}T00:00:00Z`), {
                   timeZone: "UTC",
@@ -43,11 +43,10 @@ export function PriceForm({ id, modelId, price, official }: PriceFormProps) {
                 {t("source")}
                 <span className="sr-only">&nbsp;{t("newTab")}</span>
               </a>
-            </>
-          ) : (
-            t(price ? "typed" : "none")
-          )}
-        </p>
+          </p>
+        ) : price ? (
+          <p className="mb-4">{t("typed")}</p>
+        ) : null}
         <div className={styles.priceFields}>
           {(["input", "output"] as const).map((field) => (
             <Field

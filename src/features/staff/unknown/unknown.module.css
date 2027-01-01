@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 0 var(--spacing-gutter) 1.75rem;
+  padding: 1rem var(--spacing-gutter) 1.75rem;
 }
 .title {
   font-size: clamp(1.625rem, 8.2vw, 2.625rem);
@@ -19,7 +19,7 @@
 .stack {
   position: relative;
   height: clamp(11.5rem, 33svh, 24rem);
-  margin: 1.25rem 0 1.5rem;
+  margin: 1rem 0 1.25rem;
   perspective: 1400px;
 }
 .paper {
@@ -384,8 +384,8 @@
   }
   .work {
     position: sticky;
-    top: 0;
-    height: max(calc(100svh - 4rem), 30rem);
+    top: var(--staff-stuck);
+    height: max(calc(100svh - var(--staff-top)), 30rem);
     padding-right: clamp(2rem, 4vw, 4rem);
     padding-bottom: 1.25rem;
   }
@@ -395,7 +395,7 @@
   .stack {
     flex: 1;
     height: auto;
-    margin: 1.75rem 0 2rem;
+    margin: 1.25rem 0 1.5rem;
   }
   .foot {
     display: flex;
@@ -411,7 +411,7 @@
     display: none;
   }
   .list {
-    height: max(calc(100svh - 4rem), 30rem);
+    height: max(calc(100svh - var(--staff-top)), 30rem);
     padding-top: 0.5rem;
     overflow-y: auto;
   }

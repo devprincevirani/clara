@@ -11,9 +11,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  /* The header lies on the photo. */
-  margin-top: -4rem;
-  padding: 5rem var(--spacing-gutter) 0.75rem;
+  padding: 1.25rem var(--spacing-gutter) 0.75rem;
 }
 .top > :first-child {
   z-index: -2;
@@ -65,7 +63,7 @@
 }
 
 .models {
-  padding: clamp(1.5rem, 4vh, 2.625rem) var(--spacing-gutter) clamp(3rem, 9vh, 5.5rem);
+  padding: clamp(1.25rem, 3vh, 2rem) var(--spacing-gutter) clamp(2rem, 5vh, 3.5rem);
 }
 .steps {
   margin: 0 calc(var(--spacing-gutter) * -1) 2.5rem;
@@ -112,14 +110,19 @@
   scroll-margin-top: 12rem;
 }
 
+.how > summary {
+  padding-inline: var(--spacing-gutter);
+}
+
 /* The bars of the last test. */
 .result {
   position: relative;
 }
 .bars {
   display: grid;
-  gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
-  margin-bottom: 1.375rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem clamp(1.25rem, 4vw, 4rem);
+  margin-bottom: 1rem;
   transition: opacity 200ms;
 }
 .report {
@@ -260,15 +263,15 @@
 .end {
   display: grid;
   flex: 1;
-  gap: clamp(2.5rem, 7vw, 7.5rem);
+  gap: clamp(2.25rem, 7vw, 7.5rem);
   align-items: start;
-  padding: clamp(3rem, 9vh, 6.25rem) var(--spacing-gutter) clamp(3.75rem, 10vh, 7.5rem);
+  padding: clamp(2rem, 6vh, 3.5rem) var(--spacing-gutter) clamp(2.5rem, 8vh, 5rem);
 }
 .end > * {
   min-width: 0;
 }
 .end h2 {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
   font-size: clamp(2.25rem, 4vw, 3.875rem);
   line-height: 0.96;
 }
@@ -305,24 +308,31 @@
 }
 
 @media (max-width: 39.99rem) {
-  .buttons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .buttons > * {
+    flex: 1 0 auto;
   }
   .buttons button {
-    width: 100%;
     height: 100%;
+    padding-inline: 0.75rem;
+  }
+  .buttons > form > button {
+    width: 100%;
+  }
+  /* Two lines for both names, so that the numbers stand at the same height. */
+  .label {
+    display: flex;
+    align-items: flex-end;
+    min-height: 2lh;
+  }
+  /* Both bars fit beside each other with every second number of the scale. */
+  .ticks span:nth-child(even) {
+    visibility: hidden;
   }
 }
 @media (max-width: 51.99rem) and (min-height: 36rem) {
   .lying {
     position: sticky;
-    top: 0;
-  }
-}
-@media (min-width: 40rem) {
-  .bars {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    top: var(--staff-stuck);
   }
 }
 /* From here the label lies beside the name, and nothing has to stick. */
@@ -336,8 +346,8 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 25rem;
-    padding-block: 5.5rem 3rem;
+    min-height: 18rem;
+    padding-block: 1.5rem;
     /* The text ends where the label begins. */
     padding-right: calc(52vw + 1rem);
   }

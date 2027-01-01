@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import type { FilteredItems } from "./filters";
 import styles from "./result.module.css";
 
@@ -25,7 +26,13 @@ export function Counts({ items }: { items: FilteredItems }) {
       <h1>
         {shown.map((name) => (
           <Fragment key={name}>
-            <span className={name === "check" ? styles.look : undefined}>
+            {/* On a phone the filters show these numbers, when there are filters. */}
+            <span
+              className={cn(
+                name === "check" && styles.look,
+                name !== "all" && items.all.length > 1 && "max-lg:sr-only",
+              )}
+            >
               {t.rich(name, {
                 count: items[name].length,
                 n: (number: ReactNode) => <b>{number}</b>,

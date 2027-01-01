@@ -7,16 +7,21 @@ import styles from "./review.module.css";
 /** With many places the letters are smaller, so that all of them are seen. */
 const most = ["5.75rem", "3.5rem", "2.75rem"];
 
+/** The places to look, together for each document. */
+export function byDocument(sources: RecordSource[]) {
+  const documents = new Map<string, RecordSource[]>();
+  for (const source of sources) {
+    documents.set(source.url, [...(documents.get(source.url) ?? []), source]);
+  }
+  return [...documents];
+}
+
 /**
  * The official documents. The place to look stands in large letters, because
  * that is what a person needs in a long PDF.
  */
 export function SourcePlaces({ sources }: { sources: RecordSource[] }) {
   const t = useTranslations("staff.record");
-  const documents = new Map<string, RecordSource[]>();
-  for (const source of sources) {
-    documents.set(source.url, [...(documents.get(source.url) ?? []), source]);
-  }
 
   return (
     <section
@@ -26,7 +31,7 @@ export function SourcePlaces({ sources }: { sources: RecordSource[] }) {
       <h2 className="text-heading">{t("sourcesTitle")}</h2>
       {sources.length === 0 ? <p className="mt-4 text-lg">{t("noSource")}</p> : null}
       <ul>
-        {[...documents].map(([url, places]) => (
+        {byDocument(sources).map(([url, places]) => (
           <li key={url}>
             <a href={url} target="_blank" rel="noreferrer" className={styles.document}>
               {places.map(({ section }) => (

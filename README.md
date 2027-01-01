@@ -142,7 +142,7 @@ Before you add an AI key online:
 | The label with a hidden order, for the AI test | `src/config/trick-label.ts` |
 | The example label on the home page | `src/config/example-label.ts` |
 | Official documents named on the home page | `src/config/sources.ts` |
-| Logo | `src/components/layout/logo.tsx` and `src/app/icon.svg` |
+| Logo | `src/components/layout/logo.tsx`, `src/app/icon.svg` and `src/app/apple-icon.png` |
 | AI platform, model or key | The AI settings screen, no code |
 | Kinds of AI platform an admin can add | `src/config/ai-platforms.ts` and `src/features/ai/connection.ts` |
 | What Clara asks the AI | The prompt screen, no code. The rules that always count are in `src/features/ai/prompts/` |

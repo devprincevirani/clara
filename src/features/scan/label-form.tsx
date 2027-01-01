@@ -22,9 +22,10 @@ export function LabelForm({ focus = false }: { focus?: boolean }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // On a phone the whole form then fits above the keyboard.
-    if (focus && window.matchMedia("(max-width: 63.99rem)").matches) {
-      form.current?.scrollIntoView({ block: "start" });
+    // On a phone the whole form then fits above the keyboard. The header goes
+    // away while the page moves, so it needs no room.
+    if (focus && form.current && window.matchMedia("(max-width: 63.99rem)").matches) {
+      window.scrollBy(0, form.current.getBoundingClientRect().top - 4);
     }
   }, [focus]);
 
@@ -48,7 +49,7 @@ export function LabelForm({ focus = false }: { focus?: boolean }) {
       ref={form}
       onSubmit={submit}
       noValidate
-      className="day scroll-mt-3 rounded-panel p-4 shadow-panel sm:p-7"
+      className="day rounded-panel p-4 shadow-panel sm:p-7"
     >
       <Field name="label" label={t("field")} hint={t("hint")} error={error}>
         {({ className, ...props }) => (

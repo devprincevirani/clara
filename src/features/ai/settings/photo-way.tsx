@@ -50,29 +50,31 @@ function ModelInUse({ model, backup }: { model: RouteModel; backup: number }) {
           <Line word={way("read")} className={styles.out} />
         </>
       ) : null}
-      <p>
+      <p className="leading-snug">
         <strong>{isMain ? t("main") : t("backup", { number: backup })}</strong>{" "}
         {isMain ? t("mainHint") : t("backupHint")}
       </p>
       <h3 className={styles.model}>{model.modelId}</h3>
-      <Link
-        href={site.links.aiPlatform(model.platform.id)}
-        className="inline-flex min-h-touch items-center underline underline-offset-4"
-      >
-        {model.platform.name}
-      </Link>
       {model.testPassed === false ? (
-        <p className="mb-2 font-bold">{t("failed")}</p>
+        <p className="mt-1 font-bold">{t("failed")}</p>
       ) : null}
-      <div className="mt-1 flex flex-wrap gap-2.5">
-        {isMain ? null : (
-          <form action={makeMain.bind(null, model.id)}>
-            <SubmitButton variant="secondary">{t("makeMain")}</SubmitButton>
+      <div className={styles.buttons}>
+        <Link
+          href={site.links.aiPlatform(model.platform.id)}
+          className="mr-auto inline-flex min-h-touch items-center underline underline-offset-4"
+        >
+          {model.platform.name}
+        </Link>
+        <div>
+          {isMain ? null : (
+            <form action={makeMain.bind(null, model.id)}>
+              <SubmitButton variant="secondary">{t("makeMain")}</SubmitButton>
+            </form>
+          )}
+          <form action={stopUsing.bind(null, model.id)}>
+            <SubmitButton variant="secondary">{t("stop")}</SubmitButton>
           </form>
-        )}
-        <form action={stopUsing.bind(null, model.id)}>
-          <SubmitButton variant="secondary">{t("stop")}</SubmitButton>
-        </form>
+        </div>
       </div>
     </li>
   );
@@ -89,11 +91,12 @@ function NoModel({ platforms: [first] }: NoModelProps) {
       <p className="mt-4 max-w-md text-lg text-ink-soft">
         {t("inUse.emptyBody")} {first ? t("inUse.chooseModel") : null}
       </p>
-      <Button asChild size="large" className="mt-6 max-sm:w-full">
-        <Link href={first ? site.links.aiPlatform(first.id) : site.links.aiNew}>
-          {first ? t("inUse.open", { name: first.name }) : t("platforms.add")}
-        </Link>
-      </Button>
+      {/* Without a platform, the button at the top of the page is the next step. */}
+      {first ? (
+        <Button asChild size="large" className="mt-6 max-sm:w-full">
+          <Link href={site.links.aiPlatform(first.id)}>{t("inUse.open", { name: first.name })}</Link>
+        </Button>
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { contact } from "@/config/contact";
 import { expectAccessible, expectNoSidewaysScroll } from "./helpers";
 
 for (const [link, address, title] of [
@@ -13,10 +12,7 @@ for (const [link, address, title] of [
     await expect(page).toHaveURL(new RegExp(`${address}$`));
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page).toHaveTitle(new RegExp(title));
-    await expect(page.getByRole("main").getByRole("link", { name: contact.email })).toHaveAttribute(
-      "href",
-      `mailto:${contact.email}`,
-    );
+    await expect(page.getByRole("main")).toContainText("Clara is the company that makes this app.");
     await expectNoSidewaysScroll(page);
     await expectAccessible(page);
   });

@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Tag } from "@/components/ui/tag";
 import type { ResultItem } from "@/features/ingredients/result";
 import { useResult } from "./result-context";
+import { WarningTag } from "./warning-tag";
 
 type ItemTagsProps = {
   item: ResultItem;
@@ -31,6 +32,7 @@ export function ItemTags({ item, groups = false }: ItemTagsProps) {
             : t("allergen")}
         </Tag>
       ) : null}
+      <WarningTag record={record} />
       {record?.isAddedSugar ? <Tag>{t("addedSugar")}</Tag> : null}
       {record?.kind === "ADDITIVE" ? <Tag>{t("additive")}</Tag> : null}
       {record?.insNumber ? (

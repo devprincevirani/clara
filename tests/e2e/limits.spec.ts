@@ -89,6 +89,7 @@ test("an admin changes the limits and sees what they do", async ({ page, browser
   await expect(page.getByText("1 of 5")).toBeVisible();
 
   // A mistake is explained, and the text stays.
+  await page.getByRole("heading", { name: "Limits for one day" }).click();
   const site = page.getByLabel("Photos for the whole site");
   const save = page.getByRole("button", { name: "Save the limits" });
   await site.fill("many");
@@ -121,6 +122,7 @@ test("the price that an admin types counts from the next photo on", async ({ pag
   const model = page
     .getByRole("listitem")
     .filter({ has: page.getByRole("heading", { name: "reads-well" }) });
+  await model.getByRole("heading", { name: /^Price in US dollars/ }).click();
   await model.getByLabel("Going in ($)").fill("1000");
   await model.getByLabel("Coming out ($)").fill("5000");
   await model.getByRole("button", { name: "Save the price" }).click();

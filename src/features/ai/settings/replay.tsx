@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { useCalm } from "@/lib/use-calm";
 
 type ReplayProps = { label: string; text: string; children: ReactNode };
@@ -24,11 +23,15 @@ export function Replay({ label, text, children }: ReplayProps) {
     <>
       <div ref={start} />
       <Fragment key={round}>{children}</Fragment>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-gutter pb-9">
-        <Button size="large" onClick={play} className="max-sm:w-full">
+      <div className="flex flex-wrap items-center gap-x-6 px-gutter pb-5 lg:pb-9">
+        <p className="text-lg leading-snug text-ink-soft">{text}</p>
+        <button
+          type="button"
+          onClick={play}
+          className="inline-flex min-h-touch items-center font-bold underline decoration-2 underline-offset-4 hover:decoration-4"
+        >
           {label}
-        </Button>
-        <p className="flex-[1_1_18rem] text-lg text-ink-soft">{text}</p>
+        </button>
       </div>
     </>
   );

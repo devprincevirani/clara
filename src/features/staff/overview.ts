@@ -1,6 +1,7 @@
 import "server-only";
 import { listRoute } from "@/features/ai/repository";
 import { loadIngredientDetails } from "@/features/ingredients/repository";
+import { listRecords } from "@/features/ingredients/records/repository";
 import type { IngredientDetails } from "@/features/ingredients/result";
 import type { Database } from "@/lib/prisma-client";
 
@@ -31,11 +32,29 @@ export async function loadAllRecords(db: Database, locale: string) {
   );
 }
 
+/** What a search needs to find a record, next to the name that shoppers see. */
+export type SearchNames = { names: string[]; insNumber: string | null };
+
+/** The other names on labels of every record, by its slug. */
+export async function loadSearchNames(db: Database): Promise<Map<string, SearchNames>> {
+  const records = await listRecords(db);
+  return new Map(
+    records.map(({ slug, displayName, names, insNumber }) => [
+      slug,
+      { names: names.filter((name) => name !== displayName), insNumber },
+    ]),
+  );
+}
+
+/** The words that still wait for an answer. */
+export const countUnknownWords = (db: Database) =>
+  db.unknownIngredient.count({ where: { status: "NEW" } });
+
 /** The numbers and records of the start page, for every staff member. */
 export async function loadOverview(db: Database, locale: string): Promise<Overview> {
   const [records, unknownCount, words] = await Promise.all([
     loadAllRecords(db, locale),
-    db.unknownIngredient.count({ where: { status: "NEW" } }),
+    countUnknownWords(db),
     db.unknownIngredient.findMany({
       where: { status: "NEW" },
       orderBy: [{ timesSeen: "desc" }, { lastSeenAt: "desc" }, { id: "asc" }],

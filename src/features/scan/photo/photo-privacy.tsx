@@ -21,7 +21,7 @@ export function PhotoPrivacy({ readers }: { readers: PhotoCompany[] }) {
       {/* The padding only makes the place to tap larger. */}
       <Link
         href={site.links.privacy}
-        className="py-3 font-semibold underline underline-offset-4"
+        className="py-3.5 font-semibold underline underline-offset-4"
       >
         {t("privacyMore")}
       </Link>

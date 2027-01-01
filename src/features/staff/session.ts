@@ -10,8 +10,8 @@ import { can, type Permission } from "@/lib/permissions";
 export const getStaff = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
-  const { id, name, email, role } = session.user;
-  return { id, name, email, role };
+  const { id, name, role } = session.user;
+  return { id, name, role };
 });
 
 /**

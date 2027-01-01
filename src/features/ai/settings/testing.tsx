@@ -22,7 +22,7 @@ export function TestButton({ action, label, pending }: TestButtonProps) {
   return (
     <form action={action}>
       <TestingMark />
-      <SubmitButton pending={pending}>{label}</SubmitButton>
+      <SubmitButton variant="secondary" pending={pending}>{label}</SubmitButton>
     </form>
   );
 }

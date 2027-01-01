@@ -15,10 +15,12 @@ import { useWarnings } from "./use-warnings";
 
 type RowProps = {
   item: ResultItem;
+  /** A phone shows it only when the person asks for the whole list. */
+  later: boolean;
   onCorrect: (item: ResultItem, name: string) => void;
 };
 
-function Row({ item, onCorrect }: RowProps) {
+function Row({ item, later, onCorrect }: RowProps) {
   const t = useTranslations("details");
   const { result, nameOf, recordOf } = useResult();
   const explanation = useExplanation();
@@ -29,6 +31,7 @@ function Row({ item, onCorrect }: RowProps) {
   return (
     <li
       data-item={item.key}
+      data-later={later || undefined}
       className={styles.row}
       data-look={needsLook(item) || undefined}
     >
@@ -68,12 +71,23 @@ function Row({ item, onCorrect }: RowProps) {
   );
 }
 
+type RowsProps = Pick<RowProps, "onCorrect"> & {
+  items: ResultItem[];
+  /** What a phone does not show yet. */
+  later: ResultItem[];
+};
+
 /** Every ingredient once, with all that needs no tap to read. */
-export function Rows({ items, onCorrect }: { items: ResultItem[] } & Pick<RowProps, "onCorrect">) {
+export function Rows({ items, later, onCorrect }: RowsProps) {
   return (
     <ul className={styles.rows}>
       {items.map((item) => (
-        <Row key={item.key} item={item} onCorrect={onCorrect} />
+        <Row
+          key={item.key}
+          item={item}
+          later={later.includes(item)}
+          onCorrect={onCorrect}
+        />
       ))}
     </ul>
   );

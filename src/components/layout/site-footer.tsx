@@ -10,8 +10,8 @@ export function SiteFooter() {
 
   return (
     <footer className="bg-surface">
-      <Container className="grid gap-x-12 gap-y-4 pt-6 pb-8 text-ink-soft lg:grid-cols-2">
-        <nav aria-label={t("links")} className="lg:col-span-2">
+      <Container className="grid gap-x-12 gap-y-1 pt-3 pb-6 text-ink-soft lg:grid-cols-[auto_1fr] lg:items-center lg:py-6">
+        <nav aria-label={t("links")}>
           <ul className="flex flex-wrap gap-x-8">
             {pages.map((page) => (
               <li key={page}>
@@ -25,8 +25,7 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <p className="max-w-2xl">{t("disclaimer")}</p>
-        <p className="max-w-2xl">{t("pictures")}</p>
+        <p className="max-w-3xl">{t("disclaimer")}</p>
       </Container>
     </footer>
   );

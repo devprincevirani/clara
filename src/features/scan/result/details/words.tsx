@@ -4,13 +4,14 @@ import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { site } from "@/config/site";
-import { factsOf } from "@/features/ingredients/facts";
+import { factsOf, warningOf } from "@/features/ingredients/facts";
 import type { IngredientDetails, ResultItem } from "@/features/ingredients/result";
 import { splitName } from "@/features/ingredients/short-name";
 import { AllergenPicture } from "@/features/pictures/allergen-picture";
 import { mainJob } from "@/features/pictures/main-job";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { useMedia } from "@/lib/use-media";
 import { usePercent } from "../item-title";
 import { CheckedStatus } from "../record-source";
 import { useResult } from "../result-context";
@@ -19,7 +20,7 @@ import { canShow, Job } from "./job";
 import { LookingUp } from "./looking-up";
 import { Fact, Said } from "./said";
 import { Sources } from "./sources";
-import { hasAdvice, Warnings } from "./warnings";
+import { hasAdvice, Limits, Warnings } from "./warnings";
 
 /** The name is as large as its longest word allows. */
 function Name({ name }: { name: string }) {
@@ -62,8 +63,15 @@ function Allergens({ item, known }: { item: ResultItem; known: boolean }) {
   );
 }
 
+type RecordFactsProps = {
+  item: ResultItem;
+  record: IngredientDetails;
+  /** False when the warnings already stand below the name. */
+  warnings: boolean;
+};
+
 /** What our record says. Every sentence comes from the database. */
-function RecordFacts({ item, record }: { item: ResultItem; record: IngredientDetails }) {
+function RecordFacts({ item, record, warnings }: RecordFactsProps) {
   const t = useTranslations("details");
   const tags = useTranslations("result.tags");
   const jobName = useTranslations("additiveClasses");
@@ -89,7 +97,8 @@ function RecordFacts({ item, record }: { item: ResultItem; record: IngredientDet
           <Said fact={why} />
         </Fact>
       ) : null}
-      <Warnings record={record} />
+      {warnings ? <Warnings record={record} /> : null}
+      <Limits record={record} />
       {main && others.length > 0 ? (
         <Fact title={t("otherJobs")}>{capital(names(others))}</Fact>
       ) : null}
@@ -138,7 +147,7 @@ function NotKnown({ item, onCorrect }: Pick<WordsProps, "item" | "onCorrect">) {
             {t("useSuggestion", { name })}
           </Button>
         ))}
-        <ChangeText />
+        <FixList />
       </section>
     );
   }
@@ -147,7 +156,7 @@ function NotKnown({ item, onCorrect }: Pick<WordsProps, "item" | "onCorrect">) {
       <section className={cn(styles.message, styles.look)}>
         <h3>{t("conflictTitle")}</h3>
         <p>{t("conflictBody", { names: format.list(names) })}</p>
-        <ChangeText />
+        <FixList />
       </section>
     );
   }
@@ -172,13 +181,13 @@ function NotKnown({ item, onCorrect }: Pick<WordsProps, "item" | "onCorrect">) {
   );
 }
 
-function ChangeText() {
-  const t = useTranslations("details");
+function FixList() {
+  const t = useTranslations("result");
   return (
     <Button asChild variant="secondary" size="large">
       {/* The open details have their own place in the history. The page takes it. */}
       <Link href={site.links.check} replace>
-        {t("changeText")}
+        {t("fix")}
       </Link>
     </Button>
   );
@@ -200,6 +209,7 @@ export function Words({ item, moves, onCorrect }: WordsProps) {
   const format = useFormatter();
   const percent = usePercent()(item);
   const job = record && shownJob(item, record);
+  const wide = useMedia("(min-width: 64rem)", true);
 
   return (
     <article className={cn("day", styles.words)} data-moves={moves || undefined}>
@@ -216,10 +226,16 @@ export function Words({ item, moves, onCorrect }: WordsProps) {
       </div>
       <Name name={nameOf(item)} />
       {item.allergens.length > 0 ? <Allergens item={item} known={Boolean(record)} /> : null}
+      {/* On a phone the end of the page is far away, so these come first. */}
+      {record && !wide && warningOf(record) ? (
+        <dl>
+          <Warnings record={record} />
+        </dl>
+      ) : null}
       {record ? null : <NotKnown item={item} onCorrect={onCorrect} />}
       {record && job ? <Job job={job} record={record} /> : null}
       <dl>
-        {record ? <RecordFacts item={item} record={record} /> : null}
+        {record ? <RecordFacts item={item} record={record} warnings={wide} /> : null}
         <Fact title={t("onLabel")} className={percent ? styles.amount : undefined}>
           {percent ? <strong>{percent.share}</strong> : null}
           <span>“{item.text}”</span>

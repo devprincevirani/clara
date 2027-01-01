@@ -20,6 +20,7 @@ import { TrickLabel } from "@/features/ai/settings/trick-label";
 import { Photo } from "@/features/pictures/photo";
 import { requireStaff } from "@/features/staff/session";
 import { StaffTexts } from "@/features/staff/staff-texts";
+import { SummaryFold } from "@/features/staff/summary-fold";
 import { db } from "@/lib/db";
 
 type PlatformPageProps = { params: Promise<{ id: string }> };
@@ -80,8 +81,10 @@ export default async function PlatformPage({ params }: PlatformPageProps) {
           </div>
         </div>
 
-        <TokenPieces />
-        <TrickLabel />
+        <SummaryFold title={t("how.title")} now={t("how.now")} className={`night ${styles.how}`}>
+          <TokenPieces />
+          <TrickLabel />
+        </SummaryFold>
 
         <div className={`day ${styles.end}`}>
           <section>

@@ -116,6 +116,23 @@
   line-height: 0.8;
   letter-spacing: -0.01em;
 }
+/* Every tile opens. On a photo the sign has the ground of the page. */
+.arrow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.25rem;
+  pointer-events: none;
+}
+.picture .arrow {
+  background: var(--color-night);
+  color: #fff;
+}
+.tile:hover .arrow {
+  translate: 2px 0;
+}
 .words {
   padding: 0.5rem 0.25rem 0.875rem 0.625rem;
 }
@@ -125,13 +142,24 @@
   line-height: 1.05;
   letter-spacing: 0;
 }
-.fewTags {
+.signs {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
 }
+.signs:empty {
+  display: none;
+}
 .fewTags:not(:empty) {
   margin-top: 0.375rem;
+}
+/* On a small tile the words of a tag fit in one line. */
+.signs > span {
+  padding-inline: 0.375rem;
+  font-stretch: 88%;
+}
+.signs svg {
+  display: none;
 }
 .words .explanation,
 .allTags {
@@ -166,6 +194,9 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 6;
 }
+.named .arrow {
+  padding: 0.25rem;
+}
 .named .explanation {
   display: none;
 }
@@ -184,7 +215,8 @@
   align-items: flex-start;
   gap: 0.375rem;
   margin-top: auto;
-  padding-bottom: 0.625rem;
+  /* Room for the arrow. */
+  padding-bottom: 1.75rem;
   font-size: 0.9375rem;
   line-height: 1.2;
 }
@@ -301,22 +333,22 @@
   .wall[data-one-row="1"],
   .wall[data-one-row="2"],
   .wall[data-one-row="3"] {
-    --high: clamp(15rem, 100svh - var(--around), 38rem);
+    --high: clamp(13.5rem, 100svh - var(--around), 38rem);
   }
 }
 @media (min-width: 80rem) {
   .wall[data-one-row="4"] {
-    --high: clamp(15rem, 100svh - var(--around), 38rem);
+    --high: clamp(13.5rem, 100svh - var(--around), 38rem);
   }
 }
 @media (min-width: 90rem) {
   .wall[data-one-row="5"] {
-    --high: clamp(15rem, 100svh - var(--around), 38rem);
+    --high: clamp(13.5rem, 100svh - var(--around), 38rem);
   }
 }
 @media (min-width: 112.5rem) {
   .wall[data-one-row="6"] {
-    --high: clamp(15rem, 100svh - var(--around), 38rem);
+    --high: clamp(13.5rem, 100svh - var(--around), 38rem);
   }
 }
 @media (min-width: 64rem) {
@@ -328,6 +360,16 @@
 
 /* Without a photo there is room below the name. */
 @container (min-width: 9.5rem) {
+  .signs > span {
+    padding-inline: 0.5625rem;
+    font-stretch: 100%;
+  }
+  .signs svg {
+    display: inline;
+  }
+  .foot {
+    padding-bottom: 0.625rem;
+  }
   .known .explanation {
     display: -webkit-box;
     overflow: hidden;

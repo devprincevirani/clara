@@ -4,7 +4,6 @@ import type { Database, Transaction } from "@/lib/prisma-client";
 export type Member = {
   id: string;
   name: string;
-  email: string;
   role: StaffRole;
   createdAt: Date;
 };
@@ -13,7 +12,7 @@ export type Member = {
 export function listTeam(db: Database): Promise<Member[]> {
   return db.user.findMany({
     orderBy: [{ role: "asc" }, { name: "asc" }, { id: "asc" }],
-    select: { id: true, name: true, email: true, role: true, createdAt: true },
+    select: { id: true, name: true, role: true, createdAt: true },
   });
 }
 

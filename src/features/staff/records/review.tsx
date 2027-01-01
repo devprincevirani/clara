@@ -44,6 +44,8 @@ type ReviewProps = {
   sources: ReactNode;
   /** "sources" has each sentence beside the words of its source. */
   hasPairs: boolean;
+  /** The button to the source, for screens where "sources" can be far away. */
+  openSource: ReactNode;
   /** Takes the place of all this after the last check. */
   finished: ReactNode;
 };
@@ -65,6 +67,7 @@ export function Review(props: ReviewProps) {
 
   // After a reload or the Back button the last step is an old one.
   const arrives = step?.to === slug ? step : null;
+  const canMatch = hasSource && checkedBy === null;
   const isFinished = checked === total && news?.what === "checked";
 
   // The name gets the focus, never the button: the next text is not read yet.
@@ -228,7 +231,8 @@ export function Review(props: ReviewProps) {
             </Button>
           </div>
         ) : (
-          <div data-bottom-bar className={styles.bar}>
+          <div data-bottom-bar className={styles.bar} data-compare={canMatch || undefined}>
+            {canMatch ? props.openSource : null}
             <MainButton
               slug={slug}
               next={next}

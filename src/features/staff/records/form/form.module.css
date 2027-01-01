@@ -11,7 +11,7 @@
 }
 /* The keyboard never reaches something that the bar hides. */
 :global(html):has(.screen) {
-  scroll-padding-block: 1rem 9rem;
+  scroll-padding-block: calc(var(--staff-stuck) + 1rem) 9rem;
 }
 .fields {
   display: grid;
@@ -486,7 +486,7 @@
   .screen {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-    min-height: calc(100svh - 4rem);
+    min-height: calc(100svh - var(--staff-top));
   }
   .sheet {
     order: 1;
@@ -508,6 +508,6 @@
   }
   .preview > div {
     position: sticky;
-    top: min(1.25rem, 100svh - var(--high, 0px) - 1.25rem);
+    top: min(var(--staff-stuck) + 1.25rem, 100svh - var(--high, 0px) - 1.25rem);
   }
 }

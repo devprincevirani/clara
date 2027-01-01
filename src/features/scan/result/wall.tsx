@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { Tag } from "@/components/ui/tag";
@@ -16,6 +17,7 @@ import { Thumb } from "./thumb";
 import { useExplanation } from "./use-explanation";
 import { useWarnings } from "./use-warnings";
 import styles from "./wall.module.css";
+import { WarningTag } from "./warning-tag";
 
 /** A photo, or its job or number. Otherwise the name would stand there twice. */
 const hasOwnPicture = (record: IngredientDetails | undefined) =>
@@ -32,7 +34,12 @@ type TileProps = {
   turns: boolean;
   /** The warnings in place of what it is. */
   warnings: boolean;
+  /** A phone shows it only when the person asks for the whole list. */
+  later: boolean;
 };
+
+/** Says without words that a tile opens. */
+const Arrow = () => <ChevronRight aria-hidden className={styles.arrow} />;
 
 /** The sentence on a tile. */
 function useSentence() {
@@ -44,7 +51,7 @@ function useSentence() {
 }
 
 /** A photo with the name below it. */
-function PhotoTile({ item, place, sizes, turns, warnings }: TileProps) {
+function PhotoTile({ item, place, sizes, turns, warnings, later }: TileProps) {
   const t = useTranslations("result.tags");
   const record = useResult().recordOf(item);
   const sentence = useSentence();
@@ -53,6 +60,7 @@ function PhotoTile({ item, place, sizes, turns, warnings }: TileProps) {
   return (
     <li
       data-item={item.key}
+      data-later={later || undefined}
       className={cn(styles.tile, turns && styles.turns)}
       style={{ "--place": Math.min(place, 12) } as CSSProperties}
     >
@@ -65,6 +73,7 @@ function PhotoTile({ item, place, sizes, turns, warnings }: TileProps) {
           eager={place < 8}
         />
         {percent ? <span className={styles.percent}>{percent.share}</span> : null}
+        <Arrow />
       </div>
       <div className={styles.words}>
         <ItemTitle item={item} className={styles.open!} />
@@ -72,8 +81,9 @@ function PhotoTile({ item, place, sizes, turns, warnings }: TileProps) {
         <div className={styles.allTags}>
           <ItemTags item={item} groups />
         </div>
-        <div className={styles.fewTags}>
+        <div className={cn(styles.signs, styles.fewTags)}>
           {item.allergens.length > 0 ? <Tag tone="notice">{t("allergen")}</Tag> : null}
+          <WarningTag record={record} />
           {record?.foundByAi ? <Tag>{t("foundByAi")}</Tag> : null}
         </div>
       </div>
@@ -82,7 +92,7 @@ function PhotoTile({ item, place, sizes, turns, warnings }: TileProps) {
 }
 
 /** No photo and no job to show: the name itself is the picture. */
-function NameTile({ item, place, turns, warnings }: TileProps) {
+function NameTile({ item, place, turns, warnings, later }: TileProps) {
   const t = useTranslations("result.tags");
   const { nameOf, recordOf } = useResult();
   const record = recordOf(item);
@@ -95,6 +105,7 @@ function NameTile({ item, place, turns, warnings }: TileProps) {
   return (
     <li
       data-item={item.key}
+      data-later={later || undefined}
       data-picture
       className={cn(
         styles.tile,
@@ -120,12 +131,16 @@ function NameTile({ item, place, turns, warnings }: TileProps) {
       )}
       <div className={styles.foot}>
         {percent ? <span className={styles.percent}>{percent.share}</span> : null}
-        {item.allergens.length > 0 ? <Tag tone="notice">{t("allergen")}</Tag> : null}
+        <div className={styles.signs}>
+          {item.allergens.length > 0 ? <Tag tone="notice">{t("allergen")}</Tag> : null}
+          <WarningTag record={record} />
+        </div>
         {look ? <strong>{t("check")}</strong> : null}
         {looking ? <Looking /> : null}
         {record || look || looking ? null : <span>{t("unknown")}</span>}
         {record?.foundByAi ? <span>{t("foundByAi")}</span> : null}
       </div>
+      <Arrow />
     </li>
   );
 }
@@ -140,9 +155,11 @@ type WallProps = {
   lookedUp: string[];
   /** Shows the warnings, because the person asked for them. */
   warnings: boolean;
+  /** What a phone does not show yet. */
+  later: ResultItem[];
 };
 
-export function Wall({ items, rest, fresh, lookedUp, warnings }: WallProps) {
+export function Wall({ items, rest, fresh, lookedUp, warnings, later }: WallProps) {
   const { open, recordOf, nameOf } = useResult();
   const columns = columnsFor(items.length);
   const beside = items.length <= 4 && rest.length <= 10;
@@ -169,6 +186,7 @@ export function Wall({ items, rest, fresh, lookedUp, warnings }: WallProps) {
               place={place}
               turns={lookedUp.includes(item.key) && item.status === "matched"}
               warnings={warnings}
+              later={later.includes(item)}
               sizes={`(min-width: 90rem) ${Math.ceil(100 / columns[5]!)}vw, ${Math.ceil(100 / columns[3]!)}vw`}
             />
           );

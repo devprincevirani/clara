@@ -48,7 +48,7 @@ test("an admin changes a role and removes a person", async ({ page, browser }) =
   await signIn(page, admin);
   await page.goto("/admin/team");
   const buttons = page.getByRole("group", { name: person.name });
-  await expect(page.getByRole("listitem").filter({ hasText: admin.email })).toContainText("You");
+  await expect(page.getByRole("listitem").filter({ hasText: admin.name })).toContainText("You");
   await expect(page.getByRole("group", { name: admin.name })).toHaveCount(0);
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
@@ -65,7 +65,7 @@ test("an admin changes a role and removes a person", async ({ page, browser }) =
   await buttons.getByRole("button", { name: "Remove" }).click();
   await answer(page, "Remove");
   await expect(page.getByRole("status")).toHaveText(`${person.name} is removed and signed out.`);
-  await expect(page.getByText(person.email)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: person.name })).toHaveCount(0);
   await expectAccessible(page);
 
   // Their page is still open, but they can do nothing with it any more.
@@ -73,7 +73,7 @@ test("an admin changes a role and removes a person", async ({ page, browser }) =
   await answer(theirs, "Remove");
   await expect(theirs).toHaveURL(/\/admin\/login$/);
   await page.reload();
-  await expect(page.getByText(reviewer.email)).toBeVisible();
+  await expect(page.getByRole("heading", { name: reviewer.name })).toBeVisible();
   await context.close();
 });
 
@@ -86,25 +86,23 @@ test("a reviewer cannot open the team and the usage", async ({ page }) => {
   const source = await (await page.request.get("/admin")).text();
   expect(source).not.toContain("/admin/team");
   expect(source).not.toContain("/admin/usage");
-  await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
+  const places = page.getByRole("navigation", { name: "Menu" }).getByRole("link");
+  await expect(places).toHaveText([/^Records$/, /^Words/]);
 });
 
 test("an admin finds every page from the menu", async ({ page }) => {
   await signIn(page, admin);
   await page.goto("/admin");
+  const menu = page.getByRole("navigation", { name: "Menu" });
   for (const [name, heading] of [
     ["Usage", "Usage"],
     ["Team", "Team"],
-    ["AI settings", "AI settings"],
+    ["AI", "AI settings"],
   ] as const) {
-    const menu = page.getByRole("button", { name: "Menu" });
-    if (await menu.isVisible()) {
-      await menu.click();
-      await expectAccessible(page);
-    }
-    await page.getByRole("navigation", { name: "Menu" }).getByRole("link", { name }).click();
+    const place = menu.getByRole("link", { name, exact: true });
+    await place.click();
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(place).toHaveAttribute("aria-current", "page");
   }
 });
 
@@ -124,4 +122,20 @@ test("the usage page can be read with the keyboard", async ({ page }) => {
       await expect(day).not.toHaveAttribute("aria-valuetext", /^Today, /, { timeout: 500 });
     }).toPass();
   }
+});
+
+test("no page shows or sends an email address", async ({ page }) => {
+  await signIn(page, admin);
+  const address = /[\w.+-]+@[\w-]+\.[a-z]{2,}|mailto:/i;
+  const shopper = ["/", "/about", "/privacy", "/terms", "/scan/check", "/scan/result", "/no-such-page"];
+  for (const path of [...shopper, "/admin", "/admin/team"]) {
+    const source = await (await page.request.get(path)).text();
+    expect(source, path).toContain("Clara");
+    expect(source, path).not.toMatch(address);
+  }
+  await page.goto("/admin/team");
+  await expect(page.getByRole("heading", { name: reviewer.name })).toBeVisible();
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(page.getByRole("dialog", { name: "Account" })).toContainText(admin.name);
+  expect(await page.content()).not.toMatch(address);
 });

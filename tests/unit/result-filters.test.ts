@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { warningOf } from "@/features/ingredients/facts";
 import { buildResult } from "@/features/ingredients/build-result";
 import { matchLabel } from "@/features/ingredients/match";
 import type { FactKind, IngredientDetails, ResultItem } from "@/features/ingredients/result";
-import { filterItems } from "@/features/scan/result/filters";
+import { filterItems, laterItems } from "@/features/scan/result/filters";
 import { seedIndex } from "./seed-index";
 
 const label = "Salt, Citric acid (INS 330), Tartrazine (INS 211), Wheat bran, Citrc acid";
@@ -55,10 +56,42 @@ describe("filterItems", () => {
     ]);
   });
 
-  it("counts people and side effects as warnings, but not a daily limit", () => {
+  it("counts people, side effects and points to check as warnings, but not a daily limit", () => {
     const { items } = buildResult(matchLabel("Salt, Sugar, Atta, Peanut", seedIndex), {});
     const records = [record("WHAT", "AVOID"), record("EFFECT"), record("LIMIT"), record("CAUTION")];
     const { warnings } = filterItems(items, (item) => records[items.indexOf(item)]);
-    expect(names(warnings)).toEqual(["Salt", "Sugar"]);
+    expect(names(warnings)).toEqual(["Salt", "Sugar", "Peanut"]);
+    // The sign on the tile says which of the two it is.
+    expect(records.map(warningOf)).toEqual(["warning", "warning", null, "caution"]);
+    expect(warningOf(record("CAUTION", "AVOID"))).toBe("warning");
+  });
+});
+
+describe("laterItems", () => {
+  const foods = (count: number) => Array.from({ length: count }, (_, place) => `Food ${place + 1}`);
+  const itemsOf = (list: string[]) => buildResult(matchLabel(list.join(", "), seedIndex), {}).items;
+  const plain = () => record("WHAT");
+
+  it("keeps the start of a long list, and never hides an allergen or a question", () => {
+    // 14 has an allergen, 15 a name and a number that do not match.
+    const items = itemsOf([...foods(13), "Milk solids", "Tartrazine (INS 211)", ...foods(5)]);
+    const later = laterItems(items, plain, []);
+    expect(names(later)).toEqual(["Food 13", ...foods(5)]);
+  });
+
+  it("never hides a warning, a point to check or what was looked up", () => {
+    const items = itemsOf(foods(20));
+    const warned = new Map([
+      [items[13], record("EFFECT")],
+      [items[14], record("CAUTION")],
+      [items[15], record("LIMIT")],
+    ]);
+    const later = laterItems(items, (item) => warned.get(item), [items[16]!.key]);
+    expect(names(later)).toEqual(["Food 13", "Food 16", "Food 18", "Food 19", "Food 20"]);
+  });
+
+  it("shows the whole list when only a few would be left", () => {
+    expect(laterItems(itemsOf(foods(15)), plain, [])).toEqual([]);
+    expect(laterItems(itemsOf(foods(16)), plain, [])).toHaveLength(4);
   });
 });

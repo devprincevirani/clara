@@ -1,0 +1,36 @@
+.search {
+  position: relative;
+  display: block;
+}
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  translate: 0 -50%;
+  color: var(--color-ink-soft);
+}
+.search input {
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem 0.5rem 3.25rem;
+  border: 2px solid var(--color-control);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: 1.1875rem;
+}
+/* Only for a moment, until the page can answer. Nothing flashes then. */
+.search input:disabled {
+  opacity: 1;
+}
+.search input::placeholder {
+  color: var(--color-ink-soft);
+  opacity: 1;
+}
+/* Too small for a finger, and blue on the dark ground. */
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search input:focus-visible {
+  border-color: var(--color-action);
+  outline-offset: 0;
+}

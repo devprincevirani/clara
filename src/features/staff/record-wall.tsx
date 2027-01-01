@@ -3,26 +3,28 @@
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
 import { useCalm } from "@/lib/use-calm";
+import { useReady } from "@/lib/use-ready";
+import { SearchField } from "./search-field";
 import styles from "./start.module.css";
-import { TurnedTile, type Place } from "./turned-tile";
+import { searchRecords } from "./unknown/find-records";
 import { columnsFor, hasGap } from "./wall-layout";
 
 const kinds = ["all", "food", "additive", "allergen", "unchecked"] as const;
 type Kind = (typeof kinds)[number];
 
+/** So many tiles are on a phone at first: full rows, with two or three in each. */
+const few = 12;
+
 export type WallTile = {
-  id: string;
   slug: string;
   name: string;
+  /** Other names on labels, and the number, for the search. */
+  names: string[];
+  insNumber: string | null;
   kinds: Kind[];
   front: ReactNode;
   back: ReactNode;
@@ -36,30 +38,43 @@ type RecordWallProps = {
 
 const soft = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
-/** Every record as a tile. Choose a group, or turn a tile over to read it. */
+/** Every record as a tile. Find one by its name, or choose a group. A tap opens it. */
 export function RecordWall({ tiles, long }: RecordWallProps) {
   const t = useTranslations("staff.wall");
   const calm = useCalm();
+  const ready = useReady();
   const [kind, setKind] = useState<Kind>("all");
-  const [open, setOpen] = useState<{ id: string; place: Place } | null>(null);
+  const [text, setText] = useState("");
+  const [all, setAll] = useState(false);
   const wall = useRef<HTMLUListElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
   /** Where every tile was before the last choice. */
   const before = useRef<Map<string, DOMRect> | null>(null);
-  /** The tile that gets the focus back after it is closed. */
-  const focusNext = useRef<string | null>(null);
 
-  const shown = tiles.filter((tile) => tile.kinds.includes(kind));
-  const wide = columnsFor(shown.length, long ? 8 : 5, long ? 2.4 : 1.2);
-  const middle = columnsFor(shown.length, 5);
-  const small = shown.length > 8 ? 3 : 2;
+  const isSearch = text.trim() !== "";
+  const shown = searchRecords(
+    text,
+    tiles.filter((tile) => tile.kinds.includes(kind)),
+  );
+  // While somebody types, the tiles keep their size.
+  const count = isSearch ? tiles.length : shown.length;
+  const wide = columnsFor(count, long ? 8 : 5, long ? 2.4 : 1.2);
+  const middle = columnsFor(count, 5);
+  const small = count > 8 ? 3 : 2;
+  const gap = (columns: number) => !isSearch && hasGap(shown.length, columns);
 
   const items = () => [...(wall.current?.children ?? [])] as HTMLElement[];
 
+  function find(next: string) {
+    setText(next);
+    // On a phone the keyboard covers the lower half, so what is found moves up.
+    if (!isSearch) tools.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  }
+
   function choose(next: Kind) {
     before.current = new Map(
-      items().map((item) => [item.dataset.id!, item.getBoundingClientRect()]),
+      items().map((item) => [item.dataset.slug!, item.getBoundingClientRect()]),
     );
-    setOpen(null);
     setKind(next);
   }
 
@@ -69,11 +84,13 @@ export function RecordWall({ tiles, long }: RecordWallProps) {
     before.current = null;
     if (!old || calm) return;
     for (const item of items()) {
-      const from = old.get(item.dataset.id!);
+      const from = old.get(item.dataset.slug!);
       const to = item.getBoundingClientRect();
-      if (to.top > window.innerHeight) continue;
+      if (to.width === 0 || to.top > window.innerHeight) continue;
+      // A width of 0: it was there, but not on the screen of this phone.
+      const moves = from && from.width > 0;
       item.animate(
-        from
+        moves
           ? {
               transformOrigin: ["0 0", "0 0"],
               transform: [
@@ -82,40 +99,28 @@ export function RecordWall({ tiles, long }: RecordWallProps) {
               ],
             }
           : { opacity: [0, 1], transform: ["scale(0.88)", "none"] },
-        { duration: from ? 460 : 300, easing: soft },
+        { duration: moves ? 460 : 300, easing: soft },
       );
     }
   }, [kind, calm]);
 
-  // The tile is hidden while its other side is open, so its focus comes after.
-  useLayoutEffect(() => {
-    if (open || !focusNext.current) return;
-    items()
-      .find(({ dataset }) => dataset.id === focusNext.current)
-      ?.querySelector("button")
-      ?.focus({ preventScroll: true });
-    focusNext.current = null;
-  }, [open]);
-
-  function turn(id: string, tile: HTMLElement) {
-    const from = tile.getBoundingClientRect();
-    const all = wall.current!.getBoundingClientRect();
-    setOpen({
-      id,
-      place: {
-        left: from.left - all.left,
-        top: from.top - all.top,
-        width: from.width,
-        height: from.height,
-      },
-    });
-  }
-
-  const turned = shown.find(({ id }) => id === open?.id);
   return (
     <section aria-label={t("title")} className={styles.records}>
-      <div className={styles.choices}>
-        <div role="group" aria-label={t("choose")}>
+      <div ref={tools} className={styles.tools}>
+        <SearchField
+          label={t("search")}
+          value={text}
+          onChange={find}
+          disabled={!ready}
+          className={styles.find}
+        />
+        <Button asChild variant="secondary" className={styles.new}>
+          <Link href={site.links.recordNew}>
+            <Plus aria-hidden strokeWidth={2.6} className="size-5" />
+            {t("new")}
+          </Link>
+        </Button>
+        <div role="group" aria-label={t("choose")} className={styles.choices}>
           {kinds.map((value) => (
             <button
               key={value}
@@ -128,51 +133,49 @@ export function RecordWall({ tiles, long }: RecordWallProps) {
             </button>
           ))}
         </div>
-        <Link href={site.links.recordNew}>
-          <Plus aria-hidden strokeWidth={2.6} />
-          {t("new")}
-        </Link>
       </div>
-      {shown.length === 0 ? <p className={styles.none}>{t("none")}</p> : null}
+      {/* Always there, so that a screen reader hears every change. */}
+      <p role="status" className={shown.length === 0 ? styles.none : "sr-only"}>
+        {isSearch ? t("found", { count: shown.length }) : shown.length === 0 ? t("none") : null}
+      </p>
       <div className={styles.hold}>
         <ul
           ref={wall}
           className={styles.wall}
           data-kind={kind}
-          data-gap-wide={hasGap(shown.length, wide)}
-          data-gap-middle={hasGap(shown.length, middle)}
-          data-gap-small={hasGap(shown.length, small)}
+          data-search={isSearch}
+          data-few={!all && shown.length > few}
+          data-gap-wide={gap(wide)}
+          data-gap-middle={gap(middle)}
+          data-gap-small={gap(small)}
           style={{ "--wide": wide, "--middle": middle, "--small": small } as CSSProperties}
         >
-          {shown.map(({ id, front, kinds: groups }) => (
-            <li key={id} data-id={id} data-turned={id === open?.id}>
-              <button
-                type="button"
-                aria-expanded={id === open?.id}
-                onClick={(event) => turn(id, event.currentTarget)}
-              >
-                {front}
+          {shown.map(({ record: { slug, front, back, kinds: groups }, by }) => (
+            <li key={slug} data-slug={slug}>
+              <Link href={site.links.record(slug)}>
+                <span className={styles.turn}>
+                  <span className={styles.front}>
+                    {front}
+                    {by ? <span className={styles.also}>{t("also", { name: by })}</span> : null}
+                  </span>
+                  {/* Only an extra look with the mouse. The record says all of it. */}
+                  <span aria-hidden className={styles.back}>
+                    {back}
+                  </span>
+                </span>
                 {groups.includes("unchecked") ? (
                   <span className="sr-only">. {t("notChecked")}</span>
                 ) : null}
-              </button>
+              </Link>
             </li>
           ))}
         </ul>
-        {open && turned ? (
-          <TurnedTile
-            key={open.id}
-            name={turned.name}
-            place={open.place}
-            front={turned.front}
-            back={turned.back}
-            open={{ href: site.links.record(turned.slug), label: t("open") }}
-            closeLabel={t("turnBack")}
-            onClosed={(giveFocus) => {
-              if (giveFocus) focusNext.current = open.id;
-              setOpen((now) => (now?.id === open.id ? null : now));
-            }}
-          />
+        {shown.length > few ? (
+          <div className={styles.more}>
+            <Button variant="secondary" aria-expanded={all} onClick={() => setAll(!all)}>
+              {all ? t("showFewer") : t("showAll", { count: shown.length })}
+            </Button>
+          </div>
         ) : null}
       </div>
     </section>

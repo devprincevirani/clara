@@ -6,7 +6,7 @@ import type { PhotoCompany } from "@/features/ai/photo-companies";
 import { cn } from "@/lib/cn";
 import { useReady } from "@/lib/use-ready";
 import { LabelForm } from "../scan/label-form";
-import { PhotoButtons } from "../scan/photo/photo-buttons";
+import { otherWay, PhotoButtons } from "../scan/photo/photo-buttons";
 import { PhotoPrivacy } from "../scan/photo/photo-privacy";
 import { useScan } from "../scan/photo/scan-provider";
 import { usePhotoDrop } from "../scan/photo/use-photo-drop";
@@ -34,12 +34,13 @@ export function StartBlock({ readers }: { readers: PhotoCompany[] }) {
     <>
       {/* On a phone these buttons stay at the bottom of the screen. */}
       <div data-bottom-bar className={cn(styles.buttons, holding && styles.holding)}>
-        <PhotoButtons onPhoto={read} />
+        <PhotoButtons onPhoto={read} quiet={typing} />
         <Button
           variant="secondary"
           size="large"
           disabled={!ready}
           aria-expanded={typing}
+          className={otherWay}
           onClick={() => setTyping(!typing)}
         >
           {t("type")}

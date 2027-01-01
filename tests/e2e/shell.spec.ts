@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, expectNoSidewaysScroll, section } from "./helpers";
+import { expectAccessible, expectNoSidewaysScroll, explain, resultTitle, section, unfold } from "./helpers";
 
 /** The label on the home page, where every word opens into its food. */
 const example = (page: Page) => page.getByRole("region", { name: "Tap a word" });
@@ -106,12 +106,42 @@ test("the home page shows what additives do, the allergens and the limits", asyn
   for (const limit of ["No scores.", "No guessing.", "No saved photos."]) {
     await expect(page.getByText(limit, { exact: true })).toBeVisible();
   }
+  await unfold(page, "Where the facts come from");
   for (const [name, address] of [
     ["FSSAI", /^https:\/\/www\.fssai\.gov\.in\//],
     ["Codex Alimentarius (FAO and WHO)", /^https:\/\/codex\.fao\.org\//],
   ] as const) {
     await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute("href", address);
   }
+});
+
+test("the menu of a phone leads to every page", async ({ page }) => {
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "Menu" });
+  test.skip(page.viewportSize()!.width >= 1024, "A wide screen has no menu.");
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await open.click();
+  await expect(menu.getByRole("link", { name: "Scan a label" })).toBeVisible();
+  // There is no result yet.
+  await expect(menu.getByRole("link", { name: "Your last result" })).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await open.click();
+  await menu.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(menu).toBeHidden();
+
+  await explain(page, "Salt");
+  await open.click();
+  await menu.getByRole("link", { name: "How Clara works" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await open.click();
+  await menu.getByRole("link", { name: "Your last result" }).click();
+  await expect(resultTitle(page)).toBeVisible();
 });
 
 test("the film loads only when somebody can see it", async ({ page }) => {

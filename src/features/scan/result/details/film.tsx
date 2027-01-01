@@ -32,6 +32,7 @@ export function Film({ place, count, onGo }: FilmProps) {
 
   if (result.ingredients.length < 2) return null;
   const last = result.ingredients.length - 1;
+  const asks = itemAt(result.ingredients[place]!).status === "suggestion";
 
   return (
     <nav data-late aria-label={t("film")} className={styles.film}>
@@ -72,9 +73,12 @@ export function Film({ place, count, onGo }: FilmProps) {
         type="button"
         aria-label={t("next")}
         aria-disabled={place === last}
-        className={styles.step}
+        // A question above has the filled button then.
+        data-quiet={asks || undefined}
+        className={cn(styles.step, styles.next)}
         onClick={() => onGo(place + 1)}
       >
+        {t("nextShort")}
         <ArrowRight aria-hidden />
       </button>
     </nav>

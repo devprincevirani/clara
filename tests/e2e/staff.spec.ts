@@ -125,7 +125,11 @@ test("an admin signs in and out", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: `Hello ${admin.name}` })).toBeVisible();
   expect(page.url()).not.toContain("password");
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  // Who is signed in, and the way out, stand behind one button.
+  await page.getByRole("button", { name: "Account" }).click();
+  const account = page.getByRole("dialog", { name: "Account" });
+  await expect(account).toContainText(admin.name);
+  await account.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto("/admin/ai");
   await expect(page).toHaveURL(/\/admin\/login$/);
@@ -160,16 +164,19 @@ test("the start page shows every record and who reads photos", async ({ page }) 
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
 
-  // On a narrow screen the AI comes before the long list of records.
+  // On a phone the AI has its own place in the bar, so here it comes last.
   const ai = page.getByRole("heading", { name: "broken reads photos" });
   const wall = page.getByRole("region", { name: "Ingredient records" });
   await expect(page.getByRole("link", { name: "Open AI settings" })).toBeVisible();
   await expect(ai).toBeVisible();
-  if (page.viewportSize()!.width < 1000) {
+  if (page.viewportSize()!.width < 768) {
     const [aiPlace, wallPlace] = await Promise.all([ai.boundingBox(), wall.boundingBox()]);
-    expect(aiPlace!.y).toBeLessThan(wallPlace!.y);
+    expect(aiPlace!.y).toBeGreaterThan(wallPlace!.y);
   }
 
+  // A phone shows only the first tiles of a long wall.
+  const showAll = wall.getByRole("button", { name: /^Show all \d+ records$/ });
+  if (await showAll.isVisible()) await showAll.click();
   const tiles = wall.getByRole("listitem");
   const all = await tiles.count();
   await expect(wall.getByRole("button", { name: `All ${all}` })).toHaveAttribute("aria-pressed", "true");
@@ -179,21 +186,11 @@ test("the start page shows every record and who reads photos", async ({ page }) 
   await expect(withAllergen).toHaveText(`With an allergen ${await tiles.count()}`);
   expect(await tiles.count()).toBeLessThan(all);
 
-  // A tile turns over with the facts of the record, and back again.
-  const tile = tiles.filter({ hasText: "Milk solids" }).getByRole("button");
-  await tile.click();
-  const back = wall.getByRole("group", { name: "Milk solids" });
-  await expect(back).toContainText("Allergen: Milk");
-  await expect(back).toContainText("Not checked yet");
-  await expect(back.getByRole("link", { name: "Open this record" })).toBeFocused();
-  // A click on its text is no reason to close it.
-  await back.getByText("Allergen: Milk").click();
-  await expect(back.getByRole("link", { name: "Open this record" })).toBeVisible();
+  // A tile says what it is, and one tap opens the record.
+  const tile = wall.getByRole("link", { name: /Milk solids.*Not checked yet/ });
+  await expect(tile).toHaveAttribute("href", "/admin/records/milk-solids");
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
-  await page.keyboard.press("Escape");
-  await expect(back).toHaveCount(0);
-  await expect(tile).toBeFocused();
 });
 
 test("every part of the start page leads to its work", async ({ page }) => {
@@ -217,8 +214,12 @@ test("every part of the start page leads to its work", async ({ page }) => {
   expect(await words.count()).toBeLessThanOrEqual(3);
 
   const wall = page.getByRole("region", { name: "Ingredient records" });
-  await wall.getByRole("listitem").filter({ hasText: "Peanut" }).getByRole("button").click();
-  await wall.getByRole("link", { name: "Open this record" }).click();
+  // The search also knows the other names, and says when it finds nothing.
+  const search = wall.getByRole("searchbox", { name: "Find a record" });
+  await search.fill("no such record");
+  await expect(wall.getByRole("status")).toHaveText("No record has this name.");
+  await search.fill("groundnut");
+  await wall.getByRole("link", { name: /^Peanut/ }).click();
   await expect(page).toHaveURL(/\/admin\/records\/peanut$/);
   await expect(page.getByRole("heading", { level: 1, name: "Peanut" })).toBeVisible();
 
