@@ -26,6 +26,8 @@ export const limits = {
   listsPerAddress: 100,
   /** Longest time we wait for an AI answer. */
   aiSeconds: 30,
+  /** Characters that an admin may write in the prompt. Each one costs money with every photo. */
+  prompt: 4000,
   /** What staff may write in one record. */
   record: { name: 120, text: 600, names: 40, sources: 10, sourceText: 300, url: 500 },
   /** Characters in a staff password. */

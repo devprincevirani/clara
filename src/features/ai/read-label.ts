@@ -1,7 +1,7 @@
 import { generateText, Output, type LanguageModel } from "ai";
 import { z } from "zod";
 import { limits } from "@/config/limits";
-import { readLabelInstructions, readLabelRequest } from "./prompts/read-label";
+import { buildInstructions, readLabelRequest } from "./prompts/read-label";
 
 /** The shape the AI must answer in ("structured output"). */
 const labelReading = z.object({
@@ -28,13 +28,15 @@ export type Photo = { data: string | Uint8Array; mediaType: string };
 export async function readLabel(
   model: LanguageModel,
   photo: Photo,
+  /** The part that an admin can change. */
+  prompt: string,
   /** Stops the request, for example when the shopper leaves. */
   stop?: AbortSignal,
 ) {
   const timeout = AbortSignal.timeout(limits.aiSeconds * 1000);
   const { output, usage } = await generateText({
     model,
-    instructions: readLabelInstructions,
+    instructions: buildInstructions(prompt),
     messages: [
       {
         role: "user",

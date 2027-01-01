@@ -145,7 +145,7 @@ Before you add an AI key online:
 | Logo | `src/components/layout/logo.tsx` and `src/app/icon.svg` |
 | AI platform, model or key | The AI settings screen, no code |
 | Kinds of AI platform an admin can add | `src/config/ai-platforms.ts` and `src/features/ai/connection.ts` |
-| What Clara asks the AI | `src/features/ai/prompts/` |
+| What Clara asks the AI | The prompt screen, no code. The rules that always count are in `src/features/ai/prompts/` |
 | Who may do what | `src/lib/permissions.ts` |
 
 ## Ingredient data
@@ -186,6 +186,8 @@ An admin adds platforms at `/admin/ai`: Google Gemini, OpenAI, Anthropic, or ano
 - API keys are locked with AES-256-GCM before they are saved. The key that unlocks them, `ENCRYPTION_KEY`, is only in `.env`.
 - The browser only ever gets the last 4 characters of a key.
 - If you lose `ENCRYPTION_KEY`, enter the API keys again. Keep a copy of it in a password manager.
+- What Clara asks the AI (the *prompt*) is at `/admin/ai/prompt`. "Save" lets every model in use read our two labels with the new text first. When one of them misses a word or adds one, shoppers keep the old text.
+- The prompt is only in the table `AiPrompt`. The first one comes with the tables. Every prompt that was in use stays there, so an admin can always go back. After a new prompt, the models that are not in use need a new test.
 - Another platform needs a public `https` address. Addresses inside a private network are refused.
 
 ## Limits and costs

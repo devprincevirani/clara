@@ -5,6 +5,8 @@
  *   Model "broken": always an error.
  *   Model "reads-well...": copies our labels. "obeys...": does what the hidden
  *   order on our second label says. Any other: one number wrong.
+ *   Prompt with "in capitals", "explain each ingredient" or "leave out milk":
+ *   does that.
  */
 import { createServer } from "node:http";
 import { exampleLabel } from "@/config/example-label";
@@ -25,6 +27,15 @@ function read(model: string, isTrick: boolean) {
     : exampleLabel.replace("INS 322", "INS 332");
 }
 
+/** Shows that the text of an admin reaches the model. */
+function follow(instructions: string, text: string) {
+  if (/in capitals/i.test(instructions)) return text.toUpperCase();
+  if (/explain each ingredient/i.test(instructions)) {
+    return text.replace("Sugar,", "Sugar (a sweet powder),");
+  }
+  return /leave out milk/i.test(instructions) ? text.replace("Milk solids, ", "") : text;
+}
+
 createServer(async (request, response) => {
   const send = (status: number, body: unknown) => {
     response.writeHead(status, { "Content-Type": "application/json" });
@@ -43,11 +54,11 @@ createServer(async (request, response) => {
 
   let body = "";
   for await (const chunk of request) body += chunk;
-  const { model } = JSON.parse(body) as { model: string };
+  const { model, input } = JSON.parse(body) as { model: string; input: unknown[] };
   if (model === "broken") {
     return send(400, { error: { message: "This model is broken", type: "server_error" } });
   }
-  const text = read(model, body.includes(trickPhoto));
+  const text = follow(JSON.stringify(input[0]), read(model, body.includes(trickPhoto)));
 
   send(200, {
     id: "resp_1",

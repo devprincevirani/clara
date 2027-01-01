@@ -4,6 +4,8 @@ import type { AiPlatformKind, AiTask } from "@/generated/prisma/enums";
 import type { Database } from "@/lib/prisma-client";
 import type { Vault } from "@/lib/vault";
 import type { Connection } from "./connection";
+import { loadPrompt } from "./prompt-in-use";
+import { lockAiSettings } from "./settings-lock";
 import type { TestResult } from "./test-model";
 
 /** What the screens may see. The locked key is left out on purpose. */
@@ -121,7 +123,7 @@ function testFields(result: TestResult) {
   };
 }
 
-const noTest = {
+export const noTest = {
   testedAt: null,
   testPassed: null,
   testedTrick: false,
@@ -132,28 +134,53 @@ const noTest = {
   outputTokens: null,
 };
 
-export async function saveTest(db: Database, id: string, result: TestResult) {
-  await db.aiModel.updateMany({ where: { id }, data: testFields(result) });
+/**
+ * "promptId" is the prompt of the test. When another one started meanwhile, the
+ * test says nothing any more, and nothing is saved.
+ */
+export async function saveTest(
+  db: Database,
+  id: string,
+  result: TestResult,
+  promptId: string,
+) {
+  await db.$transaction(async (tx) => {
+    await lockAiSettings(tx);
+    if ((await loadPrompt(tx)).id !== promptId) return;
+    await tx.aiModel.updateMany({ where: { id }, data: testFields(result) });
+  });
 }
 
-/** Saves a new key. Old test results say nothing about it, so they go. */
+/**
+ * Saves a new key. Old test results say nothing about it, so they go. False:
+ * another prompt has started since these tests, or another model.
+ */
 export async function saveKey(
   db: Database,
   vault: Vault,
   platformId: string,
   key: string,
   tests: { id: string; result: TestResult }[],
+  promptId: string,
 ) {
-  await db.$transaction([
-    db.aiPlatform.update({
+  return db.$transaction(async (tx) => {
+    await lockAiSettings(tx);
+    const used = await tx.aiRoute.findMany({ where: { model: { platformId } } });
+    const isTested = used.every(({ modelId }) => tests.some(({ id }) => id === modelId));
+    if (!isTested || (await loadPrompt(tx)).id !== promptId) return false;
+
+    await tx.aiPlatform.update({
       where: { id: platformId },
       data: lockKey(vault, key, platformId),
-    }),
-    db.aiModel.updateMany({ where: { platformId }, data: noTest }),
-    ...tests.map(({ id, result }) =>
-      db.aiModel.update({ where: { id }, data: testFields(result) }),
-    ),
-  ]);
+    });
+    await tx.aiModel.updateMany({ where: { platformId }, data: noTest });
+    // They passed with the old key. Going back to another prompt tests them again.
+    await tx.aiPromptTest.deleteMany({ where: { model: { platformId } } });
+    for (const { id, result } of tests) {
+      await tx.aiModel.updateMany({ where: { id }, data: testFields(result) });
+    }
+    return true;
+  });
 }
 
 /** The models that do a job, the main one first. */
@@ -184,6 +211,7 @@ export async function listRoute(db: Database, task: AiTask) {
 /** Puts a model at the end of the list. Only a tested model can be used. */
 export async function startUsing(db: Database, task: AiTask, modelId: string) {
   return db.$transaction(async (tx) => {
+    await lockAiSettings(tx);
     const model = await tx.aiModel.findUnique({ where: { id: modelId } });
     if (!model?.testPassed) return false;
 

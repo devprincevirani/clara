@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { createModel } from "./connection";
 import { costOf, priceOf } from "./price";
 import { explainFailure } from "./problem";
+import { loadPrompt } from "./prompt-in-use";
 import type { Photo } from "./read-label";
 import { readPhoto, type PhotoAnswer } from "./read-photo";
 import { listRoute } from "./repository";
@@ -15,7 +16,7 @@ export async function readPhotoWithModelsInUse(
   photo: Photo,
   stop: AbortSignal,
 ): Promise<PhotoAnswer> {
-  const route = await listRoute(db, "READ_LABEL");
+  const [route, prompt] = await Promise.all([listRoute(db, "READ_LABEL"), loadPrompt(db)]);
   const readings: NewReading[] = [];
 
   // The shopper does not wait for this, and a failure does not affect them.
@@ -47,6 +48,7 @@ export async function readPhotoWithModelsInUse(
       },
     })),
     photo,
+    prompt.text,
     stop,
   );
 }

@@ -22,6 +22,7 @@ export const site = {
     team: "/admin/team",
     aiSettings: "/admin/ai",
     aiNew: "/admin/ai/new",
+    aiPrompt: "/admin/ai/prompt",
     aiPlatform: (id: string) => `/admin/ai/${id}`,
   },
 } as const;

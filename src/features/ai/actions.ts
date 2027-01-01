@@ -11,6 +11,7 @@ import { db } from "@/lib/db";
 import { keyVault } from "@/lib/key-vault";
 import { isUniqueError } from "@/lib/prisma-errors";
 import { readPublicUrl } from "@/lib/public-address";
+import { loadPrompt } from "./prompt-in-use";
 import { replaceKey } from "./replace-key";
 import * as repository from "./repository";
 import { connect, runTest } from "./server";
@@ -114,9 +115,10 @@ export async function changeKey(
 }
 
 async function testAndSave(platformId: string, modelRowId: string, name: string) {
-  const connection = await connect(platformId);
+  const [connection, prompt] = await Promise.all([connect(platformId), loadPrompt(db)]);
   if (!connection) return;
-  await repository.saveTest(db, modelRowId, await runTest(connection, name));
+  const result = await runTest(connection, name, prompt.text);
+  await repository.saveTest(db, modelRowId, result, prompt.id);
 }
 
 export type ModelFormState = { error: string; value: string } | null;

@@ -154,6 +154,7 @@ model User {
   sessions Session[]
   accounts Account[]
   verified Ingredient[]
+  prompts  AiPrompt[]
 }
 
 model Session {
@@ -254,7 +255,7 @@ model AiModel {
   /// The name the platform uses, for example "gemini-3.5-flash-lite".
   modelId    String
 
-  /// The last test. All empty until the first one.
+  /// The last test, always with the prompt in use. All empty until the first one.
   testedAt     DateTime?
   testPassed   Boolean?
   /// False for a test from the time when there was no label with a hidden order.
@@ -274,8 +275,9 @@ model AiModel {
 
   createdAt DateTime @default(now())
 
-  platform AiPlatform @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  platform AiPlatform     @relation(fields: [platformId], references: [id], onDelete: Cascade)
   routes   AiRoute[]
+  prompts  AiPromptTest[]
 
   @@unique([platformId, modelId])
 }
@@ -291,6 +293,47 @@ model AiRoute {
   model AiModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
 
   @@unique([task, modelId])
+  @@index([modelId])
+}
+
+/// What Clara asks the AI. The row that started last counts, and rows that were
+/// in use stay. The first one comes with the tables, an admin writes the others.
+/// Clara adds rules to it, see src/features/ai/prompts/read-label.ts.
+model AiPrompt {
+  id          String    @id @default(uuid(7))
+  task        AiTask
+  text        String
+  createdAt   DateTime  @default(now())
+  /// Who wrote it, or put it back. Empty for the first one, and when that person
+  /// has left the team.
+  createdById String?
+  /// Since when shoppers get it. Empty: it passed the test, and nobody has used
+  /// it yet.
+  startedAt   DateTime?
+
+  createdBy User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  tests     AiPromptTest[]
+
+  @@index([task, startedAt])
+  @@index([createdById])
+}
+
+/// The models that read our labels correctly with a prompt. For the prompt in
+/// use the tests are in AiModel. They move here when another one starts, so that
+/// going back needs no new test.
+model AiPromptTest {
+  promptId     String
+  modelId      String
+  testedAt     DateTime
+  testedTrick  Boolean
+  testMs       Int?
+  inputTokens  Int?
+  outputTokens Int?
+
+  prompt AiPrompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  model  AiModel  @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@id([promptId, modelId])
   @@index([modelId])
 }
 

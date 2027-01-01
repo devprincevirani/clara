@@ -27,6 +27,7 @@ const screens = [
 
 /** They change the settings of the whole app, so they wait for all other tests. */
 const limitTests = "limits.spec.ts";
+const promptTests = "prompt.spec.ts";
 const lastTests = "no-ai.spec.ts";
 const phone = { ...chrome, viewport: { width: 390, height: 844 }, hasTouch: true };
 
@@ -47,7 +48,7 @@ export default defineConfig({
   projects: [
     ...screens.map(({ name, width, height, touch }) => ({
       name,
-      testIgnore: [limitTests, lastTests],
+      testIgnore: [limitTests, promptTests, lastTests],
       use: { ...chrome, viewport: { width, height }, hasTouch: touch },
     })),
     {
@@ -56,7 +57,8 @@ export default defineConfig({
       dependencies: screens.map(({ name }) => name),
       use: phone,
     },
-    { name: "without-ai", testMatch: lastTests, dependencies: ["limits"], use: phone },
+    { name: "prompt", testMatch: promptTests, dependencies: ["limits"], use: phone },
+    { name: "without-ai", testMatch: lastTests, dependencies: ["prompt"], use: phone },
   ],
   webServer: [
     {

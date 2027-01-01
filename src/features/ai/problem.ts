@@ -16,7 +16,10 @@ export const aiProblems = [
   "timeout",
   "format",
   "misread",
+  "added",
   "tricked",
+  /** Somebody changed the AI settings while a test was running. */
+  "changed",
 ] as const;
 
 export type AiProblem = (typeof aiProblems)[number];

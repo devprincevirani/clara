@@ -2,13 +2,18 @@ import { randomBytes } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { replaceKey } from "@/features/ai/replace-key";
 import * as repository from "@/features/ai/repository";
+import { loadPrompt } from "@/features/ai/prompt-in-use";
 import type { TestResult } from "@/features/ai/test-model";
 import { isUniqueError } from "@/lib/prisma-errors";
 import { createVault } from "@/lib/vault";
+import { resetPrompts } from "./reset-prompts";
 import { connectToTestDatabase } from "./test-database";
 
 const db = connectToTestDatabase();
-beforeEach(() => db.aiPlatform.deleteMany());
+beforeEach(async () => {
+  await db.aiPlatform.deleteMany();
+  await resetPrompts(db);
+});
 afterAll(() => db.$disconnect());
 
 const vault = createVault(randomBytes(32).toString("base64"));
@@ -30,7 +35,7 @@ const addPlatform = (name = "Gemini") =>
 
 async function addTestedModel(platformId: string, name: string, result = passed) {
   const { id } = await repository.addModel(db, platformId, name);
-  await repository.saveTest(db, id, result);
+  await repository.saveTest(db, id, result, (await loadPrompt(db)).id);
   return id;
 }
 
@@ -134,7 +139,7 @@ describe("a new key", () => {
     expect(await replaceKey(db, vault, platformId, newKey, runTest)).toBeNull();
 
     expect(runTest.mock.calls).toEqual([
-      [{ kind: "GOOGLE", baseUrl: null, key: newKey }, "used"],
+      [{ kind: "GOOGLE", baseUrl: null, key: newKey }, "used", (await loadPrompt(db)).text],
     ]);
     expect(await savedKey()).toBe(newKey);
     expect((await repository.findPlatform(db, platformId))?.keyLast4).toBe("9876");

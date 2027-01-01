@@ -1,0 +1,428 @@
+/* The prompt and our test label lie on one table. */
+.desk {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* Not "hidden": then the answer could not stay beside the text. */
+  overflow: clip;
+  gap: 2rem clamp(1.75rem, 4vw, 4.5rem);
+  /* The header lies on the photo. */
+  margin-top: -4rem;
+  padding: 4.5rem var(--spacing-gutter) clamp(2rem, 6vh, 4.5rem);
+}
+.desk > * {
+  min-width: 0;
+}
+/* The photo stays in place while the long sheet moves over it. */
+.desk > :first-child {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+}
+.desk::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(18 12 9 / 0.9), rgb(18 12 9 / 0.72) 32rem);
+}
+.top p {
+  max-width: 42rem;
+  margin-top: 1rem;
+  color: var(--color-ink-soft);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+.top b {
+  color: var(--color-ink);
+}
+
+/* One sheet, because the AI gets it as one text. */
+.sheet {
+  --color-paper: #fbf8f1;
+  align-self: start;
+  box-shadow:
+    0 2px 2px rgb(0 0 0 / 0.35),
+    0 30px 50px rgb(0 0 0 / 0.5);
+}
+.mine {
+  padding: clamp(1.125rem, 2.4vw, 2.25rem);
+}
+.mine label {
+  font-size: var(--text-heading);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.018em;
+  line-height: 1;
+}
+.mine label + p {
+  margin-top: 0.625rem;
+  color: var(--color-ink-soft);
+}
+.mine textarea {
+  display: block;
+  width: 100%;
+  min-height: 19rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 2px solid var(--color-control);
+  border-radius: var(--radius-control);
+  background: #fff;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  field-sizing: content;
+  resize: vertical;
+}
+.mine textarea:focus-visible {
+  border-color: var(--color-action);
+  outline-offset: 0;
+}
+.size {
+  margin-top: 0.625rem;
+  color: var(--color-ink-soft);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.own {
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.own:hover {
+  text-decoration-thickness: 3px;
+}
+.own:disabled {
+  opacity: 0.5;
+}
+.fixed {
+  padding: 1rem clamp(1.125rem, 2.4vw, 2.25rem);
+  background: var(--color-night);
+  color: #fff;
+}
+.fixed summary {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  list-style: none;
+}
+.fixed summary::-webkit-details-marker {
+  display: none;
+}
+.fixed summary:focus-visible {
+  outline-color: #fff;
+}
+.fixed summary svg {
+  flex: none;
+}
+.fixed p {
+  color: #c9cfdb;
+}
+.fixed ul {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.875rem 0.75rem;
+  padding-left: 1.125rem;
+  list-style: "– ";
+}
+
+/* Try it. */
+.try {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+.stage {
+  display: grid;
+  gap: 1rem;
+  scroll-margin-block: 1rem 9rem;
+}
+.stage > * {
+  min-width: 0;
+}
+.stage [data-answer] {
+  scroll-margin-top: 1rem;
+}
+.stage i {
+  display: none;
+}
+.stage[data-busy="true"] i {
+  display: block;
+  animation: read 1.6s ease-in-out infinite alternate;
+}
+@keyframes read {
+  to {
+    left: calc(100% - 4px);
+  }
+}
+.paper {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: #fbf8f1;
+  color: #12141b;
+  box-shadow: 0 18px 34px rgb(0 0 0 / 0.45);
+  /* Comes in the way the AI has read it. */
+  animation: unroll 500ms var(--ease-out-soft);
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-3rem);
+  }
+}
+.paper h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+.paper p {
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.paper :is(ins, del) {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.375rem;
+  background: var(--color-notice);
+  color: var(--color-notice-ink);
+  font-weight: 700;
+  text-decoration: none;
+  box-decoration-break: clone;
+  box-shadow: inset 0 0 0 1px var(--color-notice-line);
+}
+.paper :is(ins, del) b {
+  font-weight: 500;
+}
+.problem b {
+  display: block;
+  font-size: 1.375rem;
+}
+.problem {
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+.photoButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.noPhoto {
+  display: grid;
+  gap: 1rem;
+  place-items: center;
+  min-height: 11rem;
+  padding: 1.5rem;
+  border: 2px dashed var(--color-control);
+  border-radius: var(--radius-control);
+  background: rgb(18 12 9 / 0.55);
+  text-align: center;
+  font-size: 1.1875rem;
+  text-wrap: balance;
+}
+.pack {
+  position: relative;
+  overflow: hidden;
+  height: clamp(10rem, 28svh, 15rem);
+  background: rgb(18 12 9 / 0.75);
+}
+/* Then there is room for the answers below it. */
+.pack[data-small="true"] {
+  height: 11rem;
+}
+.pack img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pack i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: #fff;
+  box-shadow: 0 0 28px 12px rgb(255 255 255 / 0.9);
+}
+.both {
+  display: grid;
+  gap: 1rem;
+}
+
+/* What happens now, and the next thing to do. */
+.bar {
+  display: grid;
+  gap: 0.75rem;
+}
+.bar > p {
+  outline: none;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.bar > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+/* All texts so far. */
+.earlier {
+  padding-block: clamp(3rem, 9vh, 6rem);
+}
+.earlier > h2 {
+  padding: 0 var(--spacing-gutter) 2rem;
+}
+.earlier > ol > li {
+  display: grid;
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  padding: 1.5rem var(--spacing-gutter) 1.75rem;
+  border-top: 2px solid var(--color-ink);
+}
+.earlier > ol > li:last-child {
+  border-bottom: 2px solid var(--color-ink);
+}
+.earlier > ol > li > * {
+  min-width: 0;
+  justify-self: start;
+}
+.earlier h3 {
+  font-size: clamp(1.75rem, 2.5vw, 2.5rem);
+  line-height: 1;
+}
+.who,
+.few {
+  margin-top: 0.375rem;
+  color: var(--color-ink-soft);
+}
+.changes ul {
+  display: grid;
+  gap: 0.375rem;
+}
+.changes summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  list-style: none;
+}
+.changes summary::-webkit-details-marker {
+  display: none;
+}
+.changes details p {
+  margin-top: 0.25rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  white-space: pre-wrap;
+}
+.unread {
+  width: 100%;
+  max-width: 20rem;
+}
+.unread b {
+  display: block;
+  font-size: clamp(2.25rem, 3.4vw, 3.25rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+.unread i {
+  display: block;
+  height: 0.75rem;
+  margin-top: 0.625rem;
+  background: linear-gradient(
+    to right,
+    var(--color-cocoa) var(--share),
+    var(--color-tint) var(--share)
+  );
+}
+
+@media (max-width: 63.99rem) {
+  .bar {
+    position: fixed;
+    z-index: 5;
+    inset: auto 0 0;
+    padding: 0.75rem var(--spacing-gutter) max(0.75rem, env(safe-area-inset-bottom));
+    background: #fff;
+    color: #12141b;
+    box-shadow: 0 -10px 30px rgb(0 0 0 / 0.4);
+    --color-action: #17408b;
+    --color-action-strong: #0f2f69;
+    --color-on-action: #fff;
+    --color-ink: #12141b;
+  }
+  .bar > p {
+    font-size: 1.0625rem;
+  }
+  .earlier {
+    padding-bottom: 11rem;
+  }
+}
+@media (max-width: 39.99rem) {
+  .bar > div {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+  .bar > div > * {
+    padding-inline: 0.75rem;
+  }
+}
+@media (min-width: 48rem) {
+  .both {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 64rem) {
+  .desk {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    padding-bottom: 0;
+  }
+  .top {
+    grid-column: 1 / -1;
+  }
+  /* The answer stays beside the text, however long that is. */
+  .try {
+    position: sticky;
+    top: 1.5rem;
+    scroll-margin-block: 1.5rem 7rem;
+  }
+  /* Below both sides, and always on the screen while you work here. */
+  .bar {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem 2.5rem;
+    align-items: center;
+    margin-inline: calc(-1 * var(--spacing-gutter));
+    padding: 0.875rem var(--spacing-gutter);
+    background: rgb(24 15 10);
+  }
+  .bar > p {
+    max-width: 48rem;
+  }
+  /* A label on a table, until the AI reads it. */
+  .stage[data-busy="false"] > [data-label] {
+    transform: rotate(-1.6deg);
+  }
+  .stage > [data-label] {
+    transition: transform 350ms var(--ease-out-soft);
+  }
+  .earlier > ol > li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 0.9fr) 10rem;
+    align-items: start;
+  }
+  .earlier > ol > li > :last-child {
+    justify-self: end;
+  }
+}

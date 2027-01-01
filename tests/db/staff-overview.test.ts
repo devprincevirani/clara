@@ -5,6 +5,7 @@ import { saveUnknownNames } from "@/features/ingredients/repository";
 import { loadOverview, loadPhotoReaders } from "@/features/staff/overview";
 import { createVault } from "@/lib/vault";
 import { loadSeedRecords } from "../../prisma/seed/load";
+import { resetPrompts } from "./reset-prompts";
 import { connectToTestDatabase } from "./test-database";
 
 // The real package only stops the browser from loading a server file.
@@ -108,9 +109,10 @@ it("names the models that read photos, the main one first, and never a key", asy
     baseUrl: null,
     key: "AIza-pretend-key-1234",
   });
+  const prompt = await resetPrompts(db);
   for (const name of ["first", "second"]) {
     const { id } = await ai.addModel(db, platformId, name);
-    await ai.saveTest(db, id, { passed: true, ms: 1, inputTokens: 1, outputTokens: 1 });
+    await ai.saveTest(db, id, { passed: true, ms: 1, inputTokens: 1, outputTokens: 1 }, prompt.id);
     await ai.startUsing(db, "READ_LABEL", id);
   }
   expect(await loadPhotoReaders(db)).toEqual([

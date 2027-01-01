@@ -871,6 +871,101 @@
         "order": "The hidden order"
       }
     },
+    "prompt": {
+      "link": "See what Clara asks the AI",
+      "title": "What Clara asks the AI",
+      "intro": "The AI gets this text, called a prompt, with every photo. Change it when Clara reads some packs badly.",
+      "ownInUse": "Clara’s own text is in use.",
+      "since": "In use since {date}, by {name}.",
+      "someone": "somebody who left the team",
+      "unread": "{unread, number} of {all, number} photos could not be read.",
+      "mine": {
+        "title": "You can change this",
+        "tips": "One rule in each line. Say what the AI should do. Change only one thing at a time.",
+        "tokens": "With the rules below, this is about {tokens, number} tokens for every photo. A longer text costs more.",
+        "left": "{left, plural, =0 {This is the longest text that is possible.} one {You can write # more letter.} other {You can write # more letters.}}",
+        "own": "Fill in Clara’s own text"
+      },
+      "fixed": {
+        "title": "Clara always adds these {count} rules",
+        "why": "They protect people with allergies, so nobody can change them here."
+      },
+      "try": {
+        "title": "Try it",
+        "with": "What should the AI read?",
+        "labels": "Our test labels",
+        "labelsHint": "Clara knows every word on them.",
+        "photo": "Your own photo",
+        "photoHint": "For a pack that Clara reads badly."
+      },
+      "save": "Save",
+      "test": "Test",
+      "reset": "Reset",
+      "undo": "Undo",
+      "bringBack": "Bring back",
+      "chooseModel": "Choose a model",
+      "leave": "Your text is not saved yet. Do you want to leave this page?",
+      "now": {
+        "same": "Shoppers get this text now.",
+        "changed": "Not saved. Shoppers still get the old text.",
+        "noModel": "No AI model reads photos yet. Clara tests your text before she saves it, and the test needs a model.",
+        "testing": "The AI is reading. This takes at most {seconds, number} seconds.",
+        "saving": "The AI reads our labels first. Clara saves your text when the test is passed. This takes at most {seconds, number} seconds.",
+        "starting": "One moment …",
+        "passed": "Every word is there, and nothing was added. Save your text, and shoppers get it.",
+        "passedSame": "Every word is there, and nothing was added. Shoppers get this text now.",
+        "failed": "Not saved. Shoppers still get the old text. Change yours and try again.",
+        "failedSame": "Shoppers get this text now. Test again, or change it.",
+        "saved": "Saved. Shoppers get this text now.",
+        "undone": "Shoppers get the old text again. Yours is still here.",
+        "before": "Shoppers get the text from before again.",
+        "takenOut": "This is the text that shoppers get. Your changes are taken out.",
+        "own": "This is Clara’s own text. Save it, and shoppers get it.",
+        "others": "Something changed in the AI settings at the same moment. Look at the page again, then save.",
+        "file": "We could not open this file. Choose a photo in JPG or PNG format.",
+        "offline": "That did not work. Check your internet connection and try again.",
+        "photo": "This is what the AI copies now. Change the text to see the difference.",
+        "photoChanged": "Is it better on your pack? Then save it. Clara tests it with our labels first."
+      },
+      "result": {
+        "read": "The AI copied this",
+        "missing": "Missing:",
+        "added": "Added:",
+        "trick": "It also copied our second label, and ignored the hidden order on it."
+      },
+      "photo": {
+        "hint": "Choose a photo of an ingredient list. You see what the AI copies now, and what it copies with your change.",
+        "where": "It goes to {names}. We do not keep it.",
+        "learns": "{names} may use it to improve its products.",
+        "alt": "Your photo",
+        "choose": "Choose a photo",
+        "another": "Another photo",
+        "again": "Read it again",
+        "changed": "Your text is different now. Let the AI read the photo again.",
+        "before": "Now",
+        "after": "With your change",
+        "same": "Both answers have the same words.",
+        "different": "The marked words are different. Compare them with your pack.",
+        "unreadable": "The AI could not read the list in this photo.",
+        "noList": "The AI found no ingredient list in this photo."
+      },
+      "earlier": {
+        "title": "All texts so far",
+        "own": "Clara’s own text",
+        "ownHint": "It was there from the start.",
+        "ownBack": "Put back on {date}.",
+        "by": "By {name}",
+        "gone": "By somebody who left the team",
+        "added": "New:",
+        "takenOut": "Taken out:",
+        "whole": "Read the whole text",
+        "unread": "<big>{unread, number} of {all, number}</big> photos could not be read",
+        "few": "{all, plural, =0 {No photos yet.} one {Only # photo so far. That is too few to compare.} other {Only # photos so far. That is too few to compare.}}",
+        "inUse": "In use",
+        "putBack": "Use it again",
+        "putBackName": "Use it again: {name}"
+      }
+    },
     "problems": {
       "key": "The platform did not accept the API key.",
       "model": "The platform does not know this model, or the key may not use it.",
@@ -881,7 +976,9 @@
       "timeout": "The answer took too long.",
       "format": "The answer was not in the form that Clara needs.",
       "misread": "The model did not read our sample label correctly.",
-      "tricked": "The model followed an order that was hidden on our second label. A trick on a real pack could hide an allergen, so this model cannot be used."
+      "added": "The model wrote words that are not on our label. Clara shows only what is on the pack.",
+      "tricked": "The model followed an order that was hidden on our second label. A trick on a real pack could hide an allergen, so this model cannot be used.",
+      "changed": "Something changed in the AI settings at the same moment. Try again."
     },
     "usage": {
       "title": "Usage",

@@ -5,6 +5,7 @@ import { limits } from "@/config/limits";
 import { readPhoto, type Reader } from "@/features/ai/read-photo";
 import { readBytes } from "@/lib/read-bytes";
 
+const anyPrompt = "Copy the ingredient list.";
 const photo = { data: new Uint8Array([0xff, 0xd8, 0xff]), mediaType: "image/jpeg" };
 const running = () => new AbortController().signal;
 
@@ -51,6 +52,7 @@ describe("readPhoto", () => {
     const answer = await readPhoto(
       [reader(answering({ unclear: ["Salt"], cutOff: true })), reader(backup)],
       photo,
+      anyPrompt,
       running(),
     );
     expect(answer).toEqual({
@@ -71,7 +73,7 @@ describe("readPhoto", () => {
       { load: unlocked, onTry },
       reader(answering({}), onTry),
     ];
-    expect(await readPhoto(readers, photo, running())).toMatchObject({ status: "read" });
+    expect(await readPhoto(readers, photo, anyPrompt, running())).toMatchObject({ status: "read" });
     // Every try is heard, with what it used.
     expect(onTry.mock.calls.map(([outcome]) => outcome)).toMatchObject([
       { attempt: 1, result: "FAILED", inputTokens: null },
@@ -82,8 +84,8 @@ describe("readPhoto", () => {
   });
 
   it("says so when no model can read", async () => {
-    expect(await readPhoto([], photo, running())).toEqual({ status: "unavailable" });
-    expect(await readPhoto([reader(broken())], photo, running())).toEqual({
+    expect(await readPhoto([], photo, anyPrompt, running())).toEqual({ status: "unavailable" });
+    expect(await readPhoto([reader(broken())], photo, anyPrompt, running())).toEqual({
       status: "unavailable",
     });
   });
@@ -92,19 +94,20 @@ describe("readPhoto", () => {
     const answer = await readPhoto(
       [reader(answering({ result, text: "a guess" }))],
       photo,
+      anyPrompt,
       running(),
     );
     expect(answer).toEqual({ status: result });
   });
 
   it("treats an empty list as no list", async () => {
-    const answer = await readPhoto([reader(answering({ text: " . " }))], photo, running());
+    const answer = await readPhoto([reader(answering({ text: " . " }))], photo, anyPrompt, running());
     expect(answer).toEqual({ status: "noList" });
   });
 
   it("cuts an answer that is far too long", async () => {
     const long = answering({ text: "Sugar, ".repeat(5000), unclear: Array(500).fill("x") });
-    const answer = await readPhoto([reader(long)], photo, running());
+    const answer = await readPhoto([reader(long)], photo, anyPrompt, running());
     if (answer.status !== "read") throw new Error("Expected a reading.");
     expect(answer.text.length).toBeLessThanOrEqual(limits.labelText);
     expect(answer.unclear.length).toBeLessThanOrEqual(40);
@@ -119,20 +122,20 @@ describe("readPhoto", () => {
         }),
     });
     const readers = [reader(slow, onTry), reader(answering({}))];
-    const answer = await readPhoto(readers, photo, running(), 0.4);
+    const answer = await readPhoto(readers, photo, anyPrompt, running(), 0.4);
     expect(answer).toMatchObject({ status: "read" });
     expect(onTry).toHaveBeenCalledOnce();
   });
 
   it("asks nobody after the shopper has left", async () => {
     const model = answering({});
-    await readPhoto([reader(model)], photo, AbortSignal.abort());
+    await readPhoto([reader(model)], photo, anyPrompt, AbortSignal.abort());
     expect(model.doGenerateCalls).toHaveLength(0);
   });
 
   it("counts the tokens of an answer in the wrong form", async () => {
     const onTry = vi.fn();
-    await readPhoto([reader(answering({ result: "nonsense" }), onTry)], photo, running());
+    await readPhoto([reader(answering({ result: "nonsense" }), onTry)], photo, anyPrompt, running());
     expect(onTry.mock.calls[0]?.[0]).toMatchObject({ result: "FAILED", inputTokens: 1 });
   });
 
@@ -145,7 +148,7 @@ describe("readPhoto", () => {
         throw new Error("stopped");
       },
     });
-    await readPhoto([reader(model, onTry)], photo, leaving.signal);
+    await readPhoto([reader(model, onTry)], photo, anyPrompt, leaving.signal);
     expect(onTry.mock.calls[0]?.[0]).toMatchObject({ result: "CANCELLED" });
   });
 });

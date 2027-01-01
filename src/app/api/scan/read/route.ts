@@ -6,11 +6,10 @@ import { countPhoto, forgetOldCounts } from "@/features/scan/photo-limit";
 import { readVisitor } from "@/features/scan/visitor";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { isJpeg } from "@/lib/is-jpeg";
 import { readBytes } from "@/lib/read-bytes";
 
 const mediaType = "image/jpeg";
-const isJpeg = (data: Uint8Array) =>
-  data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
 
 /**
  * Reads the ingredient list in a photo. The photo is only in memory while the

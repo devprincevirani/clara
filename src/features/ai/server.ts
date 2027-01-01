@@ -18,6 +18,6 @@ export async function connect(platformId: string) {
   return connection && withAddress(connection);
 }
 
-export function runTest(connection: Connection, modelId: string) {
-  return testModel(createModel(withAddress(connection), modelId), connection.key);
+export function runTest(connection: Connection, modelId: string, prompt: string) {
+  return testModel(createModel(withAddress(connection), modelId), connection.key, prompt);
 }

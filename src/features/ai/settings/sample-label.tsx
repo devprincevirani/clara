@@ -10,7 +10,7 @@ export const sampleFile = "/pictures/label/sample.webp";
 export function SampleLabel({ className }: { className?: string }) {
   const t = useTranslations("staff.sample");
   return (
-    <div className={cn(styles.label, className)}>
+    <div data-label className={cn(styles.label, className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- already small, see scripts/make-pictures.ts */}
       <img
         src={sampleFile}

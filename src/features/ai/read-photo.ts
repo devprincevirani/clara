@@ -12,7 +12,7 @@ type Answer =
 export type PhotoAnswer = Answer | { status: "unavailable" };
 
 /** Never trusts the AI's answer: too long is cut, and an empty list is no list. */
-function toAnswer({ result, text, unclear, cutOff }: LabelReading): Answer {
+export function toAnswer({ result, text, unclear, cutOff }: LabelReading): Answer {
   if (result !== "read") return { status: result };
 
   const list = text.trim().slice(0, limits.labelText);
@@ -63,6 +63,7 @@ function tokensOf(error: unknown) {
 export async function readPhoto(
   readers: Reader[],
   photo: Photo,
+  prompt: string,
   stop: AbortSignal,
   seconds: number = limits.photo.seconds,
 ): Promise<PhotoAnswer> {
@@ -83,6 +84,7 @@ export async function readPhoto(
       const { reading, ...tokens } = await readLabel(
         model,
         photo,
+        prompt,
         AbortSignal.any([stop, timeUp]),
       );
       const answer = toAnswer(reading);
