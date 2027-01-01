@@ -8,7 +8,7 @@
   --peek: 0.75rem;
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - 4rem);
+  min-height: calc(100svh - var(--staff-top));
   overflow-x: clip;
   touch-action: pan-y pinch-zoom;
 }
@@ -171,7 +171,7 @@
 .line {
   order: -2;
   height: 4px;
-  margin-inline: var(--spacing-gutter);
+  margin: 0.875rem var(--spacing-gutter) 0;
   overflow: hidden;
   border-radius: 2px;
   background: var(--color-line);
@@ -243,16 +243,58 @@
   padding-inline: 0.75rem;
   scroll-margin-bottom: -9rem;
 }
-.bar > :first-child {
+/* The main button alone in its row, or beside the way to the source. */
+.bar:not([data-compare]) > :first-child {
   grid-column: 1 / -1;
 }
+.openSource svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+/* The documents, when there is more than one. */
+.choices a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--spacing-touch);
+  padding-block: 0.625rem;
+}
+.choices li + li {
+  border-top: 1px solid var(--color-line);
+}
+.choices span:not(:global(.sr-only)),
+.choices b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.choices b {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.choices svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
 
+@media (max-width: 39.99rem) {
+  .bar > * {
+    gap: 0.375rem;
+    padding-block: 0.375rem;
+    font-size: 1.125rem;
+  }
+}
 @media (min-width: 40rem) {
   .bar {
     grid-template-columns: 1.6fr 1fr 1fr;
     gap: 0.75rem;
   }
-  .bar > :first-child {
+  .bar[data-compare] {
+    grid-template-columns: repeat(4, auto);
+  }
+  .bar:not([data-compare]) > :first-child {
     grid-column: auto;
   }
   .bar[data-one] {
@@ -275,7 +317,7 @@
     grid-template-columns: clamp(19rem, 30vw, 30rem) minmax(0, 1fr);
   }
   .stack {
-    min-height: calc(100svh - 4rem - var(--foot));
+    min-height: calc(100svh - var(--staff-top) - var(--foot));
     padding-right: 0;
     padding-bottom: 1.25rem;
     display: grid;
@@ -325,13 +367,17 @@
     min-height: 3.5rem;
     padding-inline: 1.5rem;
   }
+  /* The sources stand beside the card. */
+  .bar > .openSource {
+    display: none;
+  }
 }
 
 /* The source stays while a long card is read. */
 @media (min-width: 75rem) and (min-height: 50rem) {
   .sources {
     position: sticky;
-    top: 0;
+    top: var(--staff-stuck);
   }
 }
 

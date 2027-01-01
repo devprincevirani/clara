@@ -1,7 +1,7 @@
 .form {
   display: grid;
   grid-template-rows: auto auto 1fr;
-  min-height: calc(100dvh - 4rem);
+  min-height: calc(100dvh - var(--staff-top));
 }
 .top {
   grid-column: 1 / -1;

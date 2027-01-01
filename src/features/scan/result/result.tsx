@@ -8,6 +8,7 @@ import {
   useState,
   type RefObject,
 } from "react";
+import { flushSync } from "react-dom";
 import { site } from "@/config/site";
 import type { PhotoCompany } from "@/features/ai/photo-companies";
 import type { LabelResult, ResultItem } from "@/features/ingredients/result";
@@ -19,8 +20,9 @@ import { NextLabel, PhotoDrop, TopActions } from "./actions";
 import { AllergenNotice } from "./allergen-notice";
 import { Counts } from "./counts";
 import { Details } from "./details/details";
-import { filterItems, type Filter } from "./filters";
+import { filterItems, laterItems, type Filter } from "./filters";
 import { LabelText } from "./label-text";
+import { ListEnd } from "./list-end";
 import { LookedUp } from "./looked-up";
 import { bringIntoView, isOnScreen, moveWith } from "./move";
 import { createResultContext, ResultContext } from "./result-context";
@@ -79,6 +81,8 @@ export function Result({
   /** The key of the open details, and of the tile they were opened from. */
   const [opened, setOpened] = useState<{ key: string; from: string } | null>(null);
   const [fresh, setFresh] = useState(true);
+  /** A phone shows a long list in two parts. */
+  const [whole, setWhole] = useState(false);
   /** What was not in our records at first. Its tile turns when it comes. */
   const [lookedUp] = useState(() => result.looking);
   const tools = useRef<HTMLDivElement>(null);
@@ -111,7 +115,11 @@ export function Result({
         if (tile) bringIntoView(tile);
         return [photoOf(tile)];
       },
-      () => setOpened(null),
+      () => {
+        setOpened(null);
+        // A phone may not show it yet.
+        if (key && pictureOf(key)?.closest("[data-later]")) setWhole(true);
+      },
     );
   }, []);
   useBackCloses(opened !== null, close);
@@ -128,6 +136,8 @@ export function Result({
   const filled = (name: Filter) => (items[name].length > 0 ? name : "all");
   const shownFilter = filled(layout.filter);
   const shown = items[shownFilter];
+  const later =
+    whole || shownFilter !== "all" ? [] : laterItems(shown, context.recordOf, lookedUp);
 
   /** Every picture goes to its new place. */
   function rearrange(change: () => void) {
@@ -188,6 +198,12 @@ export function Result({
     target.focus({ preventScroll: true });
   }
 
+  function showWhole() {
+    const next = later[0]!;
+    flushSync(() => setWhole(true));
+    focusTile(next.key);
+  }
+
   // A tile that turns is a new one. The keyboard stays where it was.
   const keepFocus = useEffectEvent(() => {
     if (reached.current && document.activeElement === document.body) {
@@ -198,10 +214,12 @@ export function Result({
 
   const goToCorrected = useEffectEvent(() => {
     const item = items.all.find((other) => context.nameOf(other) === correctedRef.current);
+    // A phone may not show it yet. Then this runs again.
+    if (item && later.includes(item)) return setWhole(true);
     correctedRef.current = null;
     if (item) focusTile(item.key);
   });
-  useEffect(() => goToCorrected(), []);
+  useEffect(() => goToCorrected(), [whole]);
 
   return (
     <ResultContext value={context}>
@@ -222,7 +240,7 @@ export function Result({
           }}
         >
           <h2 className="sr-only">{t("title")}</h2>
-          <div ref={tools} className={styles.start}>
+          <div ref={tools}>
             <Tools
               items={items}
               filter={filled(filter)}
@@ -238,13 +256,15 @@ export function Result({
               fresh={fresh}
               lookedUp={lookedUp}
               warnings={shownFilter === "warnings"}
+              later={later}
             />
           ) : (
-            <Rows items={shown} onCorrect={correct} />
+            <Rows items={shown} later={later} onCorrect={correct} />
           )}
+          <ListEnd items={items.all} later={later.length} onShowAll={showWhole} />
         </section>
         <LookedUp total={lookedUp.length} looking={result.looking.length} found={lookedUp.filter((key) => context.itemAt(key).status === "matched").length} />
-        <LabelText items={items} readers={readers} />
+        <LabelText readers={readers} />
         <NextLabel readers={readers} />
       </div>
       {context.selected && opened ? (

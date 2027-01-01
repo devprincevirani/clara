@@ -8,6 +8,13 @@
     "backHome": "Back to home",
     "close": "Close"
   },
+  "header": {
+    "menu": "Menu",
+    "pages": "Main pages",
+    "scan": "Scan a label",
+    "lastResult": "Your last result",
+    "backToResult": "Back to the result"
+  },
   "home": {
     "title": "What is in your food?",
     "example": {
@@ -126,7 +133,6 @@
   },
   "footer": {
     "disclaimer": "Clara explains information in simpler words. It is not medical advice and it can make mistakes. Always check the original label, above all if you have an allergy.",
-    "pictures": "The food photos are real, from Pexels. We changed the colour of some. The croissant is a 3D scan of a real one, from Poly Haven.",
     "links": "About Clara",
     "about": "How Clara works",
     "privacy": "Privacy",
@@ -157,7 +163,8 @@
     "who": {
       "title": "Who makes Clara",
       "company": "{company} is the company that makes this app.",
-      "contact": "You have a question or found a mistake? Write to us."
+      "contact": "You have a question or found a mistake? Write to us.",
+      "pictures": "The food photos are real, from Pexels. We changed the colour of some. The croissant is a 3D scan of a real one, from Poly Haven."
     }
   },
   "privacy": {
@@ -191,8 +198,8 @@
       "body": "Our server runs at <b>Vercel</b> and our database at <b>Neon</b>, both in Singapore. Vercel sees the internet address of every visit. The AI service may work in another country."
     },
     "rights": {
-      "title": "Your questions and rights",
-      "body": "<b>You can ask what we have about you, and ask us to correct or delete it.</b> We save no names of shoppers, so we usually cannot tell which numbers belong to you.",
+      "title": "Your rights",
+      "body": "<b>You have the right to know what we have about you, and to have it corrected or deleted.</b> We save no names of shoppers, so we usually cannot tell which numbers belong to you.",
       "staff": "People who work on Clara have an account with their name, email and a scrambled password. For each login we also save their internet address and browser. An admin can delete the account and all of this."
     },
     "changed": "Last changed on {date, date, long}."
@@ -287,7 +294,7 @@
       "list": "List"
     },
     "notes": {
-      "all": "Labels list ingredients from most to least.",
+      "all": "{count, plural, one {Tap it to read about it.} other {Listed from most to least. Tap one to read about it.}}",
       "allergens": "{count, plural, one {# ingredient with an allergen.} other {# ingredients with an allergen, in the order of the label.}}",
       "warnings": "{count, plural, one {# ingredient with a warning. Tap it to read all of it.} other {# ingredients with a warning. Tap one to read all of it.}}",
       "check": "{count, plural, one {Compare this name with the pack.} other {Compare these # names with the pack.}}",
@@ -298,6 +305,7 @@
     },
     "ingredients": {
       "title": "Every ingredient",
+      "showAll": "Show all {total, number} ({more, number} more)",
       "percent": "{share} on the label",
       "didYouMean": "Did you mean {names}?",
       "listedAs": "The label lists it as: {name}.",
@@ -319,6 +327,8 @@
       "unknown": "Not enough information",
       "looking": "Looking it up",
       "foundByAi": "Found by AI, not checked yet",
+      "warning": "Warning",
+      "caution": "Point to check",
       "allergenGroup": "Allergen: {names}"
     },
     "looking": {
@@ -347,6 +357,7 @@
     "photo": "Photo",
     "previous": "Previous ingredient",
     "next": "Next ingredient",
+    "nextShort": "Next",
     "place": "{place, number} of {total, number}",
     "status": "{place, number} of {total, number}: {name}",
     "photoJob": "The photo shows a job of this additive ({job}), not the additive itself.",
@@ -407,8 +418,7 @@
     "suggestionBody": "This name is not in our records, but it looks close to another one. Compare it with the pack.",
     "useSuggestion": "Yes, it is {name}",
     "conflictTitle": "The name and the number do not match",
-    "conflictBody": "The name and the number belong to different ingredients: {names}. Compare them with the pack and correct the text.",
-    "changeText": "Change the text"
+    "conflictBody": "The name and the number belong to different ingredients: {names}. Compare them with the pack and correct the text."
   },
   "pictures": {
     "croissant": "A real croissant in 3D. Drag to turn it.",
@@ -467,10 +477,17 @@
   "staff": {
     "header": {
       "name": "Clara staff",
-      "ai": "AI settings",
+      "menu": "Menu",
+      "records": "Records",
+      "words": "Words",
+      "waiting": "{count, plural, one {# word waits} other {# words wait}} for an answer",
+      "ai": "AI",
       "usage": "Usage",
       "team": "Team",
-      "menu": "Menu",
+      "backToRecords": "Back to records",
+      "backToWords": "Back to words",
+      "backToAi": "Back to AI",
+      "account": "Account",
       "signOut": "Sign out"
     },
     "password": {
@@ -568,12 +585,15 @@
       },
       "jobs": "{count, plural, one {# job} other {# jobs}}",
       "none": "There is no record in this group.",
+      "search": "Find a record",
+      "found": "{count, plural, =0 {No record has this name.} one {# record} other {# records}}",
+      "also": "Also: {name}",
+      "showAll": "Show all {count, number} records",
+      "showFewer": "Show fewer records",
       "checked": "Checked",
       "checkedOn": "Checked on {date}",
       "notChecked": "Not checked yet",
       "sources": "{count, plural, one {# source:} other {# sources:}}",
-      "open": "Open this record",
-      "turnBack": "Turn back",
       "new": "New record"
     },
     "unknown": {
@@ -642,6 +662,7 @@
       "claraSays": "Clara says",
       "sourceSays": "The source says",
       "open": "Open the document",
+      "openSource": "Open the source",
       "newTab": "opens in a new tab",
       "noSource": "This record has no source yet, so nobody can check it.",
       "addSource": "Add a source",
@@ -839,6 +860,10 @@
     },
     "platform": {
       "intro": "Every model reads two labels that we wrote, so Clara knows each word on them.",
+      "how": {
+        "title": "How the test works",
+        "now": "What a token is, and why the second label is a trick"
+      },
       "models": {
         "title": "Models",
         "intro": "A model is the program that does the work.",
@@ -927,7 +952,7 @@
       }
     },
     "prompt": {
-      "link": "See what Clara asks the AI",
+      "link": "Change the prompt",
       "title": "What Clara asks the AI",
       "intro": "The AI gets this text, called a prompt, with every photo. Change it when Clara reads some packs badly.",
       "ownInUse": "Clara’s own text is in use.",
@@ -1042,7 +1067,6 @@
       "full": "The limit is reached. Until midnight in India, shoppers can only type the list.",
       "off": "<big>Off</big> <by>nobody can send a photo</by>",
       "offBody": "The limit for the whole site is 0. Shoppers can only type the list. {count, plural, =0 {No photo came today.} one {# photo came earlier today.} other {# photos came earlier today.}}",
-      "change": "Change the limits",
       "chart": {
         "title": "Photos in the last {days, number} days",
         "sum": "Shoppers sent {photos, plural, one {# photo} other {# photos}}. The most on one day was {most, number}.",
@@ -1061,6 +1085,7 @@
       },
       "limits": {
         "title": "Limits for one day",
+        "now": "{visitor, plural, one {# photo} other {# photos}} for one visitor, {site, number} for the whole site",
         "body": "They keep the cost of a day small, also when somebody sends a great many photos.",
         "visitor": "Photos for one visitor",
         "visitorHint": "One internet address can send {times, number} times as many, because many phones in India share one address.",
@@ -1099,6 +1124,7 @@
       },
       "price": {
         "title": "Price in US dollars for a million tokens",
+        "now": "{input} going in, {output} coming out",
         "of": "of {model}",
         "input": "Going in ($)",
         "output": "Coming out ($)",
@@ -1141,6 +1167,12 @@
         "title": "New people join with the sign-up code",
         "body": "Send them the address of the sign-up page and give them the code. They choose their role there, and you can change it here.",
         "code": "Clara never shows the code. It is SIGN_UP_CODE in the settings of your server. Somebody you removed can join again if they still know it, so change it then.",
+        "codeTitle": "The sign-up code",
+        "codeNow": "It is in the settings of your server.",
+        "address": "Address of the sign-up page",
+        "copy": "Copy the address",
+        "copied": "Copied. Now you can paste it in a message.",
+        "notCopied": "Copying did not work. Mark the address and copy it yourself.",
         "open": "Open the sign-up page",
         "closed": "Sign-up is closed right now, because no sign-up code is set."
       }

@@ -8,9 +8,15 @@ export const factsOf = ({ facts }: WithFacts, kind: FactKind) =>
 export const factText = (record: WithFacts, kind: FactKind) =>
   factsOf(record, kind)[0]?.text ?? null;
 
-/** A daily limit alone is no warning, because most additives have one. */
-export const hasWarning = ({ facts }: WithFacts) =>
-  facts.some(({ kind }) => kind === "AVOID" || kind === "EFFECT");
+/**
+ * "warning": some people should avoid it, or it has side effects. "caution": only
+ * a point to check. A daily limit alone is neither, because most additives have one.
+ */
+export function warningOf({ facts }: WithFacts): "warning" | "caution" | null {
+  const has = (...kinds: FactKind[]) => facts.some(({ kind }) => kinds.includes(kind));
+  if (has("AVOID", "EFFECT")) return "warning";
+  return has("CAUTION") ? "caution" : null;
+}
 
 /** The three texts that a person writes in the form, and how we store them. */
 const written = [

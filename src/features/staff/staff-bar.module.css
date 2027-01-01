@@ -1,0 +1,172 @@
+/*
+ * The bar of the staff pages. On a phone it has two rows: the name or the way
+ * back, and the places. The first row goes away when the page moves, the places
+ * stay. On a wide screen everything stands in one row.
+ */
+:global(html):has(.bar) {
+  --bar-first: 3.5rem;
+  /* Everything above the page, for pages that fill the screen. */
+  --staff-top: 6.5rem;
+  /* What stays at the top while the page moves. */
+  --staff-stuck: 3rem;
+  scroll-padding-top: calc(var(--staff-stuck) + 1rem);
+}
+.bar {
+  position: sticky;
+  /* Under the link "Skip to content", and over everything on the page. */
+  z-index: 9;
+  top: calc(-1 * var(--bar-first));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: var(--bar-first) var(--staff-stuck);
+  align-items: center;
+  background: var(--color-paper);
+  /* A line that takes no room. */
+  box-shadow: 0 1px 0 var(--color-line);
+}
+/* They never leave the screen, so the page must not move when one gets the focus. */
+.bar :is(a, button) {
+  scroll-margin-top: calc(-1rem - var(--staff-stuck));
+}
+/* The first row comes back while the keyboard is in it, or the account is open. */
+.bar:has(.name:focus-visible, .account :focus-visible, .account [data-state="open"]) {
+  top: 0;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--spacing-touch);
+  margin-left: var(--spacing-gutter);
+}
+.account {
+  margin-right: var(--spacing-gutter);
+}
+
+.places {
+  --side: 0.625rem;
+  position: relative;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  align-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.places ul {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  padding-inline: calc(var(--spacing-gutter) - var(--side));
+}
+.places a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 100%;
+  min-width: var(--spacing-touch);
+  padding-inline: var(--side);
+  justify-content: center;
+  color: var(--color-ink-soft);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.places a:hover,
+.places a[aria-current] {
+  color: var(--color-ink);
+}
+/* A thick line, so that nobody needs the colour to see where they are. */
+.places a::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--side) 0;
+  height: 4px;
+  border-radius: 4px 4px 0 0;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 260ms var(--ease-out-soft);
+}
+.places a[aria-current]::after {
+  transform: none;
+}
+/* Inside, because the row cuts off everything around it. */
+.places a:focus-visible {
+  outline-offset: -4px;
+}
+.waiting {
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 1rem;
+  background: var(--color-tag);
+  color: var(--color-tag-ink);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--spacing-touch);
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+.back a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.back svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: translate 200ms var(--ease-out-soft);
+}
+.back a:hover svg {
+  translate: -3px;
+}
+
+@media (max-width: 47.99rem) {
+  /* It lies in the first row of the bar, and leaves the screen with it. */
+  .back {
+    position: absolute;
+    z-index: 9;
+    top: 0;
+    left: var(--spacing-gutter);
+    display: flex;
+    align-items: center;
+    height: var(--bar-first);
+  }
+  .bar:has(+ .back) .name {
+    visibility: hidden;
+  }
+}
+@media (min-width: 48rem) {
+  :global(html):has(.bar) {
+    --bar-first: 4rem;
+    --staff-top: 4rem;
+    --staff-stuck: 4rem;
+  }
+  :global(html):has(.bar + .back) {
+    --staff-top: 6.75rem;
+  }
+  .bar {
+    top: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: var(--bar-first);
+    column-gap: clamp(1rem, 3vw, 2.5rem);
+  }
+  .places {
+    --side: 0.75rem;
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .places ul {
+    padding-inline: 0;
+  }
+  .back {
+    align-self: flex-start;
+    margin-left: var(--spacing-gutter);
+  }
+}

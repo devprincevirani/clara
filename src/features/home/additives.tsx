@@ -5,43 +5,42 @@ import { Photo } from "@/features/pictures/photo";
 import { ColourClip } from "./colour-clip";
 import styles from "./home.module.css";
 
-/** Three jobs of additives that a photo can show. */
+/** Three jobs of additives that a photo can show. On a phone one row to swipe. */
 export function Additives() {
   const t = useTranslations("home.additives");
   const jobs = useTranslations("additiveClasses");
   const compare = useTranslations("pictures.compare");
+  const shown = [
+    {
+      job: "emulsifier",
+      picture: <Compare className="size-full" />,
+      text: compare("text"),
+    },
+    {
+      job: "raising-agent",
+      picture: <Photo name="bread" crop="full" sizes="(min-width: 64rem) 55vw, 80vw" />,
+      text: t("raising"),
+    },
+    { job: "colour", picture: <ColourClip />, text: t("colour") },
+  ] as const;
 
   return (
-    <section className="day py-20 lg:py-32">
-      <Container className="mb-10 lg:mb-16">
+    <section className="day py-10 lg:py-32">
+      <Container className="mb-6 lg:mb-16">
         <h2 className="text-title">{t("title")}</h2>
-        <p className="mt-4 max-w-xl text-xl text-ink-soft">{t("intro")}</p>
+        <p className="mt-3 max-w-xl text-lg text-ink-soft lg:mt-4 lg:text-xl">{t("intro")}</p>
       </Container>
-      <Compare className={styles.compare} />
-      <div className={styles.jobText}>
-        <h3 className="text-heading">{jobs("emulsifier")}</h3>
-        <p className="max-w-2xl text-xl">{compare("text")}</p>
-      </div>
-      <div className={styles.pair}>
-        <div>
-          <div className={styles.picture}>
-            <Photo name="bread" crop="full" sizes="(min-width: 64rem) 55vw, 100vw" />
-          </div>
-          <div className="px-gutter lg:pr-0">
-            <h3 className="mt-5 text-heading">{jobs("raising-agent")}</h3>
-            <p className="mt-2 max-w-xl text-xl">{t("raising")}</p>
-          </div>
-        </div>
-        <div>
-          <div className={styles.picture}>
-            <ColourClip />
-          </div>
-          <div className="px-gutter lg:pl-0">
-            <h3 className="mt-5 text-heading">{jobs("colour")}</h3>
-            <p className="mt-2 max-w-xl text-xl">{t("colour")}</p>
-          </div>
-        </div>
-      </div>
+      <ul className={styles.jobs}>
+        {shown.map(({ job, picture, text }) => (
+          <li key={job}>
+            <div className={styles.picture}>{picture}</div>
+            <div className={styles.jobText}>
+              <h3 className="text-heading">{jobs(job)}</h3>
+              <p className="max-w-2xl lg:text-xl">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -1,5 +1,6 @@
+import { TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 import { filters, type Filter, type FilteredItems } from "./filters";
 import type { View } from "./result";
 import { useResult } from "./result-context";
@@ -16,7 +17,16 @@ type PickProps = {
 function Pick({ name, checked, onPick, children }: PickProps) {
   return (
     <label className={styles.pick}>
-      <input type="radio" name={name} checked={checked} onChange={onPick} />
+      <input
+        type="radio"
+        name={name}
+        checked={checked}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          // On a phone a part of it can be past the edge.
+          event.target.scrollIntoView({ block: "nearest", inline: "center" });
+          onPick();
+        }}
+      />
       <span>{children}</span>
     </label>
   );
@@ -30,7 +40,6 @@ function useNote() {
 
   return (filter: Filter, items: FilteredItems) => {
     const count = items[filter].length;
-    if (filter === "all") return count > 1 ? t("all") : null;
     if (filter === "sugar") {
       return t("sugar", { names: format.list(items.sugar.map(nameOf)) });
     }
@@ -58,16 +67,21 @@ export function Tools({ items, filter, onFilter, view, onView }: ToolsProps) {
       {items.all.length > 1 && useful.length > 1 ? (
         <fieldset className={styles.filters}>
           <legend className="sr-only">{t("title")}</legend>
-          {useful.map((name) => (
-            <Pick
-              key={name}
-              name="filter"
-              checked={name === filter}
-              onPick={() => onFilter(name)}
-            >
-              {t(name)} <b>{items[name].length}</b>
-            </Pick>
-          ))}
+          <div className={styles.choices}>
+            {useful.map((name) => (
+              <Pick
+                key={name}
+                name="filter"
+                checked={name === filter}
+                onPick={() => onFilter(name)}
+              >
+                {name === "warnings" || name === "check" ? (
+                  <TriangleAlert aria-hidden className={styles.sign} />
+                ) : null}
+                {t(name)} <b>{items[name].length}</b>
+              </Pick>
+            ))}
+          </div>
         </fieldset>
       ) : null}
       <fieldset className={styles.views}>
@@ -78,8 +92,8 @@ export function Tools({ items, filter, onFilter, view, onView }: ToolsProps) {
           </Pick>
         ))}
       </fieldset>
-      <p role="status" className={styles.note} data-arrow={filter === "all" || undefined}>
-        {note ? <span>{note}</span> : null}
+      <p role="status" className={styles.note} data-arrow={(filter === "all" && items.all.length > 1) || undefined}>
+        <span>{note}</span>
       </p>
     </div>
   );

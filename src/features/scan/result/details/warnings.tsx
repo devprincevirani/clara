@@ -22,22 +22,11 @@ function sameAdvice(facts: IngredientFact[]) {
 export const hasAdvice = (record: IngredientDetails) =>
   record.facts.some(({ kind }) => kind !== "WHAT" && kind !== "WHY");
 
-/** Who should be careful, what it can do, and how much a day. */
+/** Who should be careful, and what it can do. */
 export function Warnings({ record }: { record: IngredientDetails }) {
   const t = useTranslations("details");
-  const format = useFormatter();
   const avoid = factsOf(record, "AVOID");
-  const caution = factsOf(record, "CAUTION");
   const effects = factsOf(record, "EFFECT");
-  const limits = factsOf(record, "LIMIT");
-
-  const missing = (
-    [
-      ["AVOID", avoid.length + caution.length],
-      ["EFFECT", effects.length],
-      ["LIMIT", limits.length],
-    ] satisfies [FactKind, number][]
-  ).flatMap(([kind, count]) => (count === 0 ? [t(`missing.${kind}`)] : []));
 
   return (
     <>
@@ -54,7 +43,7 @@ export function Warnings({ record }: { record: IngredientDetails }) {
           </ul>
         </Fact>
       ) : null}
-      {caution.map((fact) => (
+      {factsOf(record, "CAUTION").map((fact) => (
         <Fact key={fact.text} title={t("caution")} className={styles.caution}>
           <Said fact={fact} />
         </Fact>
@@ -66,6 +55,24 @@ export function Warnings({ record }: { record: IngredientDetails }) {
           ))}
         </Fact>
       ) : null}
+    </>
+  );
+}
+
+/** How much a day, and what the sources did not say. */
+export function Limits({ record }: { record: IngredientDetails }) {
+  const t = useTranslations("details");
+  const format = useFormatter();
+  const limits = factsOf(record, "LIMIT");
+  const has = (...kinds: FactKind[]) => record.facts.some(({ kind }) => kinds.includes(kind));
+  const missing = [
+    ...(has("AVOID", "CAUTION") ? [] : [t("missing.AVOID")]),
+    ...(has("EFFECT") ? [] : [t("missing.EFFECT")]),
+    ...(has("LIMIT") ? [] : [t("missing.LIMIT")]),
+  ];
+
+  return (
+    <>
       {limits.length > 0 ? (
         <Fact title={t("limit")}>
           {limits.map((fact) => (

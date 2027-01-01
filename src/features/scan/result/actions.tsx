@@ -1,5 +1,6 @@
 import { Camera, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { HeaderActions } from "@/components/layout/site-header";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
 import type { PhotoCompany } from "@/features/ai/photo-companies";
@@ -39,14 +40,11 @@ export function PhotoDrop() {
   return null;
 }
 
-/**
- * Lies over the empty part of the site header. On a wide screen it stays at the
- * top, so the next label is always one tap away.
- */
+/** In the header, which stays on a wide screen: the next label is one tap away. */
 export function TopActions({ readers }: { readers: PhotoCompany[] }) {
   const t = useTranslations("result");
   return (
-    <div className="-mt-16 flex h-16 items-center justify-end gap-6 bg-paper px-gutter lg:sticky lg:top-0 lg:z-5">
+    <HeaderActions>
       <Link
         href={site.links.check}
         className="inline-flex min-h-touch items-center font-semibold underline decoration-control decoration-2 underline-offset-4 hover:decoration-current"
@@ -56,7 +54,7 @@ export function TopActions({ readers }: { readers: PhotoCompany[] }) {
       <div className="hidden lg:block">
         <Another readers={readers} />
       </div>
-    </div>
+    </HeaderActions>
   );
 }
 

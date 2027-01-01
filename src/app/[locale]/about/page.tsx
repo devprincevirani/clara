@@ -43,6 +43,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
             <h2 className="text-heading">{t("who.title")}</h2>
             <div className="space-y-2 text-xl text-ink-soft">
               <Contact withQuestion />
+              <p>{t("who.pictures")}</p>
             </div>
           </section>
         </Container>

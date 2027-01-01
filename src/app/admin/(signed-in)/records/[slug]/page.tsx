@@ -5,6 +5,7 @@ import { listRecords } from "@/features/ingredients/records/repository";
 import { AllChecked } from "@/features/staff/records/all-checked";
 import { loadRecordPage } from "@/features/staff/records/load-record-page";
 import { FactPairs } from "@/features/staff/records/fact-pairs";
+import { OpenSource } from "@/features/staff/records/open-source";
 import { RecordCard } from "@/features/staff/records/record-card";
 import { RecordPicture } from "@/features/staff/records/record-picture";
 import { Review } from "@/features/staff/records/review";
@@ -84,6 +85,7 @@ export default async function RecordPage({ params }: RecordPageProps) {
         sources={
           hasPairs ? <FactPairs facts={record.facts} /> : <SourcePlaces sources={sources} />
         }
+        openSource={<OpenSource sources={sources} />}
         finished={waiting.length === 0 ? <AllChecked records={records} /> : null}
       />
     </StaffTexts>

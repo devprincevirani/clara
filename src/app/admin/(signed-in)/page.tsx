@@ -4,7 +4,12 @@ import { ingredientPhotos } from "@/config/pictures";
 import type { IngredientDetails } from "@/features/ingredients/result";
 import { AiState } from "@/features/staff/ai-state";
 import { NextRecord } from "@/features/staff/next-record";
-import { loadOverview, loadPhotoReaders } from "@/features/staff/overview";
+import {
+  loadOverview,
+  loadPhotoReaders,
+  loadSearchNames,
+  type SearchNames,
+} from "@/features/staff/overview";
 import { TileBack, TileFront } from "@/features/staff/record-tile";
 import { RecordWall, type WallTile } from "@/features/staff/record-wall";
 import { requireStaff } from "@/features/staff/session";
@@ -19,11 +24,12 @@ import { can } from "@/lib/permissions";
 /** More records than this do not fit beside the numbers. */
 const longWall = 24;
 
-function toTile(record: IngredientDetails): WallTile {
+function toTile(record: IngredientDetails, search: SearchNames | undefined): WallTile {
   return {
-    id: record.id,
     slug: record.slug,
     name: record.displayName,
+    names: search?.names ?? [],
+    insNumber: record.insNumber,
     kinds: [
       "all",
       record.kind === "ADDITIVE" ? "additive" : "food",
@@ -38,9 +44,10 @@ function toTile(record: IngredientDetails): WallTile {
 /** The start page: how far the work is, and what comes next. */
 export default async function StaffHomePage() {
   const staff = await requireStaff();
-  const [t, overview, readers, today] = await Promise.all([
+  const [t, overview, searchNames, readers, today] = await Promise.all([
     getTranslations("staff.home"),
     loadOverview(db, await getLocale()),
+    loadSearchNames(db),
     // Nothing about AI is loaded for somebody who may not manage it.
     can(staff.role, "ai.manage") ? loadPhotoReaders(db) : null,
     can(staff.role, "usage.manage") ? loadToday(db) : null,
@@ -72,7 +79,7 @@ export default async function StaffHomePage() {
           tiles={spread(
             records.filter(hasPhoto),
             records.filter((record) => !hasPhoto(record)),
-          ).map(toTile)}
+          ).map((record) => toTile(record, searchNames.get(record.slug)))}
           long={long}
         />
       </StaffTexts>

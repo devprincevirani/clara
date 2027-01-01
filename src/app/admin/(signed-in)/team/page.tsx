@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { site } from "@/config/site";
 import { requireStaff } from "@/features/staff/session";
 import { StaffTexts } from "@/features/staff/staff-texts";
 import { Join } from "@/features/staff/team/join";
@@ -20,7 +21,7 @@ export default async function TeamPage() {
 
   return (
     <StaffTexts of={["team", "cancel"]}>
-      <div className="grid items-center gap-x-[4vw] gap-y-3 px-gutter pb-8 pt-1 lg:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid items-center gap-x-[4vw] gap-y-2 px-gutter pb-5 pt-6 lg:grid-cols-[auto_minmax(0,1fr)]">
         <h1 className="text-title max-sm:text-[2.875rem]">{t("title")}</h1>
         <p className="max-w-xl text-[1.1875rem] leading-normal text-ink-soft">
           {t("intro", {
@@ -29,8 +30,11 @@ export default async function TeamPage() {
           })}
         </p>
       </div>
+      <Join
+        isOpen={Boolean(env.SIGN_UP_CODE)}
+        address={new URL(site.links.staffSignUp, env.APP_URL).href}
+      />
       <MemberList members={members} me={id} />
-      <Join isOpen={Boolean(env.SIGN_UP_CODE)} />
     </StaffTexts>
   );
 }

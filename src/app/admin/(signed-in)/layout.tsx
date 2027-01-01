@@ -2,38 +2,48 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Main } from "@/components/layout/document";
 import { site } from "@/config/site";
-import { signOut } from "@/features/staff/actions";
+import { Account } from "@/features/staff/account";
+import { countUnknownWords } from "@/features/staff/overview";
 import { requireStaff } from "@/features/staff/session";
-import { StaffHeader } from "@/features/staff/staff-header";
-import { staffLinkStyles } from "@/features/staff/staff-link-styles";
-import { StaffMenu } from "@/features/staff/staff-menu";
+import { StaffBar } from "@/features/staff/staff-bar";
+import { db } from "@/lib/db";
 import { can } from "@/lib/permissions";
 
 export default async function SignedInLayout({ children }: { children: ReactNode }) {
   const staff = await requireStaff();
-  const [t, common] = await Promise.all([
+  const [t, waiting] = await Promise.all([
     getTranslations("staff.header"),
-    getTranslations("common"),
+    countUnknownWords(db),
   ]);
-  // Only the places that this person may open.
-  const links = [
-    can(staff.role, "ai.manage") && { href: site.links.aiSettings, label: t("ai") },
+  // Only the places that this person may open. The browser gets no others.
+  const places = [
+    {
+      href: site.links.staff,
+      label: t("records"),
+      inside: site.links.record(""),
+      back: t("backToRecords"),
+    },
+    {
+      href: site.links.unknownWords,
+      label: t("words"),
+      back: t("backToWords"),
+      waiting: { count: waiting, text: t("waiting", { count: waiting }) },
+    },
+    can(staff.role, "ai.manage") && {
+      href: site.links.aiSettings,
+      label: t("ai"),
+      back: t("backToAi"),
+    },
     can(staff.role, "usage.manage") && { href: site.links.usage, label: t("usage") },
     can(staff.role, "team.manage") && { href: site.links.team, label: t("team") },
-  ].filter((link) => link !== false);
+  ].filter((place) => place !== false);
 
   return (
     <>
-      <StaffHeader>
-        {links.length > 0 ? (
-          <StaffMenu links={links} menu={t("menu")} close={common("close")} />
-        ) : null}
-        <form action={signOut}>
-          <button type="submit" className={staffLinkStyles}>
-            {t("signOut")}
-          </button>
-        </form>
-      </StaffHeader>
+      <StaffBar
+        places={places}
+        account={<Account name={staff.name} role={staff.role} />}
+      />
       <Main>{children}</Main>
     </>
   );

@@ -11,7 +11,7 @@ export function TrickLabel() {
   return (
     <section className={`day ${styles.trick}`}>
       <div className={styles.words}>
-        <h2 className="text-title max-sm:text-[2.625rem]">{t("title")}</h2>
+        <h3 className="text-heading">{t("title")}</h3>
         <p>{t("body")}</p>
       </div>
       <div className={styles.table}>

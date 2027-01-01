@@ -7,7 +7,7 @@
 /* "0 of 20", as large as the numbers allow. */
 .checked {
   container-type: inline-size;
-  padding: 0.25rem var(--spacing-gutter) 1.5rem;
+  padding: 1rem var(--spacing-gutter) 1.25rem;
 }
 .big {
   display: block;
@@ -31,6 +31,31 @@
   text-wrap: balance;
 }
 
+/* On a phone the words stand beside the number. That leaves room for the work. */
+@media (max-width: 47.99rem) {
+  .checked p {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 0.75rem;
+  }
+  .big {
+    font-size: min(6.5rem, 62cqw / (var(--letters) * 0.345));
+  }
+  .by {
+    font-size: clamp(1.25rem, 5.9vw, 2rem);
+  }
+  /* The words and the AI have their own places in the bar. */
+  .unknown,
+  .ai {
+    order: 1;
+  }
+  /* The keyboard follows what you see, where the browser can do that. */
+  .start {
+    reading-flow: grid-order;
+  }
+}
+
 /* The next record to check: its photo, and one large button. */
 .next {
   position: relative;
@@ -41,8 +66,8 @@
   justify-content: flex-end;
   gap: 1rem;
   overflow: hidden;
-  min-height: 15.5rem;
-  padding: 1.25rem var(--spacing-gutter) 1.5rem;
+  min-height: 13rem;
+  padding: 1.25rem var(--spacing-gutter) 1.25rem;
 }
 /* No photo: large words at the top, as on the wall. */
 .nextWords {
@@ -155,40 +180,30 @@
   align-content: start;
   min-width: 0;
 }
-.choices {
+.tools {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding: 0.75rem var(--spacing-gutter) 0.75rem calc(var(--spacing-gutter) - 0.5rem);
+  gap: 0.625rem;
+  padding: 1.25rem var(--spacing-gutter) 0.75rem;
 }
-.choices > div {
+.find {
+  flex: 1 1 11rem;
+}
+.find input {
+  min-height: 3rem;
+}
+.new {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+.choices {
+  flex: 1 0 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
 }
-/* Quiet, because most records start with a word from a label. */
-.choices a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.875rem;
-  padding-left: 0.625rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.choices a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
-}
-.choices a svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
 .choices button {
-  min-height: 2.875rem;
+  min-height: var(--spacing-touch);
   padding: 0 0.625rem;
   border-radius: 0.625rem;
   font-weight: 700;
@@ -201,12 +216,10 @@
 .choices button:hover {
   background: var(--color-surface);
 }
+/* Lighter than a button, because it is a choice and not the next step. */
 .choices button[aria-pressed="true"] {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-.choices button[aria-pressed="true"] span {
-  color: #c9cfdb;
+  background: var(--color-tint);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
 }
 .none {
   padding: 1rem var(--spacing-gutter) 3rem;
@@ -229,32 +242,112 @@
   aspect-ratio: 1;
   container-type: inline-size;
 }
-.wall li[data-turned="true"] {
-  visibility: hidden;
-}
-.wall button {
+.wall a {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  width: 100%;
-  text-align: left;
 }
-.wall button img {
+.turn,
+.front {
+  position: absolute;
+  inset: 0;
+}
+.front {
+  overflow: hidden;
+}
+.back {
+  display: none;
+}
+.wall img {
   transition: scale 400ms var(--ease-out-soft);
 }
-.wall button:hover img {
+.wall a:hover img {
   scale: 1.04;
 }
 /* The ring lies inside, because the tiles stand close together. */
-.wall button:focus-visible {
+.wall a:focus-visible {
   outline: none;
 }
-.wall button:focus-visible::after {
+.wall a:focus-visible::after {
   content: "";
   position: absolute;
   inset: 0;
   border: 4px solid var(--color-action);
   box-shadow: inset 0 0 0 3px #fff;
+}
+/* The other name that the search has found. */
+.also {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 0.5rem max(6px, 7cqi);
+  background: #fff;
+  color: #12141b;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * With a mouse, a tile that is looked at for a moment turns round in its place.
+ * Its neighbours stay where they are, and a click opens the same record.
+ */
+@media (min-width: 68.75rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wall a {
+    perspective: 1100px;
+  }
+  .turn {
+    transform-style: preserve-3d;
+    transition: transform 420ms var(--ease-out-soft);
+  }
+  .front,
+  .back {
+    backface-visibility: hidden;
+  }
+  .back {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    overflow: hidden;
+    padding: 0.75rem max(6px, 7cqi);
+    background: #fff;
+    color: #12141b;
+    line-height: 1.25;
+    transform: rotateY(180deg);
+  }
+  .back strong {
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 1.05;
+  }
+  .wall a:hover {
+    z-index: 1;
+    box-shadow: 0 10px 30px rgb(12 14 20 / 0.3);
+  }
+  .wall a:hover .turn {
+    transform: rotateY(180deg);
+    transition-delay: 450ms;
+  }
+}
+
+/* More than four rows on a phone: the others come when somebody wants them. */
+.more {
+  display: none;
+  padding: 1rem var(--spacing-gutter) 1.5rem;
+}
+.more button {
+  width: 100%;
+}
+@container (max-width: 37.49rem) {
+  .more {
+    display: block;
+  }
+  .wall[data-few="true"] li:nth-child(n + 13) {
+    display: none;
+  }
 }
 
 /* The words at the bottom of a tile. */
@@ -295,45 +388,17 @@
   font-weight: 500;
   font-stretch: 88%;
 }
+/* A small tile with the word "Checked" has no room for more. */
+@container (max-width: 9.5rem) {
+  .checkedMark ~ .job {
+    display: none;
+  }
+}
 .allergens {
   display: none;
 }
 .wall[data-kind="allergen"] .allergens {
   display: block;
-}
-
-/* A tile that has turned over. It lies above its neighbours. */
-.card {
-  position: absolute;
-  z-index: 5;
-  transform-origin: 0 0;
-  perspective: 1300px;
-}
-.turn {
-  display: grid;
-  min-height: inherit;
-  transform-style: preserve-3d;
-}
-.cardFront,
-.cardBack {
-  grid-area: 1 / 1;
-  overflow: hidden;
-  backface-visibility: hidden;
-  box-shadow: 0 26px 60px rgb(12 14 20 / 0.45);
-}
-.cardFront {
-  position: relative;
-  container-type: inline-size;
-}
-.cardBack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.625rem;
-  padding: 1.25rem;
-  background: var(--color-paper);
-  line-height: 1.35;
-  transform: rotateY(180deg);
 }
 
 @container (max-width: 21.24rem) {
@@ -402,8 +467,9 @@
 @media (min-width: 68.75rem) {
   .start {
     grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
-    grid-template-rows: auto minmax(10rem, 1fr) auto auto;
-    min-height: max(calc(100svh - 4rem), 37.5rem);
+    /* The photo is never so high that its button leaves the first screen. */
+    grid-template-rows: auto minmax(10rem, min(23rem, 100svh - var(--staff-top) - 15rem)) auto 1fr;
+    min-height: max(calc(100svh - var(--staff-top)), 37.5rem);
   }
   .checked,
   .unknown,
@@ -469,14 +535,19 @@
   .records {
     grid-area: 1 / 2 / -1 / -1;
   }
-  .choices {
-    padding: 0 var(--spacing-gutter) 0.75rem 0;
+  .tools {
+    padding: 1.25rem var(--spacing-gutter) 0.75rem 0;
   }
   .choices button {
     padding: 0 0.9375rem;
   }
   .start[data-long="false"] .wall {
     grid-auto-rows: minmax(9.5rem, 1fr);
+  }
+  /* What a search has found does not grow over the whole wall. */
+  .start[data-long="false"] .wall[data-search="true"] {
+    grid-auto-rows: 10.5rem;
+    align-content: start;
   }
   .start[data-long="false"] .wall li {
     aspect-ratio: auto;
@@ -526,8 +597,19 @@
   .start[data-long="true"] .records {
     grid-area: 3 / 1 / 3 / -1;
   }
+  .start[data-long="true"] .tools {
+    align-items: center;
+    padding-left: var(--spacing-gutter);
+  }
+  .start[data-long="true"] .find {
+    flex: 0 1 24rem;
+  }
+  /* Between the field and the button. */
   .start[data-long="true"] .choices {
-    padding: 0.75rem var(--spacing-gutter) 0.75rem calc(var(--spacing-gutter) - 0.9375rem);
+    flex: 1;
+  }
+  .start[data-long="true"] .new {
+    order: 1;
   }
 }
 

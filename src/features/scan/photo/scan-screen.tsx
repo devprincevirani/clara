@@ -10,7 +10,7 @@ import { limits } from "@/config/limits";
 import { useFollow } from "@/features/pictures/use-follow";
 import { cn } from "@/lib/cn";
 import { placePhoto, startView } from "../check/photo-place";
-import { PhotoButtons } from "./photo-buttons";
+import { otherWay, PhotoButtons } from "./photo-buttons";
 import styles from "./scan-screen.module.css";
 import type { SendResult } from "./send-photo";
 
@@ -182,6 +182,7 @@ export function ScanScreen({ state, onPhoto, onClose, onType }: ScanScreenProps)
                     variant={usedUp ? "primary" : "secondary"}
                     size="large"
                     onClick={onType}
+                    className={usedUp ? undefined : otherWay}
                   >
                     {t("type")}
                   </Button>

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireStaff } from "@/features/staff/session";
 import { StaffTexts } from "@/features/staff/staff-texts";
+import { SummaryFold } from "@/features/staff/summary-fold";
 import { Chart } from "@/features/staff/usage/chart";
-import { Costs } from "@/features/staff/usage/costs";
 import { DaysTable } from "@/features/staff/usage/days-table";
 import { LimitsForm } from "@/features/staff/usage/limits-form";
 import { loadUsagePage } from "@/features/staff/usage/load";
-import { limitsId, Today } from "@/features/staff/usage/today";
+import { Models } from "@/features/staff/usage/models";
+import { Numbers } from "@/features/staff/usage/numbers";
 import styles from "@/features/staff/usage/usage.module.css";
 import { db } from "@/lib/db";
 
@@ -28,12 +29,23 @@ export default async function UsagePage() {
   return (
     <StaffTexts of={["usage"]}>
       <div data-night-page>
-        <Today {...today} />
+        <Numbers today={today} total={total} days={days.length} />
+        <SummaryFold
+          title={t("limits.title")}
+          now={t("limits.now", {
+            visitor: limits.photosPerVisitor,
+            site: limits.photosPerDay,
+          })}
+          className={`night ${styles.limits}`}
+        >
+          <p className="mb-6 max-w-prose text-lg text-ink-soft">{t("limits.body")}</p>
+          <LimitsForm now={limits} costPerPhoto={total.costPerPhoto} days={days.length} />
+        </SummaryFold>
         <section className={`day ${styles.days}`}>
           {total.photos > 0 ? (
             <>
               <h2>{t("chart.title", { days: days.length })}</h2>
-              <p className="mb-8 mt-3 text-lg text-ink-soft">
+              <p className="mb-5 mt-2 text-lg text-ink-soft">
                 {t("chart.sum", {
                   photos: total.photos,
                   most: Math.max(...days.map(({ photos }) => photos)),
@@ -49,14 +61,7 @@ export default async function UsagePage() {
             </>
           )}
         </section>
-        <section id={limitsId} className={`night ${styles.limits}`}>
-          <div>
-            <h2>{t("limits.title")}</h2>
-            <p className="mt-3 max-w-md text-lg text-ink-soft">{t("limits.body")}</p>
-          </div>
-          <LimitsForm now={limits} costPerPhoto={total.costPerPhoto} days={days.length} />
-        </section>
-        <Costs models={models} total={total} days={days.length} />
+        <Models models={models} days={days.length} />
       </div>
     </StaffTexts>
   );

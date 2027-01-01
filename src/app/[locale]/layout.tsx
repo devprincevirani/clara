@@ -49,8 +49,8 @@ export default async function LocaleLayout({
 
   return (
     <Document locale={locale} messages={messages}>
-      <SiteHeader />
       <ScanProvider>
+        <SiteHeader />
         <Main>{children}</Main>
       </ScanProvider>
       <SiteFooter />

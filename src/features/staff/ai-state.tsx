@@ -48,9 +48,8 @@ export function AiState({ readers, today }: AiStateProps) {
       ) : null}
       <Button
         asChild
-        size={main ? "normal" : "large"}
-        variant={main ? "secondary" : "primary"}
-        className={main ? "mt-3 max-sm:w-full" : "mt-5 max-sm:w-full"}
+        variant="secondary"
+        className="mt-3 max-sm:w-full"
       >
         <Link href={site.links.aiSettings}>{main ? t("open") : t("setUp")}</Link>
       </Button>

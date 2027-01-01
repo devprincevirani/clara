@@ -1,6 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { Tag } from "@/components/ui/tag";
-import { ingredientPhotos, photos } from "@/config/pictures";
+import { ingredientPhotos } from "@/config/pictures";
 import type { IngredientDetails } from "@/features/ingredients/result";
 import { splitName } from "@/features/ingredients/short-name";
 import { useTileWords } from "@/features/pictures/item-picture";
@@ -49,7 +49,7 @@ export function TileFront({ record, withAllergens = false }: TileFrontProps) {
           </span>
         ) : null}
         {record.status === "VERIFIED" ? (
-          <span>
+          <span className={styles.checkedMark}>
             <Tag tone="strong">{t("checked")}</Tag>
           </span>
         ) : null}
@@ -68,53 +68,34 @@ export function TileFront({ record, withAllergens = false }: TileFrontProps) {
   );
 }
 
-/** The other side: what the record says, and whether a person checked it. */
+/** The other side, for a short look with the mouse: who says it, and is it checked? */
 export function TileBack({ record }: RecordProps) {
   const t = useTranslations("staff.wall");
   const tags = useTranslations("result.tags");
-  const jobs = useTranslations("additiveClasses");
   const groups = useTranslations("allergenGroups");
-  const pictures = useTranslations("pictures");
   const format = useFormatter();
-
-  const photo = ingredientPhotos[record.slug];
-  const aboutPhoto = photo
-    ? [
-        photo.shows === "itself" ? null : pictures(photo.shows),
-        photos[photo.name].tinted ? pictures("tinted") : null,
-      ].filter(Boolean)
-    : [];
   const publishers = [...new Set(record.sources.map(({ publisher }) => publisher))];
 
   return (
     <>
-      <h3 className="text-[2rem] leading-[0.95] lg:text-[2.25rem]">
-        {record.displayName}
-      </h3>
-      <p className="flex flex-wrap gap-1.5">
-        {record.allergens.map((group) => (
-          <Tag key={group} tone="notice">
-            {`${tags("allergen")}: ${groups(group)}`}
-          </Tag>
-        ))}
-        {record.kind === "ADDITIVE" ? <Tag>{tags("additive")}</Tag> : null}
-        {record.insNumber ? <Tag>{tags("ins", { number: record.insNumber })}</Tag> : null}
-        {record.isAddedSugar ? <Tag>{tags("addedSugar")}</Tag> : null}
-      </p>
-      {record.functionalClasses.length > 0 ? (
-        <p>{record.functionalClasses.map((job) => jobs(job)).join(", ")}</p>
-      ) : null}
-      {aboutPhoto.length > 0 ? <p>{aboutPhoto.join(" ")}</p> : null}
-      <p>
-        {t("sources", { count: record.sources.length })} {publishers.join(", ")}
-      </p>
-      <p className="mt-auto text-[1.75rem] font-extrabold leading-none tracking-tight [font-stretch:78%]">
+      <strong>{record.displayName}</strong>
+      <span>
         {record.status === "VERIFIED" && record.verifiedAt
           ? t("checkedOn", {
               date: format.dateTime(new Date(record.verifiedAt), { dateStyle: "long" }),
             })
-          : t("notChecked")}
-      </p>
+          : record.foundByAi
+            ? tags("foundByAi")
+            : t("notChecked")}
+      </span>
+      {record.allergens.length > 0 ? (
+        <Tag tone="notice">
+          {tags("allergen")}: {record.allergens.map((group) => groups(group)).join(", ")}
+        </Tag>
+      ) : null}
+      <span>
+        {t("sources", { count: record.sources.length })} {publishers.join(", ")}
+      </span>
     </>
   );
 }

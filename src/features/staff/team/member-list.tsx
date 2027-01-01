@@ -62,15 +62,12 @@ export function MemberList({ members, me }: MemberListProps) {
       </p>
       <ul ref={list} tabIndex={-1} aria-label={t("list")} className={styles.list}>
         {members.map((member) => {
-          const { id, name, email, role, createdAt } = member;
+          const { id, name, role, createdAt } = member;
           const next = role === "ADMIN" ? "REVIEWER" : "ADMIN";
           const make = next === "ADMIN" ? "makeAdmin" : "makeReviewer";
           return (
             <li key={id} data-member={id}>
-              <div>
-                <h2>{name}</h2>
-                <p className="mt-2 text-lg text-ink-soft wrap-anywhere">{email}</p>
-              </div>
+              <h2>{name}</h2>
               <p className={styles.facts}>
                 <span className="inline-flex gap-1.5">
                   <Tag tone={role === "ADMIN" ? "strong" : "info"}>{t("role", { role })}</Tag>

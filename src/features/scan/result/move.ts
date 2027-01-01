@@ -48,7 +48,9 @@ export function moveWith(find: () => Moving[], change: () => void) {
     giveNames(find());
     ownNames = forgetNames;
   });
-  // The next movement can start before this one ends. It has its own names.
+  // The next movement can start before this one ends. Then this one only stops,
+  // which is no mistake. The next one has its own names.
+  transition.ready.catch(() => {});
   void transition.finished.finally(() => {
     if (ownNames === forgetNames) forgetNames();
   });

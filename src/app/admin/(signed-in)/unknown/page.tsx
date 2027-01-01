@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { factText } from "@/features/ingredients/facts";
-import { listRecords, loadRecord } from "@/features/ingredients/records/repository";
+import { loadRecord } from "@/features/ingredients/records/repository";
 import { listUnknown } from "@/features/ingredients/records/unknown";
-import { loadAllRecords } from "@/features/staff/overview";
+import { loadAllRecords, loadSearchNames } from "@/features/staff/overview";
 import { TileFront } from "@/features/staff/record-tile";
 import { requireStaff } from "@/features/staff/session";
 import { StaffTexts } from "@/features/staff/staff-texts";
@@ -23,21 +23,20 @@ type UnknownWordsPageProps = {
 
 export default async function UnknownWordsPage({ searchParams }: UnknownWordsPageProps) {
   await requireStaff("records.edit");
-  const [{ written }, groups, words, all, names] = await Promise.all([
+  const [{ written }, groups, words, all, searchNames] = await Promise.all([
     searchParams,
     getTranslations("allergenGroups"),
     listUnknown(db),
     loadAllRecords(db, await getLocale()),
-    listRecords(db),
+    loadSearchNames(db),
   ]);
-  const namesOf = new Map(names.map((record) => [record.slug, record.names]));
   const isNew = typeof written === "string" ? await loadRecord(db, written) : null;
 
   const records = all.map(
     (record): PickerRecord => ({
       slug: record.slug,
       name: record.displayName,
-      names: (namesOf.get(record.slug) ?? []).filter((name) => name !== record.displayName),
+      names: searchNames.get(record.slug)?.names ?? [],
       insNumber: record.insNumber,
       explanation: factText(record, "WHAT") ?? "",
       allergens: record.allergens.map((group) => groups(group)),

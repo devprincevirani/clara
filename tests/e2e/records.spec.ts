@@ -226,6 +226,13 @@ test("the keyboard goes from record to record", async ({ page }) => {
   }
   await expect(source).toBeFocused();
   await page.keyboard.press("Tab");
+  // Where the sources stand below the card, a button beside the answer opens them.
+  const openSource = page.getByRole("link", { name: /^Open the source/ });
+  if (await openSource.isVisible()) {
+    await expect(openSource).toBeFocused();
+    await expect(openSource).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Tab");
+  }
   await expect(matches(page)).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(said(page)).toHaveText(`${name} is checked.`);

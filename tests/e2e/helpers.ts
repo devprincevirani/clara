@@ -56,6 +56,12 @@ export async function showList(page: Page) {
   await page.getByRole("radio", { name: "List", exact: true }).check();
 }
 
+/** On a phone and a tablet a title opens its text. On a wide screen it is always there. */
+export async function unfold(page: Page, title: string) {
+  const button = page.getByRole("button", { name: title, exact: true });
+  if (await button.isVisible()) await button.click();
+}
+
 /** The names in "Every ingredient", in the order of the page. */
 export const ingredientNames = (page: Page) =>
   section(page, "Every ingredient").getByRole("listitem").getByRole("heading");

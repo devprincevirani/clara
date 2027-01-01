@@ -45,7 +45,7 @@ test("a typed list becomes a result that survives a reload", async ({ page }) =>
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
 
-  await page.getByRole("link", { name: "Fix the list" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Fix the list" }).click();
   await expect(page.getByRole("textbox", { name: "Ingredient 1" })).toHaveValue(
     "Milk solids",
   );
@@ -63,7 +63,7 @@ test("every ingredient is listed once and explained without a tap", async ({ pag
   const lecithin = ingredient(page, /^Lecithin/);
   await expect(lecithin.getByText("helps oil and water stay mixed")).toBeVisible();
   await expect(lecithin.getByText("INS 322")).toBeVisible();
-  await expect(section(page, "The full list")).toContainText(
+  await expect(section(page, "Every ingredient")).toContainText(
     "3 explanations are not checked yet.",
   );
   await expectNoSidewaysScroll(page);
@@ -108,6 +108,19 @@ test("filters show the right ingredients, in the order of the label", async ({ p
   await showList(page);
   await expect(names).toHaveText(["Milk solids", "Wheat bran"]);
   await expectAccessible(page);
+});
+
+test("the filter Warnings shows every warning and every point to check", async ({ page }) => {
+  await explain(page, "Salt, Flavour enhancer (INS 621), Wheat bran, Sugar, Colour (INS 102)");
+  const items = section(page, "Every ingredient").getByRole("listitem");
+  const warned = items.filter({ hasText: /Warning|Point to check/ }).getByRole("heading");
+  const names = await warned.allTextContents();
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.length).toBeLessThan(await items.count());
+
+  await filter(page, "Warnings").check();
+  await expect(ingredientNames(page)).toHaveText(names);
+  await expect(filter(page, "Warnings")).toHaveAccessibleName(`Warnings ${names.length}`);
 });
 
 test("a filter that would show nothing is left out", async ({ page }) => {
@@ -243,7 +256,7 @@ test("a name and number that differ are shown, not decided", async ({ page }) =>
   await openDetails(page, tile);
   const details = page.getByRole("dialog");
   await expect(details).toContainText("Tartrazine and Sodium benzoate");
-  await details.getByRole("link", { name: "Change the text" }).click();
+  await details.getByRole("link", { name: "Fix the list" }).click();
   await expect(page.getByRole("textbox", { name: "Ingredient 1" })).toHaveValue(
     "Tartrazine (INS 211)",
   );
@@ -312,6 +325,12 @@ test("a label with 40 ingredients, most of them unknown", async ({ page }) => {
   await explain(page, `${known}, ${unknown}`);
   await expect(resultTitle(page)).toHaveAccessibleName(/^40 ingredients/);
   const names = ingredientNames(page);
+  // A phone and a tablet show a long list in two parts.
+  const showAll = page.getByRole("button", { name: /^Show all 40/ });
+  if (await showAll.isVisible()) {
+    await expect(names).not.toHaveCount(40);
+    await showAll.click();
+  }
   await expect(names).toHaveCount(40);
   await expect(names.first()).toHaveText("Refined wheat flour");
   await expect(names.last()).toHaveText("Amaranth");

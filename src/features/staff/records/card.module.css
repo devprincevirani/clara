@@ -17,7 +17,7 @@
 }
 .picture {
   position: relative;
-  min-height: var(--picture, clamp(10.5rem, 62svh - 13.5rem, 24rem));
+  min-height: var(--picture, clamp(11rem, 62svh - 9.5rem - var(--staff-top), 24rem));
   overflow: hidden;
   background: var(--color-slate);
   color: #fff;
@@ -49,7 +49,7 @@
   display: flex;
   flex-direction: column;
   /* A long card goes on below the screen, but the number is seen at once. */
-  height: min(100cqh, 100svh - 12.5rem);
+  height: min(100cqh, 100svh - 8.5rem - var(--staff-top));
   padding: calc(var(--side) - 0.125rem) var(--side) 0;
   overflow: hidden;
   font-weight: 800;
@@ -70,7 +70,7 @@
   margin-top: 0.16em;
 }
 .poster:has(.number) p {
-  --room: min(100cqh, 100svh - 12.5rem) * 0.56 - 2.5rem;
+  --room: min(100cqh, 100svh - 8.5rem - var(--staff-top)) * 0.56 - 2.5rem;
 }
 .poster .number {
   margin-top: auto;

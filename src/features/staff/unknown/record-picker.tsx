@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Search, TriangleAlert, X } from "lucide-react";
+import { Check, TriangleAlert, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Dialog } from "radix-ui";
@@ -11,6 +11,7 @@ import { Tag } from "@/components/ui/tag";
 import { cn } from "@/lib/cn";
 import { useBackCloses } from "@/lib/use-back-closes";
 import { useCalm } from "@/lib/use-calm";
+import { SearchField } from "../search-field";
 import { searchRecords, similarRecords } from "./find-records";
 import styles from "./picker.module.css";
 import type { UnknownWord } from "./words";
@@ -81,26 +82,12 @@ function Picker({ word: now, records, busy, taken, writeLink, onPick }: PickerPr
           <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
           {t("only")}
         </p>
-        <label className={styles.search}>
-          <span className="sr-only">{t("search")}</span>
-          <Search aria-hidden className="size-6" />
-          <input
-            type="search"
-            autoComplete="off"
-            enterKeyHint="search"
-            placeholder={t("search")}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              // Enter ends the typing. It never gives an answer.
-              if (event.key !== "Enter") return;
-              event.preventDefault();
-              if (event.currentTarget.matches(":focus") && navigator.maxTouchPoints > 0) {
-                event.currentTarget.blur();
-              }
-            }}
-          />
-        </label>
+        <SearchField
+          label={t("search")}
+          value={text}
+          onChange={setText}
+          className="max-w-160"
+        />
       </div>
 
       <fieldset className={styles.records}>

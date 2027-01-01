@@ -14,20 +14,24 @@ export function Allergens() {
   const allergens = useTranslations("result.allergens");
 
   return (
-    <section className="py-20 lg:py-32">
-      <Container className="mb-10 lg:mb-14">
+    <section className="py-10 lg:py-32">
+      <Container className="mb-5 lg:mb-14">
         <h2 className="text-title">{t("title")}</h2>
-        <p className="mt-4 max-w-2xl text-xl text-ink-soft">{t("intro")}</p>
-        <p className="mt-2 max-w-2xl text-xl font-semibold">{allergens("always")}</p>
+        <p className="mt-3 max-w-2xl text-lg text-ink-soft lg:mt-4 lg:text-xl">{t("intro")}</p>
+        <p className="mt-2 max-w-2xl text-lg font-semibold lg:text-xl">
+          {allergens("always")}
+        </p>
       </Container>
       <ul className={styles.wall}>
         {groups.map((group) => (
           <li key={group} className={styles.tile}>
-            <AllergenPicture
-              group={group}
-              crop="tile"
-              sizes="(min-width: 64rem) 25vw, 50vw"
-            />
+            <span className={styles.thumb}>
+              <AllergenPicture
+                group={group}
+                crop="tile"
+                sizes="(min-width: 64rem) 25vw, 3rem"
+              />
+            </span>
             <span className={styles.name}>{names(group)}</span>
           </li>
         ))}

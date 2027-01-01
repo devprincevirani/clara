@@ -80,7 +80,7 @@ test("a photo becomes a result with one tap", async ({ page }) => {
   await expect(viewer).toBeHidden();
 
   // Correct, remove and add, next to the photo.
-  await page.getByRole("link", { name: "Fix the list" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Fix the list" }).click();
   await expect(row(page, "Ingredient 11")).toHaveValue("Colour (INS 150d)");
   await expect(row(page, "Allergen line 2")).toHaveValue("May contain nuts");
   await expect(page.getByRole("img", { name: "Your photo" })).toBeVisible();
@@ -214,7 +214,7 @@ test("lines to check never stop a shopper", async ({ page }) => {
   await expect(section(page, "The full list")).toContainText("Soya lecithln, Milk solids");
 
   // The same questions are not asked again.
-  await page.getByRole("link", { name: "Fix the list" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Fix the list" }).click();
   await expect(checkTitle(page)).toBeVisible();
   await expect(row(page, "Ingredient 2")).toHaveAccessibleDescription(/hard to read/);
   await expect(row(page, "Ingredient 3")).not.toHaveAccessibleDescription(/hard to read/);

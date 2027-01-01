@@ -54,11 +54,12 @@ export function TokenPieces() {
   return (
     <section className={`night ${styles.tokens}`}>
       <div>
-        <h2 className="text-title max-sm:text-[2.625rem]">{t("title")}</h2>
+        <h3 className="text-heading">{t("title")}</h3>
         <p>{t("body")}</p>
         <p>{t("how")}</p>
         <Button
           size="large"
+          variant="secondary"
           className="mt-6 max-sm:w-full"
           onClick={() => setCut(!cut)}
         >

@@ -1,0 +1,116 @@
+/* It lies over the first photo of a page, and gets a ground below that. */
+.header {
+  position: sticky;
+  /* Below "Skip to content", which comes up at the same place. */
+  z-index: 9;
+  top: 0;
+  background: var(--color-paper);
+  transition:
+    transform 260ms var(--ease-out-soft),
+    background-color 160ms;
+}
+.header[data-top],
+.header[data-still] {
+  background: none;
+}
+.header[data-still] {
+  position: relative;
+}
+/* The words must be easy to read on any photo. */
+body:has([data-night-page]) .header[data-top]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(rgb(18 20 27 / 0.8), rgb(18 20 27 / 0.55) 60%, transparent);
+  pointer-events: none;
+}
+/* A jump inside the page, and the keyboard, stop below it. */
+html:has(.header:not([data-still])) {
+  scroll-padding-top: 4.5rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  color: var(--color-ink);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--spacing-touch);
+  font-weight: 600;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 150ms;
+}
+.actions .link {
+  text-decoration-color: var(--color-control);
+}
+.link:hover,
+.link[aria-current],
+.actions .link:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 63.99rem) {
+  .header[data-down]:not([data-still], :has(:focus-visible)) {
+    transform: translateY(-100%);
+  }
+}
+@media (min-width: 64rem) {
+  .actions {
+    gap: 1.75rem;
+  }
+}
+
+/* The menu of a phone: a white sheet from the top. */
+.veil {
+  position: fixed;
+  z-index: 24;
+  inset: 0;
+  background: rgb(12 14 20 / 0.6);
+  animation: veil-shows 200ms ease-out both;
+}
+@keyframes veil-shows {
+  from {
+    opacity: 0;
+  }
+}
+.sheet {
+  position: fixed;
+  z-index: 25;
+  inset: 0 0 auto;
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding-bottom: 1rem;
+  outline: none;
+  animation: sheet-comes 300ms var(--ease-out-soft) both;
+}
+@keyframes sheet-comes {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.375rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.entry[aria-current] {
+  color: var(--color-ink-soft);
+}
+.entry svg {
+  flex: none;
+  width: 1.5rem;
+  color: var(--color-action);
+}
