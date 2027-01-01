@@ -1,4 +1,5 @@
 import type { Database } from "@/lib/prisma-client";
+import { toFacts } from "./facts";
 import { recordAliases, type IngredientRecord } from "./record";
 import { findTaken } from "./records/taken";
 import { refreshUnknown } from "./records/unknown";
@@ -54,10 +55,15 @@ export async function importRecords(
           ...fields,
           aliases: { create: recordAliases(record) },
           texts: {
-            create: Object.entries(texts).map(([locale, text]) => ({
+            create: Object.entries(texts).map(([locale, { displayName }]) => ({
               locale,
-              ...text,
+              displayName,
             })),
+          },
+          facts: {
+            create: Object.entries(texts).flatMap(([locale, text]) =>
+              toFacts(text).flatMap(({ kind, text }) => (text ? [{ locale, kind, text }] : [])),
+            ),
           },
           sources: {
             create: sources.map((source) => ({

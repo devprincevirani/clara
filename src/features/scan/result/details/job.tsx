@@ -1,11 +1,13 @@
 import { useTranslations } from "next-intl";
 import type { AdditiveClass } from "@/config/additive-classes";
 import { clips, ingredientPhotos } from "@/config/pictures";
+import { factsOf } from "@/features/ingredients/facts";
 import type { IngredientDetails } from "@/features/ingredients/result";
 import { Compare } from "@/features/pictures/compare";
 import { jobsWithDemo } from "@/features/pictures/main-job";
 import { ColourClip } from "./colour-clip";
 import styles from "./details.module.css";
+import { Said } from "./said";
 
 type JobProps = { job: AdditiveClass; record: IngredientDetails };
 
@@ -57,7 +59,7 @@ export function Job({ job, record }: JobProps) {
       {canShow(job, record) ? (
         <Demo job={job} record={record} />
       ) : (
-        <p>{record.purpose}</p>
+        factsOf(record, "WHY").map((fact) => <Said key={fact.text} fact={fact} />)
       )}
     </section>
   );

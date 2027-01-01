@@ -18,14 +18,19 @@ export function listUnknown(db: Database) {
 export type UnknownWord = Awaited<ReturnType<typeof listUnknown>>[number];
 
 /**
+ * One change at a time, until it is saved. Otherwise a word that somebody answers
+ * at this moment looks unanswered here, and would come back.
+ */
+export const lockUnknown = (tx: Transaction) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('unknown words'))`;
+
+/**
  * Looks again at every word of the list. A word that Clara knows now is done,
  * and a word whose record is gone comes back. Words that a person called "not
  * an ingredient" stay away.
  */
 export async function refreshUnknown(tx: Transaction) {
-  // One at a time, until the change is saved. Otherwise a word that somebody
-  // answers at this moment looks unanswered here, and would come back.
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('unknown words'))`;
+  await lockUnknown(tx);
   const index = await loadIngredientIndex(tx);
   const words = await tx.unknownIngredient.findMany({
     where: { status: { not: "IGNORED" } },

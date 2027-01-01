@@ -24,6 +24,18 @@ export const limits = {
   visitorsPerAddress: 5,
   /** After so many lists in a day from one address, we note no more unknown words. */
   listsPerAddress: 100,
+  /**
+   * Searches for unknown ingredients in official sources. An admin can change the
+   * number for a day, and it counts only searches that ask the AI.
+   */
+  searches: {
+    perDay: 50,
+    /** Searches that one list, and one address in a day, may start. */
+    perList: 10,
+    perAddress: 40,
+    /** Longest time for all searches of one list. The hosting stops us after 60. */
+    seconds: 50,
+  },
   /** Longest time we wait for an AI answer. */
   aiSeconds: 30,
   /** Characters that an admin may write in the prompt. Each one costs money with every photo. */

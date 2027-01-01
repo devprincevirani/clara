@@ -21,6 +21,7 @@ import { Counts } from "./counts";
 import { Details } from "./details/details";
 import { filterItems, type Filter } from "./filters";
 import { LabelText } from "./label-text";
+import { LookedUp } from "./looked-up";
 import { bringIntoView, isOnScreen, moveWith } from "./move";
 import { createResultContext, ResultContext } from "./result-context";
 import styles from "./result.module.css";
@@ -75,11 +76,14 @@ export function Result({
   const [filter, setFilter] = useState<Filter>("all");
   /** What the page shows. The buttons change at once, the page moves after them. */
   const [layout, setLayout] = useState({ filter, view });
-  /** The open details, and the tile they were opened from. */
-  const [opened, setOpened] = useState<{ item: ResultItem; from: string } | null>(null);
+  /** The key of the open details, and of the tile they were opened from. */
+  const [opened, setOpened] = useState<{ key: string; from: string } | null>(null);
   const [fresh, setFresh] = useState(true);
+  /** What was not in our records at first. Its tile turns when it comes. */
+  const [lookedUp] = useState(() => result.looking);
   const tools = useRef<HTMLDivElement>(null);
-  const selected = opened?.item ?? null;
+  /** The tile that the keyboard has reached. */
+  const reached = useRef<string | null>(null);
 
   const open = useCallback((item: ResultItem) => {
     moveWith(
@@ -91,7 +95,7 @@ export function Result({
       },
       () => {
         setFresh(false);
-        setOpened({ item, from: item.key });
+        setOpened({ key: item.key, from: item.key });
       },
     );
   }, []);
@@ -110,17 +114,20 @@ export function Result({
       () => setOpened(null),
     );
   }, []);
-  useBackCloses(selected !== null, close);
+  useBackCloses(opened !== null, close);
 
   const context = useMemo(
-    () => createResultContext(result, selected, open),
-    [result, selected, open],
+    () => createResultContext(result, opened?.key ?? null, open),
+    [result, opened, open],
   );
   const items = useMemo(
     () => filterItems(result.ingredients.map(context.itemAt), context.recordOf),
     [result, context],
   );
-  const shown = items[layout.filter];
+  // The last ingredient of a filter can leave it, when Clara has found it.
+  const filled = (name: Filter) => (items[name].length > 0 ? name : "all");
+  const shownFilter = filled(layout.filter);
+  const shown = items[shownFilter];
 
   /** Every picture goes to its new place. */
   function rearrange(change: () => void) {
@@ -164,7 +171,7 @@ export function Result({
       return;
     }
     // The open details have their own place in the history. The new page takes it.
-    if (selected) router.replace(site.links.check);
+    if (opened) router.replace(site.links.check);
     else router.push(site.links.check);
   }
 
@@ -180,6 +187,14 @@ export function Result({
     bringIntoView(target);
     target.focus({ preventScroll: true });
   }
+
+  // A tile that turns is a new one. The keyboard stays where it was.
+  const keepFocus = useEffectEvent(() => {
+    if (reached.current && document.activeElement === document.body) {
+      focusTile(reached.current);
+    }
+  });
+  useEffect(() => keepFocus(), [result]);
 
   const goToCorrected = useEffectEvent(() => {
     const item = items.all.find((other) => context.nameOf(other) === correctedRef.current);
@@ -197,12 +212,20 @@ export function Result({
           <Counts items={items} />
           <AllergenNotice items={items} />
         </div>
-        <section>
+        <section
+          onFocus={({ target }) => {
+            reached.current =
+              target.closest("[data-item]")?.getAttribute("data-item") ?? null;
+          }}
+          onBlur={({ relatedTarget }) => {
+            if (relatedTarget) reached.current = null;
+          }}
+        >
           <h2 className="sr-only">{t("title")}</h2>
           <div ref={tools} className={styles.start}>
             <Tools
               items={items}
-              filter={filter}
+              filter={filled(filter)}
               onFilter={chooseFilter}
               view={view}
               onView={chooseView}
@@ -213,18 +236,21 @@ export function Result({
               items={shown}
               rest={items.all.filter((item) => !shown.includes(item))}
               fresh={fresh}
+              lookedUp={lookedUp}
+              warnings={shownFilter === "warnings"}
             />
           ) : (
             <Rows items={shown} onCorrect={correct} />
           )}
         </section>
+        <LookedUp total={lookedUp.length} looking={result.looking.length} found={lookedUp.filter((key) => context.itemAt(key).status === "matched").length} />
         <LabelText items={items} readers={readers} />
         <NextLabel readers={readers} />
       </div>
-      {opened ? (
+      {context.selected && opened ? (
         <Details
-          item={opened.item}
-          onGo={(item) => setOpened({ ...opened, item })}
+          item={context.selected}
+          onGo={({ key }) => setOpened({ ...opened, key })}
           onClose={close}
           onClosed={focusTile}
           onCorrect={correct}

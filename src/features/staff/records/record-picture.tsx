@@ -17,6 +17,13 @@ export type PicturedRecord = Pick<
 
 const photoOf = (slug: string | null) => (slug ? ingredientPhotos[slug] : undefined);
 
+/** There is nothing to show but the name, and that stands below the picture too. */
+export const onlyNamePicture = (record: PicturedRecord) =>
+  !photoOf(record.slug) &&
+  record.functionalClasses.length === 0 &&
+  !record.insNumber &&
+  !record.isAddedSugar;
+
 /**
  * The large picture of a record: a real photo, or else what it does in large
  * letters. It fills the nearest box that has "relative".

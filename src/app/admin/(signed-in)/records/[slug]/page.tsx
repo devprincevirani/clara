@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { listRecords } from "@/features/ingredients/records/repository";
 import { AllChecked } from "@/features/staff/records/all-checked";
 import { loadRecordPage } from "@/features/staff/records/load-record-page";
+import { FactPairs } from "@/features/staff/records/fact-pairs";
 import { RecordCard } from "@/features/staff/records/record-card";
 import { RecordPicture } from "@/features/staff/records/record-picture";
 import { Review } from "@/features/staff/records/review";
@@ -34,6 +35,8 @@ export default async function RecordPage({ params }: RecordPageProps) {
   const { waiting, next, previous, checked, total } = reviewOrder(records, record.slug);
   const { slug, displayName, version, verifiedAt, verifiedBy, sources } = record;
   const { names, variantOf } = record;
+  // What AI wrote stands beside the words of its source, so that a person compares both.
+  const hasPairs = record.facts.some(({ quote }) => quote !== null);
   const date = verifiedAt && format.dateTime(new Date(verifiedAt), { dateStyle: "long" });
 
   return (
@@ -64,6 +67,7 @@ export default async function RecordPage({ params }: RecordPageProps) {
               variantOf: variantOf?.name ?? null,
             }}
             heading="h1"
+            withoutSentences={hasPairs}
           />
         }
         behind={waiting.slice(0, inSight).map((item, place) => (
@@ -76,7 +80,10 @@ export default async function RecordPage({ params }: RecordPageProps) {
             <RecordPicture record={item} />
           </div>
         ))}
-        sources={<SourcePlaces sources={sources} />}
+        hasPairs={hasPairs}
+        sources={
+          hasPairs ? <FactPairs facts={record.facts} /> : <SourcePlaces sources={sources} />
+        }
         finished={waiting.length === 0 ? <AllChecked records={records} /> : null}
       />
     </StaffTexts>

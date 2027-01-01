@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ingredientPhotos } from "@/config/pictures";
 import { allItems } from "@/features/ingredients/build-result";
+import { factText } from "@/features/ingredients/facts";
 import type { IngredientDetails, LabelResult, ResultItem } from "@/features/ingredients/result";
 import { splitName } from "@/features/ingredients/short-name";
 import { ItemPicture } from "@/features/pictures/item-picture";
@@ -61,7 +62,7 @@ function Record({ record }: { record: IngredientDetails }) {
         <h3 className={styles.recordName}>
           {name} {otherName ? <span>({otherName})</span> : null}
         </h3>
-        <p>{record.explanation}</p>
+        <p>{factText(record, "WHAT")}</p>
         {picture && picture.shows !== "itself" ? <p>{pictures(picture.shows)}</p> : null}
         {record.sources.slice(0, 1).map((source) => (
           <SourceLink key={source.url} {...source} />

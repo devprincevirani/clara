@@ -36,7 +36,9 @@ export function ItemTags({ item, groups = false }: ItemTagsProps) {
       {record?.insNumber ? (
         <Tag>{t("ins", { number: record.insNumber })}</Tag>
       ) : null}
-      {!record && !unsure ? <Tag>{t("unknown")}</Tag> : null}
+      {item.status === "looking" ? <Tag>{t("looking")}</Tag> : null}
+      {record || unsure || item.status === "looking" ? null : <Tag>{t("unknown")}</Tag>}
+      {record?.foundByAi ? <Tag>{t("foundByAi")}</Tag> : null}
     </span>
   );
 }

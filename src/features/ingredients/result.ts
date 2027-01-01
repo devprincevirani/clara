@@ -1,10 +1,35 @@
 import type { AdditiveClass } from "@/config/additive-classes";
 import type {
   AllergenGroup,
+  FactKind,
   IngredientKind,
   ReviewStatus,
 } from "@/generated/prisma/enums";
 import type { LabelStatement } from "./parse-list";
+
+/** A place in an official document or on an official page. */
+export type FactSource = {
+  publisher: string;
+  title: string;
+  url: string;
+  section: string;
+};
+
+export type { FactKind };
+
+/** One thing that we say about an ingredient. */
+export type IngredientFact = {
+  kind: FactKind;
+  text: string;
+  /** Only for AVOID: the people, in a few words. */
+  who: string | null;
+  /** Only for LIMIT: milligrams a day for each kilogram of body weight. */
+  mgPerKg: number | null;
+  /** The exact words of the source. Null when a person wrote the text. */
+  quote: string | null;
+  /** Null when only the record as a whole names its sources. */
+  source: FactSource | null;
+};
 
 /** Everything the details screen shows about one ingredient. */
 export type IngredientDetails = {
@@ -17,13 +42,15 @@ export type IngredientDetails = {
   functionalClasses: AdditiveClass[];
   allergens: AllergenGroup[];
   isAddedSugar: boolean;
-  explanation: string;
-  purpose: string | null;
-  caution: string | null;
+  facts: IngredientFact[];
   status: ReviewStatus;
   /** Date as text, for example "2026-12-29T10:00:00.000Z". */
   verifiedAt: string | null;
-  sources: { publisher: string; title: string; url: string; section: string }[];
+  /** AI found at least a part of it, and no person has checked it yet. */
+  foundByAi: boolean;
+  /** Who we asked for warnings. Null: nobody has looked for them yet. */
+  lookedIn: string[] | null;
+  sources: FactSource[];
 };
 
 /** One ingredient of the label, with links to records instead of copies. */
@@ -35,7 +62,16 @@ export type ResultItem = {
   name: string;
   /** Only when the label gives it, for example 62. */
   percent: number | null;
-  status: "matched" | "conflict" | "suggestion" | "group" | "unknown";
+  status:
+    | "matched"
+    | "conflict"
+    | "suggestion"
+    | "group"
+    /** Not in our records. Clara looks in official sources at this moment. */
+    | "looking"
+    | "unknown";
+  /** Only when unknown: we have looked in the official sources. */
+  searched: boolean;
   ingredientIds: string[];
   /** The job the label gives it, for example "Emulsifier (INS 322)". */
   labelClass: AdditiveClass | null;
@@ -70,6 +106,8 @@ export type LabelResult = {
   cautions: string[];
   /** Items the user should compare with the pack. */
   toCheck: string[];
+  /** Items we are looking up now. */
+  looking: string[];
   /** Items we cannot explain. */
   unknown: string[];
 };

@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { ingredientPhotos } from "@/config/pictures";
 import type { ResultItem } from "@/features/ingredients/result";
 import { Photo } from "@/features/pictures/photo";
@@ -25,7 +26,13 @@ export function Thumb({ item }: { item: ResultItem }) {
         needsLook(item) && styles.look,
       )}
     >
-      {record ? (record.insNumber ?? record.displayName[0]) : "?"}
+      {record ? (
+        (record.insNumber ?? record.displayName[0])
+      ) : item.status === "looking" ? (
+        <Search className={styles.looking} />
+      ) : (
+        "?"
+      )}
     </span>
   );
 }

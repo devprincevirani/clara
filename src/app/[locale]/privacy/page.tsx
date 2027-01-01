@@ -48,7 +48,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
           text: (
             <>
               <p>{t.rich("list.body", strong)}</p>
-              <p>{t("list.unknown")}</p>
+              <p>{t.rich("list.unknown", strong)}</p>
             </>
           ),
         },

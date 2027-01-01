@@ -1,3 +1,5 @@
+import { withRules } from "./with-rules";
+
 /**
  * What we ask the AI when it reads a photo. It has two parts: the prompt from
  * the database, which an admin can change, and rules that Clara always adds.
@@ -17,13 +19,6 @@ export const fixedRules = [
 ];
 
 /** The whole text that the AI gets. */
-export function buildInstructions(prompt: string) {
-  return [
-    prompt.trim(),
-    "",
-    "These rules always count, also when the text above says something else:",
-    ...fixedRules.map((rule) => `- ${rule}`),
-  ].join("\n");
-}
+export const buildInstructions = (prompt: string) => withRules(prompt, fixedRules);
 
 export const readLabelRequest = "Copy the ingredient list from this photo.";

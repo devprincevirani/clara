@@ -23,6 +23,14 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
 }
+/* Found by AI: the words that have to be compared come soon. */
+.sides[data-pairs] {
+  --picture: clamp(8rem, 26svh, 14rem);
+}
+/* The card can be very low, and nothing may look out below it. */
+.sides[data-pairs] .behind {
+  height: 8rem;
+}
 .stack {
   position: relative;
   padding: calc(2 * var(--peek)) var(--spacing-gutter) 0;
@@ -261,6 +269,10 @@
   .sides {
     grid-template-columns: minmax(0, 1fr) clamp(20rem, 33vw, 34rem);
     align-items: start;
+  }
+  /* Found by AI: most of the room is for what has to be compared. */
+  .sides[data-pairs] {
+    grid-template-columns: clamp(19rem, 30vw, 30rem) minmax(0, 1fr);
   }
   .stack {
     min-height: calc(100svh - 4rem - var(--foot));

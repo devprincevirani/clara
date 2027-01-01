@@ -41,12 +41,17 @@ export function AllergenNotice({ items }: { items: FilteredItems }) {
   const t = useTranslations("result.allergens");
   const groupName = useTranslations("allergenGroups");
   const format = useFormatter();
-  const { result, open } = useResult();
+  const { result, open, recordOf } = useResult();
   const { present, possible } = result.allergens;
   const notes = usePhotoNotes();
   const lineMissing =
     notes && !notes.checked && !result.statements.some(({ kind }) => kind === "contains");
-  const unsure = items.unknown.length + items.check.length;
+  // What AI found is not certain before a person has checked it.
+  const unsure =
+    items.unknown.length +
+    items.looking.length +
+    items.check.length +
+    items.all.filter((item) => recordOf(item)?.foundByAi).length;
 
   return (
     <section className={styles.allergens}>

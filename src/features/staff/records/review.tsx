@@ -42,6 +42,8 @@ type ReviewProps = {
   behind: ReactNode;
   /** The documents, and where to look in them. */
   sources: ReactNode;
+  /** "sources" has each sentence beside the words of its source. */
+  hasPairs: boolean;
   /** Takes the place of all this after the last check. */
   finished: ReactNode;
 };
@@ -169,7 +171,7 @@ export function Review(props: ReviewProps) {
       {isFinished ? (
         props.finished
       ) : (
-        <div className={styles.sides}>
+        <div className={styles.sides} data-pairs={props.hasPairs || undefined}>
           <div className={styles.stack}>
             {props.behind}
             {arrives?.leaving ? (

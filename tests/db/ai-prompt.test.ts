@@ -134,7 +134,7 @@ describe("a new text", () => {
     );
     expect(answer).toEqual({ status: "failed", model: "spare", problem: "misread", readings });
     // There is no id, so there is nothing that a request could start.
-    expect(await db.aiPrompt.count()).toBe(1);
+    expect(await db.aiPrompt.count({ where: { task: "READ_LABEL" } })).toBe(1);
     expect(await testPassed(main)).toBe(true);
   });
 

@@ -1,10 +1,8 @@
 import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { IngredientDetails } from "@/features/ingredients/result";
+import type { FactSource, IngredientDetails } from "@/features/ingredients/result";
 
-type Source = IngredientDetails["sources"][number];
-
-export function SourceLink({ publisher, url, section }: Source) {
+export function SourceLink({ publisher, url, section }: FactSource) {
   return (
     <a
       href={url}
@@ -23,5 +21,5 @@ export function CheckedStatus({ record }: { record: IngredientDetails }) {
   const t = useTranslations("details");
   return record.status === "VERIFIED" && record.verifiedAt
     ? t("checked", { date: new Date(record.verifiedAt) })
-    : t("notChecked");
+    : t(record.foundByAi ? "foundByAiLong" : "notChecked");
 }

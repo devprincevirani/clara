@@ -1,12 +1,16 @@
 import type { AdditiveClass } from "@/config/additive-classes";
-import type { AllergenGroup, IngredientKind, ReviewStatus } from "@/generated/prisma/enums";
+import type { AllergenGroup, FactKind, IngredientKind, ReviewStatus } from "@/generated/prisma/enums";
 import { officialSources } from "@/config/sources";
 import { routing } from "@/i18n/routing";
 import type { Database, Transaction } from "@/lib/prisma-client";
 import { isUniqueError } from "@/lib/prisma-errors";
+import { toFacts, toTexts } from "../facts";
 import { normalizeName } from "../normalize";
 import { recordAliases, type IngredientRecord } from "../record";
+import { factFields } from "../repository";
+import type { IngredientFact } from "../result";
 import { notChecked } from "./not-checked";
+import { freeSlug } from "./slug";
 import { findTaken, type Taken } from "./taken";
 import { refreshUnknown } from "./unknown";
 
@@ -33,6 +37,10 @@ export type StaffRecord = {
   explanation: string;
   purpose: string | null;
   caution: string | null;
+  /** The three texts above, and what AI found. Each with its own source, if it has one. */
+  facts: IngredientFact[];
+  /** AI wrote it, and nobody has checked it yet. */
+  foundByAi: boolean;
   sources: RecordSource[];
   status: ReviewStatus;
   verifiedAt: string | null;
@@ -57,6 +65,7 @@ export async function loadRecord(
     where: { slug },
     include: {
       texts: { where: { locale } },
+      facts: { where: { locale }, orderBy: { id: "asc" }, select: factFields },
       aliases: { orderBy: { id: "asc" } },
       sources: { orderBy: { id: "asc" } },
       variantOf: { select: { slug: true, name: true } },
@@ -86,9 +95,9 @@ export async function loadRecord(
     ],
     variantOf: record.variantOf,
     displayName: text.displayName,
-    explanation: text.explanation,
-    purpose: text.purpose,
-    caution: text.caution,
+    ...toTexts(record),
+    facts: record.facts,
+    foundByAi: record.foundByAi && record.status === "UNVERIFIED",
     sources: record.sources.map(({ publisher, title, url, section, accessedAt }) => ({
       publisher,
       title,
@@ -240,16 +249,17 @@ export function toRecord(record: StaffRecord): IngredientRecord {
   };
 }
 
-async function freeSlug(tx: Transaction, wanted: string) {
-  const used = await tx.ingredient.findMany({
-    where: { slug: { startsWith: wanted } },
-    select: { slug: true },
-  });
-  const slugs = new Set(used.map(({ slug }) => slug));
-  if (!slugs.has(wanted)) return wanted;
-  for (let number = 2; ; number++) {
-    if (!slugs.has(`${wanted}-${number}`)) return `${wanted}-${number}`;
-  }
+/** A changed text keeps the words of its source, so that a person can compare them. */
+async function saveText(
+  tx: Transaction,
+  ingredientId: string,
+  kind: FactKind,
+  text: string | null,
+) {
+  const where = { ingredientId, locale, kind };
+  if (!text) return void (await tx.ingredientFact.deleteMany({ where }));
+  const { count } = await tx.ingredientFact.updateMany({ where, data: { text } });
+  if (count === 0) await tx.ingredientFact.create({ data: { ...where, text } });
 }
 
 /**
@@ -263,16 +273,13 @@ export async function saveRecord(
 ): Promise<SaveAnswer> {
   const { name, kind, insNumber, functionalClasses, isAddedSugar, allergens } = record;
   const { texts, sources, variantOf } = record;
-  const text = texts[locale]!;
-  const children = {
-    aliases: { create: recordAliases(record) },
-    sources: {
-      create: sources.map((source) => ({
-        ...source,
-        accessedAt: new Date(source.accessedAt),
-      })),
-    },
-  };
+  const { displayName, ...written } = texts[locale]!;
+  const facts = toFacts(written);
+  const aliases = recordAliases(record);
+  const sourceRows = sources.map((source) => ({
+    ...source,
+    accessedAt: new Date(source.accessedAt),
+  }));
 
   try {
     return await db.$transaction(async (tx) => {
@@ -315,8 +322,12 @@ export async function saveRecord(
           data: {
             ...data,
             slug,
-            ...children,
-            texts: { create: { locale, ...text } },
+            aliases: { create: aliases },
+            sources: { create: sourceRows },
+            texts: { create: { locale, displayName } },
+            facts: {
+              create: facts.flatMap(({ kind, text }) => (text ? [{ locale, kind, text }] : [])),
+            },
           },
         });
         await refreshUnknown(tx);
@@ -327,17 +338,32 @@ export async function saveRecord(
         where: { id },
         data: {
           ...data,
-          aliases: { deleteMany: {}, ...children.aliases },
-          sources: { deleteMany: {}, ...children.sources },
+          aliases: { deleteMany: {}, create: aliases },
+          // A source that stays keeps its row, because facts point to it.
+          sources: {
+            deleteMany: { NOT: sources.map(({ url, section }) => ({ url, section })) },
+            upsert: sourceRows.map((source) => ({
+              where: {
+                ingredientId_url_section: {
+                  ingredientId: id,
+                  url: source.url,
+                  section: source.section,
+                },
+              },
+              create: source,
+              update: source,
+            })),
+          },
           texts: {
             upsert: {
               where: { ingredientId_locale: { ingredientId: id, locale } },
-              create: { locale, ...text },
-              update: text,
+              create: { locale, displayName },
+              update: { displayName },
             },
           },
         },
       });
+      for (const { kind, text } of facts) await saveText(tx, id, kind, text);
       await refreshUnknown(tx);
       return { status: "saved", slug: record.slug, changed: true };
     });

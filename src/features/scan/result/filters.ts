@@ -1,3 +1,4 @@
+import { hasWarning } from "@/features/ingredients/facts";
 import type { IngredientDetails, ResultItem } from "@/features/ingredients/result";
 
 type RecordOf = (item: ResultItem) => IngredientDetails | undefined;
@@ -10,10 +11,12 @@ export const needsLook = ({ status }: Pick<ResultItem, "status">) =>
 const tests = {
   all: () => true,
   allergens: (item) => item.allergens.length > 0,
+  warnings: (_, record) => record !== undefined && hasWarning(record),
   check: needsLook,
   additives: (_, record) => record?.kind === "ADDITIVE",
   sugar: (_, record) => record?.isAddedSugar === true,
-  unknown: (item, record) => !record && !needsLook(item),
+  looking: ({ status }) => status === "looking",
+  unknown: (item, record) => !record && !needsLook(item) && item.status !== "looking",
 } satisfies Record<string, Test>;
 
 export type Filter = keyof typeof tests;
