@@ -1,0 +1,16 @@
+.looking {
+  display: block;
+  line-height: 1.2;
+}
+.name {
+  display: block;
+  color: var(--color-ink);
+  font-weight: 700;
+  animation: name-comes 420ms var(--ease-out-soft) both;
+}
+@keyframes name-comes {
+  from {
+    opacity: 0;
+    transform: translateY(0.7em);
+  }
+}

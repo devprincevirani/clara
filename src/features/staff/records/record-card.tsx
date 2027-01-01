@@ -5,12 +5,12 @@ import type { StaffRecord } from "@/features/ingredients/records/repository";
 import { splitName } from "@/features/ingredients/short-name";
 import { AllergenPicture } from "@/features/pictures/allergen-picture";
 import styles from "./card.module.css";
-import { PhotoNote, RecordPicture } from "./record-picture";
+import { onlyNamePicture, PhotoNote, RecordPicture } from "./record-picture";
 
 /** What the card needs. The form makes it from what the person has typed. */
 export type CardRecord = Omit<
   StaffRecord,
-  "id" | "slug" | "version" | "name" | "names" | "kind" | "variantOf" | "sources" | "verifiedAt" | "verifiedBy"
+  "id" | "slug" | "version" | "name" | "names" | "kind" | "variantOf" | "sources" | "verifiedAt" | "verifiedBy" | "facts" | "foundByAi"
 > & {
   slug: string | null;
   kind: StaffRecord["kind"] | null;
@@ -18,6 +18,7 @@ export type CardRecord = Omit<
   names: string[];
   /** The name of the general record. */
   variantOf: string | null;
+  foundByAi?: boolean;
 };
 
 type RecordCardProps = {
@@ -26,22 +27,37 @@ type RecordCardProps = {
   heading: "h1" | "h3";
   /** Only what a shopper reads, without the names on labels. */
   forShoppers?: boolean;
+  /** The sentences stand beside the card, each with its source. */
+  withoutSentences?: boolean;
 };
 
 /** One record as a card: the large picture, and what a shopper reads. */
-export function RecordCard({ record, heading, forShoppers = false }: RecordCardProps) {
+export function RecordCard({
+  record,
+  heading,
+  forShoppers = false,
+  withoutSentences = false,
+}: RecordCardProps) {
   return (
     <div className={styles.holder}>
       <div className={styles.card}>
-        <div className={styles.picture}>
-          <RecordPicture record={record} />
-          <PhotoNote slug={record.slug} />
-        </div>
+        {withoutSentences && onlyNamePicture(record) ? null : (
+          <div className={styles.picture}>
+            <RecordPicture record={record} />
+            <PhotoNote slug={record.slug} />
+          </div>
+        )}
         <div className={`day ${styles.words}`}>
           <Name name={record.displayName} heading={heading} />
           <Tags record={record} />
           {record.allergens.length > 0 ? <Allergens groups={record.allergens} /> : null}
-          <Facts record={record} />
+          <Facts
+            record={
+              withoutSentences
+                ? { ...record, explanation: null, purpose: null, caution: null }
+                : record
+            }
+          />
           {forShoppers ? null : <StaffFacts record={record} />}
         </div>
       </div>
@@ -75,7 +91,9 @@ function Tags({ record }: { record: CardRecord }) {
   return (
     <p className={styles.tags}>
       <Tag tone={record.status === "VERIFIED" ? "strong" : "info"}>
-        {t(record.status === "VERIFIED" ? "checked" : "notChecked")}
+        {record.foundByAi
+          ? tags("foundByAi")
+          : t(record.status === "VERIFIED" ? "checked" : "notChecked")}
       </Tag>
       {record.kind === "ADDITIVE" ? <Tag>{tags("additive")}</Tag> : null}
       {record.insNumber ? <Tag>{tags("ins", { number: record.insNumber })}</Tag> : null}
@@ -114,7 +132,7 @@ function Fact({ title, className, children }: { title: string; className?: strin
   );
 }
 
-function Facts({ record }: { record: CardRecord }) {
+function Facts({ record }: { record: Omit<CardRecord, "explanation"> & { explanation: string | null } }) {
   const staff = useTranslations("staff.record");
   const t = useTranslations("details");
   const tags = useTranslations("result.tags");
@@ -127,9 +145,11 @@ function Facts({ record }: { record: CardRecord }) {
 
   return (
     <dl className={styles.facts}>
-      <Fact title={t("whatItIs")} className={record.explanation ? undefined : styles.empty}>
-        {record.explanation || staff("nothingYet")}
-      </Fact>
+      {record.explanation === null ? null : (
+        <Fact title={t("whatItIs")} className={record.explanation ? undefined : styles.empty}>
+          {record.explanation || staff("nothingYet")}
+        </Fact>
+      )}
       {record.purpose ? <Fact title={t("whyUsed")}>{record.purpose}</Fact> : null}
       {jobs ? (
         <Fact title={t("jobs")}>{jobs.charAt(0).toUpperCase() + jobs.slice(1)}</Fact>

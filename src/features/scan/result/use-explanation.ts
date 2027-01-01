@@ -1,4 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
+import { factText } from "@/features/ingredients/facts";
 import type { ResultItem } from "@/features/ingredients/result";
 import { useResult } from "./result-context";
 
@@ -6,6 +7,7 @@ import { useResult } from "./result-context";
 export function useExplanation() {
   const t = useTranslations("result.ingredients");
   const details = useTranslations("details");
+  const looking = useTranslations("result.looking");
   const className = useTranslations("additiveClasses");
   const format = useFormatter();
   const { result, recordOf } = useResult();
@@ -13,8 +15,10 @@ export function useExplanation() {
   /** "short": without the sentence that would be the same for every unknown one. */
   return (item: ResultItem, short = false) => {
     switch (item.status) {
-      case "matched":
-        return recordOf(item)?.explanation;
+      case "matched": {
+        const record = recordOf(item);
+        return record && factText(record, "WHAT");
+      }
       case "suggestion":
         return t("didYouMean", {
           names: format.list(
@@ -26,10 +30,12 @@ export function useExplanation() {
         return `${details("conflictTitle")}.`;
       case "group":
         return details("classOnlyBody");
+      case "looking":
+        return looking("sentence");
       case "unknown":
         return [
           item.labelClass && t("listedAs", { name: className(item.labelClass) }),
-          short ? null : t("noRecord"),
+          short ? null : t(item.searched ? "nothingFound" : "noRecord"),
         ]
           .filter(Boolean)
           .join(" ");

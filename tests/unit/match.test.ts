@@ -77,6 +77,16 @@ describe("known ingredients", () => {
 });
 
 describe("unknown ingredients", () => {
+  it.each(["Sorbitol (INS 420)", "INS 420 (Sorbitol)"])(
+    "sees one ingredient in %s, although we know neither",
+    (text) => {
+      const item = only(text);
+      expect(show(item)).toBe("unknown");
+      expect(item.name).toContain("Sorbitol");
+      expect(item.parts).toEqual([]);
+    },
+  );
+
   it.each(["Vanillin", "INS 999", "Sodium carbonate", "Malt", "Xyz (abc)"])(
     "does not guess for %j",
     (text) => {

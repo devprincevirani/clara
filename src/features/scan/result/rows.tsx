@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import type { ResultItem } from "@/features/ingredients/result";
 import { splitName } from "@/features/ingredients/short-name";
+import { needsLook } from "./filters";
 import { ItemTags } from "./item-tags";
 import { ItemTitle, usePercent } from "./item-title";
 import { useResult } from "./result-context";
 import styles from "./rows.module.css";
 import { Thumb } from "./thumb";
 import { useExplanation } from "./use-explanation";
-import { needsLook } from "./filters";
+import { useWarnings } from "./use-warnings";
 
 type RowProps = {
   item: ResultItem;
@@ -22,7 +23,7 @@ function Row({ item, onCorrect }: RowProps) {
   const { result, nameOf, recordOf } = useResult();
   const explanation = useExplanation();
   const percent = usePercent()(item);
-  const record = recordOf(item);
+  const warnings = useWarnings()(recordOf(item));
   const { otherName } = splitName(nameOf(item));
 
   return (
@@ -40,12 +41,12 @@ function Row({ item, onCorrect }: RowProps) {
       </div>
       <div className={styles.explanation}>
         <p>{explanation(item, true)}</p>
-        {record?.caution ? (
-          <p className={styles.caution}>
+        {warnings.map((warning) => (
+          <p key={warning} className={styles.caution}>
             <TriangleAlert aria-hidden />
-            {record.caution}
+            {warning}
           </p>
-        ) : null}
+        ))}
         {item.status === "suggestion" ? (
           <div className={styles.answers}>
             {item.ingredientIds.map((id) => {

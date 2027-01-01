@@ -1,10 +1,11 @@
 import type { Database, Transaction } from "@/lib/prisma-client";
-import { loadPrompt, started } from "./prompt-in-use";
+import { loadPrompt, startedFor } from "./prompt-in-use";
 import { noTest } from "./repository";
 import { lockAiSettings } from "./settings-lock";
 import type { TestResult } from "./test-model";
 
 const task = "READ_LABEL";
+const started = startedFor(task);
 
 /** Most prompts that the screen shows. */
 const shown = 20;

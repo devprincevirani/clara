@@ -19,6 +19,8 @@ const envSchema = z.object({
   ),
   /** Only needed when you reach OpenAI through a server of your own. */
   OPENAI_BASE_URL: z.url().optional(),
+  /** Only for the browser tests: a server with pretend official pages. */
+  SOURCES_BASE_URL: z.url().optional(),
 });
 
 /** Vercel knows the address itself, also when you add your own domain later. */

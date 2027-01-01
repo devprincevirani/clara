@@ -1,6 +1,8 @@
 import type { AdditiveClass } from "@/config/additive-classes";
 import type { AllergenGroup } from "@/generated/prisma/enums";
+import { factsOf } from "./facts";
 import type { MatchedItem, MatchedLabel } from "./match";
+import { normalizeName } from "./normalize";
 import type { IngredientDetails, LabelResult, ResultItem } from "./result";
 
 export function matchedIds({ match }: MatchedItem): string[] {
@@ -8,24 +10,36 @@ export function matchedIds({ match }: MatchedItem): string[] {
   return "ingredients" in match ? match.ingredients.map(({ id }) => id) : [];
 }
 
+/** The unknown names that Clara looks up now, and those she has looked up. */
+export type Lookups = {
+  looking: ReadonlySet<string>;
+  searched: ReadonlySet<string>;
+};
+
+const noLookups: Lookups = { looking: new Set(), searched: new Set() };
+
 function toResultItem(
   item: MatchedItem,
   key: string,
+  lookups: Lookups,
   labelClass: AdditiveClass | null = null,
 ): ResultItem {
   const ownClass =
     item.match.status === "group" ? item.match.additiveClass : null;
+  const unknown = item.match.status === "unknown";
+  const normalized = normalizeName(item.name);
   return {
     key,
     text: item.text,
     name: item.name,
     percent: item.percent,
-    status: item.match.status,
+    status: unknown && lookups.looking.has(normalized) ? "looking" : item.match.status,
+    searched: unknown && lookups.searched.has(normalized),
     ingredientIds: matchedIds(item),
     labelClass: ownClass ?? labelClass,
     allergens: item.allergens.map(({ group }) => group),
     parts: item.parts.map((part, index) =>
-      toResultItem(part, `${key}.${index}`, ownClass ?? labelClass),
+      toResultItem(part, `${key}.${index}`, lookups, ownClass ?? labelClass),
     ),
   };
 }
@@ -41,13 +55,16 @@ const isIngredient = (item: ResultItem) =>
 
 /**
  * Turns matches into the result. Every fact comes from a record in "details"
- * or from the label itself. Nothing is written by AI.
+ * or from the label itself. AI writes nothing here.
  */
 export function buildResult(
   label: MatchedLabel,
   details: Record<string, IngredientDetails>,
+  lookups: Lookups = noLookups,
 ): LabelResult {
-  const items = label.items.map((item, index) => toResultItem(item, `${index}`));
+  const items = label.items.map((item, index) =>
+    toResultItem(item, `${index}`, lookups),
+  );
   const ingredients = allItems(items).filter(isIngredient);
 
   const present = new Map<
@@ -119,8 +136,9 @@ export function buildResult(
     ingredients: [...once.values()],
     addedSugars: keysWhere((record) => record.isAddedSugar),
     additives: keysWhere((record) => record.kind === "ADDITIVE"),
-    cautions: keysWhere((record) => record.caution !== null),
+    cautions: keysWhere((record) => factsOf(record, "CAUTION").length > 0),
     toCheck: keysOf("conflict", "suggestion"),
+    looking: keysOf("looking"),
     // A class without an ingredient, such as only "Emulsifier", is unknown too.
     unknown: keysOf("unknown", "group"),
   };

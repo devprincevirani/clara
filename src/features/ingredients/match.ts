@@ -209,6 +209,12 @@ function matchItem(item: LabelItem, index: IngredientIndex): MatchedItem {
   return combine(item, own, [...numberParts, ...inner], index);
 }
 
+/** "INS 420" and nothing else. */
+function isBareNumber(name: string) {
+  const { rest, numbers } = extractInsNumbers(name);
+  return !rest && numbers.length === 1;
+}
+
 /** Brings together what the name says and what the brackets say. */
 function combine(
   item: LabelItem,
@@ -248,6 +254,14 @@ function combine(
   }
 
   if (own.status === "unknown") {
+    // "Sorbitol (INS 420)", and we know neither: one ingredient, said twice.
+    const [part, ...more] = parts;
+    if (part?.match.status === "unknown" && more.length + part.parts.length === 0) {
+      if (isBareNumber(part.name)) return makeItem(item, own, [], part.allergens);
+      if (isBareNumber(item.name)) {
+        return makeItem({ ...item, name: part.name }, own, [], part.allergens);
+      }
+    }
     const pair = parts.length === 0 ? splitPair(item.name, index) : [];
     const isMixture =
       parts.length >= 2 ||

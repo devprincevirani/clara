@@ -562,6 +562,8 @@
   margin-top: -0.125rem;
 }
 .checked {
+  display: grid;
+  gap: 0.5rem;
   margin-top: 0.75rem;
   padding: 0.875rem 1.125rem;
   border-radius: var(--radius-panel);

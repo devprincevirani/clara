@@ -24,7 +24,7 @@ export const ResultContext = createContext<ResultContextValue | null>(null);
 
 export function createResultContext(
   result: LabelResult,
-  selected: ResultItem | null,
+  selectedKey: string | null,
   open: (item: ResultItem) => void,
 ): ResultContextValue {
   const byKey = new Map(allItems(result.items).map((item) => [item.key, item]));
@@ -32,7 +32,7 @@ export function createResultContext(
     item.status === "matched" ? result.details[item.ingredientIds[0]!] : undefined;
   return {
     result,
-    selected,
+    selected: (selectedKey !== null && byKey.get(selectedKey)) || null,
     open,
     recordOf,
     itemAt: (key) => byKey.get(key)!,

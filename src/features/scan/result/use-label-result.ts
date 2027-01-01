@@ -7,7 +7,23 @@ type State =
   | { status: "failed" }
   | { status: "ready"; result: LabelResult };
 
-/** Asks the server to explain a list. "retry" asks again after a failure. */
+/** Milliseconds between two questions while Clara looks something up. */
+const pause = 2500;
+
+const wait = (ms: number, stop: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    stop.addEventListener("abort", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+
+/**
+ * Asks the server to explain a list. While Clara looks up an ingredient, it asks
+ * again until the server says that nothing is open. "retry" asks again after a
+ * failure.
+ */
 export function useLabelResult(text: string) {
   const locale = useLocale();
   const [state, setState] = useState<State>({ status: "loading" });
@@ -15,20 +31,36 @@ export function useLabelResult(text: string) {
 
   useEffect(() => {
     const controller = new AbortController();
+    const { signal } = controller;
+
+    async function ask(again: boolean) {
+      const response = await fetch("/api/scan/explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, locale, again }),
+        signal,
+      });
+      if (!response.ok) throw new Error(`Status ${response.status}`);
+      return response.text();
+    }
 
     async function load() {
+      let last: string;
       try {
-        const response = await fetch("/api/scan/explain", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, locale }),
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(`Status ${response.status}`);
-        const result = (await response.json()) as LabelResult;
-        setState({ status: "ready", result });
+        last = await ask(false);
+        setState({ status: "ready", result: JSON.parse(last) as LabelResult });
       } catch {
-        if (!controller.signal.aborted) setState({ status: "failed" });
+        if (!signal.aborted) setState({ status: "failed" });
+        return;
+      }
+      while ((JSON.parse(last) as LabelResult).looking.length > 0) {
+        await wait(pause, signal);
+        if (signal.aborted) return;
+        // Without a connection the page keeps what it has, and asks later.
+        const next = await ask(true).catch(() => last);
+        if (signal.aborted) return;
+        if (next !== last) setState({ status: "ready", result: JSON.parse(next) as LabelResult });
+        last = next;
       }
     }
     void load();

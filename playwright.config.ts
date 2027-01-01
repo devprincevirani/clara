@@ -75,7 +75,9 @@ export default defineConfig({
         AUTH_SECRET: newSecret(),
         ENCRYPTION_KEY: newSecret(),
         SIGN_UP_CODE: signUpCode,
-      OPENAI_BASE_URL: `http://localhost:${fakeAiPort}/v1`,
+        OPENAI_BASE_URL: `http://localhost:${fakeAiPort}/v1`,
+        // No test asks the websites of FSSAI, WHO and the others.
+        SOURCES_BASE_URL: `http://localhost:${fakeAiPort}/sources`,
       },
       url: `http://localhost:${port}`,
       reuseExistingServer: false,

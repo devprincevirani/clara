@@ -1,9 +1,10 @@
 import { Dialog } from "radix-ui";
 import { useFormatter, useTranslations } from "next-intl";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { site } from "@/config/site";
+import { factsOf } from "@/features/ingredients/facts";
 import type { IngredientDetails, ResultItem } from "@/features/ingredients/result";
 import { splitName } from "@/features/ingredients/short-name";
 import { AllergenPicture } from "@/features/pictures/allergen-picture";
@@ -15,18 +16,10 @@ import { CheckedStatus } from "../record-source";
 import { useResult } from "../result-context";
 import styles from "./details.module.css";
 import { canShow, Job } from "./job";
+import { LookingUp } from "./looking-up";
+import { Fact, Said } from "./said";
 import { Sources } from "./sources";
-
-type FactProps = { title: string; className?: string; children: ReactNode };
-
-function Fact({ title, className, children }: FactProps) {
-  return (
-    <div className={className}>
-      <dt>{title}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
+import { hasAdvice, Warnings } from "./warnings";
 
 /** The name is as large as its longest word allows. */
 function Name({ name }: { name: string }) {
@@ -80,24 +73,28 @@ function RecordFacts({ item, record }: { item: ResultItem; record: IngredientDet
   const jobs = record.functionalClasses;
   const main = shownJob(item, record);
   const others = jobs.filter((job) => job !== main);
+  const [what] = factsOf(record, "WHAT");
+  const [why] = factsOf(record, "WHY");
 
   return (
     <>
-      <Fact title={t("whatItIs")}>{record.explanation}</Fact>
-      {/* When the job is only words, this sentence already stands there. */}
-      {record.purpose && !(main && !canShow(main, record)) ? (
-        <Fact title={t("whyUsed")}>{record.purpose}</Fact>
+      {what ? (
+        <Fact title={t("whatItIs")}>
+          <Said fact={what} />
+        </Fact>
       ) : null}
+      {/* When the job is only words, this sentence already stands there. */}
+      {why && !(main && !canShow(main, record)) ? (
+        <Fact title={t("whyUsed")}>
+          <Said fact={why} />
+        </Fact>
+      ) : null}
+      <Warnings record={record} />
       {main && others.length > 0 ? (
         <Fact title={t("otherJobs")}>{capital(names(others))}</Fact>
       ) : null}
       {!main && jobs.length > 1 ? (
         <Fact title={t("jobs")}>{t("jobsUnclear", { jobs: capital(names(jobs)) })}</Fact>
-      ) : null}
-      {record.caution ? (
-        <Fact title={t("caution")} className={styles.caution}>
-          {record.caution}
-        </Fact>
       ) : null}
       {record.isAddedSugar ? (
         <Fact title={tags("addedSugar")}>
@@ -154,10 +151,19 @@ function NotKnown({ item, onCorrect }: Pick<WordsProps, "item" | "onCorrect">) {
       </section>
     );
   }
+  if (item.status === "looking") return <LookingUp item={item} />;
   return (
     <section className={styles.message}>
       <h3>{t("unknownTitle")}</h3>
-      <p>{t(item.status === "group" ? "classOnlyBody" : "unknownBody")}</p>
+      <p>
+        {t(
+          item.status === "group"
+            ? "classOnlyBody"
+            : item.searched
+              ? "nothingFoundBody"
+              : "unknownBody",
+        )}
+      </p>
       {item.labelClass && item.status !== "group" ? (
         <p>{t("labelJob", { job: jobName(item.labelClass).toLowerCase() })}</p>
       ) : null}
@@ -191,6 +197,7 @@ export function Words({ item, moves, onCorrect }: WordsProps) {
   const tags = useTranslations("result.tags");
   const { nameOf, recordOf } = useResult();
   const record = recordOf(item);
+  const format = useFormatter();
   const percent = usePercent()(item);
   const job = record && shownJob(item, record);
 
@@ -200,7 +207,9 @@ export function Words({ item, moves, onCorrect }: WordsProps) {
         {record?.kind === "ADDITIVE" ? <Tag>{tags("additive")}</Tag> : null}
         {record?.isAddedSugar ? <Tag>{tags("addedSugar")}</Tag> : null}
         {record?.insNumber ? <Tag>{tags("ins", { number: record.insNumber })}</Tag> : null}
-        {record?.status === "UNVERIFIED" ? <Tag>{t("notCheckedShort")}</Tag> : null}
+        {record?.status === "UNVERIFIED" ? (
+          <Tag>{record.foundByAi ? tags("foundByAi") : t("notCheckedShort")}</Tag>
+        ) : null}
         {item.status === "suggestion" || item.status === "conflict" ? (
           <Tag tone="notice">{tags("check")}</Tag>
         ) : null}
@@ -215,16 +224,26 @@ export function Words({ item, moves, onCorrect }: WordsProps) {
           {percent ? <strong>{percent.share}</strong> : null}
           <span>“{item.text}”</span>
         </Fact>
-        {record ? (
+        {/* When every sentence has its own source, they already stand there. */}
+        {record?.facts.some(({ source }) => !source) ? (
           <Fact title={t("sources")}>
             <Sources sources={record.sources} />
           </Fact>
         ) : null}
+        {record?.lookedIn ? (
+          <Fact title={t("lookedIn")}>{format.list(record.lookedIn)}</Fact>
+        ) : null}
       </dl>
       {record ? (
-        <p className={styles.checked}>
-          <CheckedStatus record={record} />
-        </p>
+        <div className={styles.checked}>
+          <p>
+            <CheckedStatus record={record} />
+          </p>
+          {record.foundByAi && item.allergens.length === 0 ? (
+            <p>{t("couldBeAllergen")}</p>
+          ) : null}
+          {hasAdvice(record) ? <p>{t("noAdvice")}</p> : null}
+        </div>
       ) : null}
     </article>
   );

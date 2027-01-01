@@ -151,7 +151,7 @@ test("a text that breaks our rules is never saved", async ({ page }) => {
     await expectAccessible(page);
   }
   expect(await scan(page)).toContain("Milk solids");
-  expect(await db.aiPrompt.count()).toBe(1);
+  expect(await db.aiPrompt.count({ where: { task: "READ_LABEL" } })).toBe(1);
 });
 
 test("an admin compares both texts on a photo that we do not keep", async ({ page }) => {
@@ -180,7 +180,7 @@ test("an admin compares both texts on a photo that we do not keep", async ({ pag
 
   expect(await db.photoReading.count()).toBe(0);
   expect(await db.attemptCount.count()).toBe(0);
-  expect(await db.aiPrompt.count()).toBe(1);
+  expect(await db.aiPrompt.count({ where: { task: "READ_LABEL" } })).toBe(1);
 });
 
 test("only an admin can see, test and change the prompt", async ({ page }) => {
@@ -198,7 +198,7 @@ test("only an admin can see, test and change the prompt", async ({ page }) => {
   try {
     await button(page, "Save").click();
     await expect(page).toHaveURL(/\/admin$/);
-    expect(await db.aiPrompt.count()).toBe(1);
+    expect(await db.aiPrompt.count({ where: { task: "READ_LABEL" } })).toBe(1);
   } finally {
     await db.user.update({ where: { email: admin.email }, data: { role: "ADMIN" } });
   }

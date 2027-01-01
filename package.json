@@ -24,7 +24,9 @@
     "secrets": "tsx scripts/make-secrets.ts",
     "staff": "tsx scripts/staff.ts",
     "sample-label": "tsx scripts/make-sample-label.ts",
-    "pictures": "tsx scripts/make-pictures.ts"
+    "pictures": "tsx scripts/make-pictures.ts",
+    "fssai": "tsx scripts/read-fssai.ts",
+    "find": "tsx scripts/try-find.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.129",
@@ -66,6 +68,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
+    "unpdf": "^3.1.1",
     "vitest": "^5.1.2"
   }
 }

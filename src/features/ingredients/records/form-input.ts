@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { additiveClasses } from "@/config/additive-classes";
 import { limits } from "@/config/limits";
@@ -10,6 +9,7 @@ import { ingredientRecordSchema, type IngredientRecord } from "../record";
 import { splitName } from "../short-name";
 import type { RecordErrors, RecordForm } from "./form";
 import type { StaffRecord } from "./repository";
+import { toSlug } from "./slug";
 
 const max = limits.record;
 const text = z.string().trim();
@@ -36,17 +36,6 @@ const formSchema = z.strictObject({
 function readInsNumber(value: string) {
   const { rest, numbers } = extractInsNumbers(value);
   return !rest && numbers.length === 1 ? numbers[0]!.number : null;
-}
-
-function toSlug(name: string) {
-  const slug = name
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  // "new" is the address of the empty form, and Hindi names have no Latin letter.
-  return !slug || slug === "new" ? `record-${randomUUID().slice(0, 8)}` : slug;
 }
 
 const today = () => new Date().toISOString().slice(0, 10);

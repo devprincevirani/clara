@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Dialog } from "radix-ui";
 import { useState, type CSSProperties } from "react";
 import { ingredientPhotos, photos } from "@/config/pictures";
+import { factText } from "@/features/ingredients/facts";
 import type { ResultItem } from "@/features/ingredients/result";
 import { splitName } from "@/features/ingredients/short-name";
 import { useTileWords } from "@/features/pictures/item-picture";
@@ -17,6 +18,7 @@ import { useBackCloses } from "@/lib/use-back-closes";
 import { ItemTags } from "../scan/result/item-tags";
 import { CheckedStatus, SourceLink } from "../scan/result/record-source";
 import { useResult } from "../scan/result/result-context";
+import { useWarnings } from "../scan/result/use-warnings";
 import styles from "./word-screen.module.css";
 
 /** The record of an ingredient, with its photo or else its words in large letters. */
@@ -47,6 +49,7 @@ function Facts({ item }: { item: ResultItem }) {
   const { record, photo, words } = useLook(item);
   const { name, otherName } = splitName(useResult().nameOf(item));
   const tinted = photo && photos[photo.name].tinted;
+  const warnings = useWarnings()(record);
 
   return (
     <div
@@ -65,15 +68,15 @@ function Facts({ item }: { item: ResultItem }) {
       <ItemTags item={item} />
       <p className={styles.what}>
         {record
-          ? record.explanation
+          ? factText(record, "WHAT")
           : details(item.status === "group" ? "classOnlyBody" : "unknownBody")}
       </p>
-      {record?.caution ? (
-        <p className={styles.caution}>
+      {warnings.map((warning) => (
+        <p key={warning} className={styles.caution}>
           <TriangleAlert aria-hidden className="mt-1 size-4.5 shrink-0" />
-          {record.caution}
+          {warning}
         </p>
-      ) : null}
+      ))}
       <div className={styles.small}>
         {item.allergens.length > 0 ? <p>{allergens("always")}</p> : null}
         {photo && photo.shows !== "itself" ? <p>{pictures(photo.shows)}</p> : null}
@@ -84,7 +87,7 @@ function Facts({ item }: { item: ResultItem }) {
               <CheckedStatus record={record} />
             </p>
             {/* The details of a real result name every source. */}
-            {record.sources.slice(0, record.caution ? undefined : 1).map((source) => (
+            {record.sources.slice(0, warnings.length > 0 ? undefined : 1).map((source) => (
               <SourceLink key={`${source.url} ${source.section}`} {...source} />
             ))}
           </>

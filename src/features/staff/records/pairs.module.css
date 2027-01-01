@@ -1,0 +1,97 @@
+/* One white row for each part: our words on the left, the source on the right. */
+.pairs {
+  container: pairs / inline-size;
+  min-width: 0;
+  padding: 2rem var(--spacing-gutter) 2.5rem;
+}
+.intro {
+  margin-top: 0.5rem;
+  color: var(--color-ink-soft);
+  text-wrap: balance;
+}
+.pairs ul {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.pairs li {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+}
+.pairs h3 {
+  padding: 0.875rem 1.125rem 0;
+  font-size: 1.5rem;
+  line-height: 1.05;
+}
+.pairs small {
+  display: block;
+  color: var(--color-ink-soft);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ours {
+  padding: 0.5rem 1.125rem 0.875rem;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+.ours strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.1;
+}
+.ours strong::first-letter {
+  text-transform: uppercase;
+}
+.theirs {
+  padding: 0.75rem 1.125rem 0.5rem;
+  background: var(--color-surface);
+}
+.theirs blockquote {
+  padding: 0.125rem 0 0;
+  border-radius: 0;
+  background: none;
+}
+.theirs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--spacing-touch);
+  color: var(--color-action);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.theirs svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  transition: transform 200ms var(--ease-out-soft);
+}
+.theirs a:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* Side by side as soon as both have room. */
+@container pairs (min-width: 40rem) {
+  .pairs li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .pairs h3 {
+    grid-column: 1;
+  }
+  .theirs {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding-top: 1rem;
+  }
+}
+@media (min-width: 64rem) {
+  .pairs {
+    padding-top: calc(2 * var(--peek, 1rem));
+    padding-left: clamp(1.5rem, 3vw, 3rem);
+  }
+}

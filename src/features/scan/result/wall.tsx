@@ -10,9 +10,11 @@ import { columnsFor, oneRowFrom } from "./columns";
 import { needsLook } from "./filters";
 import { ItemTags } from "./item-tags";
 import { ItemTitle, usePercent } from "./item-title";
+import { Looking } from "./looking";
 import { useResult } from "./result-context";
 import { Thumb } from "./thumb";
 import { useExplanation } from "./use-explanation";
+import { useWarnings } from "./use-warnings";
 import styles from "./wall.module.css";
 
 /** A photo, or its job or number. Otherwise the name would stand there twice. */
@@ -22,25 +24,42 @@ const hasOwnPicture = (record: IngredientDetails | undefined) =>
     record.functionalClasses.length > 0 ||
     record.insNumber !== null);
 
-type TileProps = { item: ResultItem; place: number; sizes: string };
+type TileProps = {
+  item: ResultItem;
+  place: number;
+  sizes: string;
+  /** It was not in our records, and now Clara has found it. */
+  turns: boolean;
+  /** The warnings in place of what it is. */
+  warnings: boolean;
+};
+
+/** The sentence on a tile. */
+function useSentence() {
+  const explanation = useExplanation();
+  const warningsOf = useWarnings();
+  const { recordOf } = useResult();
+  return (item: ResultItem, warnings: boolean) =>
+    warnings ? warningsOf(recordOf(item)).join(" ") : explanation(item);
+}
 
 /** A photo with the name below it. */
-function PhotoTile({ item, place, sizes }: TileProps) {
+function PhotoTile({ item, place, sizes, turns, warnings }: TileProps) {
   const t = useTranslations("result.tags");
-  const { recordOf } = useResult();
-  const explanation = useExplanation();
+  const record = useResult().recordOf(item);
+  const sentence = useSentence();
   const percent = usePercent()(item);
 
   return (
     <li
       data-item={item.key}
-      className={styles.tile}
+      className={cn(styles.tile, turns && styles.turns)}
       style={{ "--place": Math.min(place, 12) } as CSSProperties}
     >
       <div data-picture className={styles.picture}>
         <ItemPicture
           item={item}
-          record={recordOf(item)}
+          record={record}
           crop="tile"
           sizes={sizes}
           eager={place < 8}
@@ -49,26 +68,26 @@ function PhotoTile({ item, place, sizes }: TileProps) {
       </div>
       <div className={styles.words}>
         <ItemTitle item={item} className={styles.open!} />
-        <p className={styles.explanation}>{explanation(item)}</p>
+        <p className={styles.explanation}>{sentence(item, warnings)}</p>
         <div className={styles.allTags}>
           <ItemTags item={item} groups />
         </div>
-        {item.allergens.length > 0 ? (
-          <div className={styles.oneTag}>
-            <Tag tone="notice">{t("allergen")}</Tag>
-          </div>
-        ) : null}
+        <div className={styles.fewTags}>
+          {item.allergens.length > 0 ? <Tag tone="notice">{t("allergen")}</Tag> : null}
+          {record?.foundByAi ? <Tag>{t("foundByAi")}</Tag> : null}
+        </div>
       </div>
     </li>
   );
 }
 
 /** No photo and no job to show: the name itself is the picture. */
-function NameTile({ item, place }: TileProps) {
+function NameTile({ item, place, turns, warnings }: TileProps) {
   const t = useTranslations("result.tags");
   const { nameOf, recordOf } = useResult();
-  const known = Boolean(recordOf(item));
-  const explanation = useExplanation();
+  const record = recordOf(item);
+  const sentence = useSentence();
+  const looking = item.status === "looking";
   const percent = usePercent()(item);
   const look = needsLook(item);
   const { name } = splitName(nameOf(item));
@@ -77,7 +96,14 @@ function NameTile({ item, place }: TileProps) {
     <li
       data-item={item.key}
       data-picture
-      className={cn(styles.tile, styles.named, known && styles.known, look && styles.look)}
+      className={cn(
+        styles.tile,
+        styles.named,
+        record && styles.known,
+        look && styles.look,
+        looking && styles.looking,
+        turns && styles.turns,
+      )}
       style={
         {
           "--place": Math.min(place, 12),
@@ -87,12 +113,18 @@ function NameTile({ item, place }: TileProps) {
       data-long={name.length > 40 ? "very" : name.length > 18 || undefined}
     >
       <ItemTitle item={item} className={styles.open!} />
-      <p className={look ? styles.question : styles.explanation}>{explanation(item)}</p>
+      {looking ? null : (
+        <p className={look ? styles.question : styles.explanation}>
+          {sentence(item, warnings)}
+        </p>
+      )}
       <div className={styles.foot}>
         {percent ? <span className={styles.percent}>{percent.share}</span> : null}
         {item.allergens.length > 0 ? <Tag tone="notice">{t("allergen")}</Tag> : null}
         {look ? <strong>{t("check")}</strong> : null}
-        {known || look ? null : <span>{t("unknown")}</span>}
+        {looking ? <Looking /> : null}
+        {record || look || looking ? null : <span>{t("unknown")}</span>}
+        {record?.foundByAi ? <span>{t("foundByAi")}</span> : null}
       </div>
     </li>
   );
@@ -104,9 +136,13 @@ type WallProps = {
   rest: ResultItem[];
   /** The photos open one after another, only the first time. */
   fresh: boolean;
+  /** The keys of what was not in our records when the page opened. */
+  lookedUp: string[];
+  /** Shows the warnings, because the person asked for them. */
+  warnings: boolean;
 };
 
-export function Wall({ items, rest, fresh }: WallProps) {
+export function Wall({ items, rest, fresh, lookedUp, warnings }: WallProps) {
   const { open, recordOf, nameOf } = useResult();
   const columns = columnsFor(items.length);
   const beside = items.length <= 4 && rest.length <= 10;
@@ -131,6 +167,8 @@ export function Wall({ items, rest, fresh }: WallProps) {
               key={item.key}
               item={item}
               place={place}
+              turns={lookedUp.includes(item.key) && item.status === "matched"}
+              warnings={warnings}
               sizes={`(min-width: 90rem) ${Math.ceil(100 / columns[5]!)}vw, ${Math.ceil(100 / columns[3]!)}vw`}
             />
           );

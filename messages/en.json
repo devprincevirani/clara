@@ -22,7 +22,7 @@
       },
       "guess": {
         "title": "No guessing.",
-        "body": "When a word is hard to read, Clara asks you. When we have no record of an ingredient, Clara says so."
+        "body": "When a word is hard to read, Clara asks you. When she finds no official source for an ingredient, she says so."
       },
       "photos": {
         "title": "No saved photos.",
@@ -31,7 +31,7 @@
     },
     "sources": {
       "title": "Where the facts come from",
-      "intro": "AI only copies the words from your photo. The explanations come from our own records, and each record names an official document."
+      "intro": "Each explanation names the official page it comes from, so you can check it yourself. AI may write the simple words, but only from that page."
     },
     "additives": {
       "title": "See what additives do",
@@ -134,23 +134,23 @@
   },
   "about": {
     "title": "How Clara works",
-    "intro": "Clara turns an ingredient list into simple words. AI does only one small part of it.",
+    "intro": "Clara turns an ingredient list into simple words. AI helps with two parts of it.",
     "steps": {
       "photo": {
         "title": "AI copies the words",
-        "body": "You take a photo of the list. An AI service copies the words that are printed there. That is all it does."
+        "body": "You take a photo of the list. An AI service copies the words that are printed there."
       },
       "match": {
         "title": "Clara finds each ingredient",
-        "body": "A program without AI looks up each word in our own records."
+        "body": "She looks up each word in our own records. When it is not there, she looks in official sources, such as FSSAI and the World Health Organization."
       },
       "explain": {
         "title": "You read what it is",
-        "body": "Each explanation names the official document it comes from. When we have no record, Clara says “Not enough information”."
+        "body": "AI writes new explanations from the official page, never from memory. You see the link and the exact words of the source. Without a source, Clara says “Not enough information”."
       },
       "check": {
         "title": "A person checks the records",
-        "body": "Somebody compares each record with its sources. Until then it says “Not checked yet”."
+        "body": "Somebody compares each record with its sources. Until then it says “Not checked yet” or “Found by AI, not checked yet”."
       }
     },
     "count": "Clara explains {total, plural, one {# ingredient} other {# ingredients}} today. A person has checked {checked, number} of them.",
@@ -175,7 +175,7 @@
     "list": {
       "title": "Your list",
       "body": "Our server looks up the ingredients and sends the explanation back. <b>We do not save the list.</b> It stays in this tab of your browser until you close the tab.",
-      "unknown": "When we do not know an ingredient, we save its name and how often we saw it, so that we can add it. We do not save who asked."
+      "unknown": "When we do not know an ingredient, we save its name and how often we saw it. We also look for this name on official websites and send it to the AI service that writes the explanation. <b>They get only the name of the ingredient</b>, not your list or your photo, and nothing about you."
     },
     "count": {
       "title": "Counting photos",
@@ -250,8 +250,10 @@
     "counts": {
       "all": "<n>{count, number}</n> {count, plural, one {ingredient} other {ingredients}}",
       "check": "<n>{count, number}</n> to check",
+      "warnings": "<n>{count, number}</n> with a warning",
       "additives": "<n>{count, number}</n> {count, plural, one {additive} other {additives}}",
       "sugar": "<n>{count, number}</n> added {count, plural, one {sugar} other {sugars}}",
+      "looking": "<n>{count, number}</n> being looked up",
       "unknown": "<n>{count, number}</n> not in our list",
       "noSugar": "We did not recognise an added sugar.",
       "noAdditives": "We did not recognise an additive.",
@@ -272,9 +274,11 @@
       "title": "Show",
       "all": "All",
       "allergens": "Allergens",
+      "warnings": "Warnings",
       "check": "Please check",
       "additives": "Additives",
       "sugar": "Added sugar",
+      "looking": "Looking up",
       "unknown": "Not in our list"
     },
     "views": {
@@ -285,10 +289,12 @@
     "notes": {
       "all": "Labels list ingredients from most to least.",
       "allergens": "{count, plural, one {# ingredient with an allergen.} other {# ingredients with an allergen, in the order of the label.}}",
+      "warnings": "{count, plural, one {# ingredient with a warning. Tap it to read all of it.} other {# ingredients with a warning. Tap one to read all of it.}}",
       "check": "{count, plural, one {Compare this name with the pack.} other {Compare these # names with the pack.}}",
       "additives": "{count, plural, one {# additive.} other {# additives, in the order of the label.}}",
       "sugar": "Added sugar comes from {names}. The ingredient list does not say how much. Look for “Added sugars” in the nutrition table on the pack.",
-      "unknown": "{count, plural, one {We have no record of this ingredient yet, and we do not guess.} other {We have no record of these # ingredients yet, and we do not guess.}}"
+      "looking": "{count, plural, one {We have no record of this ingredient yet, so we look in official sources now.} other {We have no record of these # ingredients yet, so we look in official sources now.}}",
+      "unknown": "{count, plural, one {We could not find this ingredient, and we do not guess.} other {We could not find these # ingredients, and we do not guess.}}"
     },
     "ingredients": {
       "title": "Every ingredient",
@@ -296,6 +302,7 @@
       "didYouMean": "Did you mean {names}?",
       "listedAs": "The label lists it as: {name}.",
       "noRecord": "We have no record of it yet, and we do not guess.",
+      "nothingFound": "We found nothing about it in official sources, and we do not guess.",
       "notChecked": "{count, plural, one {# explanation is not checked yet. A person on our team still has to compare it with the source.} other {# explanations are not checked yet. A person on our team still has to compare them with the sources.}}"
     },
     "label": {
@@ -310,7 +317,28 @@
       "ins": "INS {number}",
       "check": "Please check",
       "unknown": "Not enough information",
+      "looking": "Looking it up",
+      "foundByAi": "Found by AI, not checked yet",
       "allergenGroup": "Allergen: {names}"
+    },
+    "looking": {
+      "title": "We are looking it up",
+      "short": "Looking in official sources",
+      "sentence": "We look in official sources now.",
+      "in": "Looking in",
+      "body": "We have no record of this ingredient yet. Clara looks in these official sources now. It can take up to a minute.",
+      "meanwhile": "You can read the other ingredients. This page fills in by itself.",
+      "progress": "{looking, plural, one {Clara is looking up # ingredient in official sources.} other {Clara is looking up # ingredients in official sources.}}",
+      "done": "{total, plural, one {Clara has looked up # ingredient} other {Clara has looked up # ingredients}} and found {found, number}.",
+      "places": {
+        "fssai": "the food authority of India",
+        "jecfa": "the food experts of the United Nations",
+        "codex": "the world’s list of food additives",
+        "medlineplus": "the health library of the United States",
+        "nccih": "the herb guide of the health institutes of the United States",
+        "fsanz": "the food authority of Australia and New Zealand",
+        "efsa": "the food authority of the European Union"
+      }
     }
   },
   "details": {
@@ -338,6 +366,27 @@
     "whatItIs": "What it is",
     "whyUsed": "Why it is used",
     "caution": "Point to check",
+    "avoid": "Who should avoid or limit it",
+    "avoidShort": "Avoid or limit it: {who}.",
+    "effects": "Side effects",
+    "limit": "Daily limit",
+    "milligrams": "{amount} mg",
+    "forWeight": "a day for a person of {weight, number} kg",
+    "weightSays": "{weight, number} kg: {amount} mg a day",
+    "kilograms": "{weight, number} kg",
+    "moveWeight": "Move it to your weight",
+    "amountUnknown": "This counts for everything you eat and drink in a day. The pack usually does not say how much is inside.",
+    "missing": {
+      "title": "What we did not find",
+      "AVOID": "who should avoid it",
+      "EFFECT": "side effects",
+      "LIMIT": "a daily limit",
+      "body": "We found nothing about {parts} in our sources. That does not prove that there is nothing to know."
+    },
+    "sourceOf": "Source: {publisher}, {section}",
+    "sourceSays": "What the source says",
+    "lookedIn": "Where we looked",
+    "noAdvice": "Clara gives no medical advice. Ask a doctor if you are not sure.",
     "addedSugar": "This is an added sugar.",
     "sugarAmount": "The ingredient list does not say how much. Look for “Added sugars” in the nutrition table on the pack.",
     "onLabel": "On the label",
@@ -348,9 +397,11 @@
     "couldBeAllergen": "It could also contain an allergen. If you have an allergy, always check the original label.",
     "notCheckedShort": "Not checked yet",
     "notChecked": "Not checked yet. A person on our team still has to compare this with the source.",
+    "foundByAiLong": "AI found this in the official sources named here. A person on our team still has to check it.",
     "checked": "Checked by our team on {date, date, long}.",
     "unknownTitle": "Not enough information",
     "unknownBody": "We have no record of this ingredient yet, and we do not guess.",
+    "nothingFoundBody": "We looked in official sources and found nothing about this ingredient, and we do not guess.",
     "classOnlyBody": "The label names only the job, not the ingredient that does it.",
     "suggestionTitle": "Did you mean this?",
     "suggestionBody": "This name is not in our records, but it looks close to another one. Compare it with the pack.",
@@ -586,6 +637,10 @@
       "names": "Other names on labels",
       "variantOf": "It is a kind of",
       "sourcesTitle": "Compare it with the source",
+      "pairsTitle": "Does it say the same?",
+      "pairsIntro": "AI wrote what Clara says, only from what the source says.",
+      "claraSays": "Clara says",
+      "sourceSays": "The source says",
       "open": "Open the document",
       "newTab": "opens in a new tab",
       "noSource": "This record has no source yet, so nobody can check it.",
@@ -718,7 +773,7 @@
     },
     "ai": {
       "title": "AI settings",
-      "intro": "AI has one job in Clara: it copies the ingredient list from a photo. All explanations come from our own records.",
+      "intro": "AI has two jobs in Clara. It copies the ingredient list from a photo, and it explains new ingredients from official sources.",
       "way": {
         "photo": "A photo of an ingredient list on a pack",
         "sent": "photo",
@@ -739,7 +794,7 @@
         "withBackup": "Clara asks the main model first. If it fails, Clara asks {count, plural, one {the backup} other {the backups, one after the other}}.",
         "withoutBackup": "There is no backup. If this model fails, the shopper can type the list.",
         "empty": "No model is in use yet",
-        "emptyBody": "A model is the program that reads the photo. Until there is one, shoppers can type the list.",
+        "emptyBody": "A model is the program that does the work. Until there is one, shoppers can type the list.",
         "chooseModel": "Open a platform and choose a model.",
         "open": "Open {name}",
         "main": "Main model",
@@ -762,7 +817,7 @@
     },
     "newPlatform": {
       "title": "Add a platform",
-      "intro": "A platform is a company that runs AI models. A model is the program that reads the photo.",
+      "intro": "A platform is a company that runs AI models. A model is the program that does the work.",
       "kind": "Platform",
       "otherKind": "Another platform",
       "name": "Name",
@@ -786,7 +841,7 @@
       "intro": "Every model reads two labels that we wrote, so Clara knows each word on them.",
       "models": {
         "title": "Models",
-        "intro": "A model is the program that reads the photo.",
+        "intro": "A model is the program that does the work.",
         "time": "Time",
         "timeHint": "Until the answer came",
         "timeLong": "Time until the answer came",

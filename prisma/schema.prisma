@@ -54,6 +54,12 @@ model Ingredient {
   verifiedAt        DateTime?
   /// Only staff see who it was. Empty when that person has left the team.
   verifiedById      String?
+  /// AI wrote it from official sources. Shoppers see that until a person has
+  /// checked the record.
+  foundByAi         Boolean         @default(false)
+  /// The places that Clara asked about it, from config/lookup-places.ts. Empty:
+  /// nobody has looked for warnings yet.
+  lookedIn          String[]        @default([])
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
@@ -65,6 +71,7 @@ model Ingredient {
   verifiedBy  User?        @relation(fields: [verifiedById], references: [id], onDelete: SetNull)
 
   texts   IngredientText[]
+  facts   IngredientFact[]
   aliases IngredientAlias[]
   sources IngredientSource[]
 
@@ -72,20 +79,61 @@ model Ingredient {
   @@index([variantOfId])
 }
 
-/// What the shopper reads. One row for each language.
+/// The name that the shopper reads. One row for each language.
 model IngredientText {
   id           String  @id @default(uuid(7))
   ingredientId String
   locale       String
   displayName  String
-  explanation  String
-  /// Empty when no source says why the ingredient is used.
-  purpose      String?
-  caution      String?
+  /// These three are now rows in IngredientFact. They stay until the next change
+  /// of this table, because the old version of the app still reads them while the
+  /// new one goes online.
+  explanation  String? @ignore
+  purpose      String? @ignore
+  caution      String? @ignore
 
   ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
 
   @@unique([ingredientId, locale])
+}
+
+/// What a sentence about an ingredient is about.
+enum FactKind {
+  /// What the ingredient is.
+  WHAT
+  /// Why it is in the food.
+  WHY
+  /// A point to check, written by a person.
+  CAUTION
+  /// Who should avoid it, or have less of it.
+  AVOID
+  /// What it can do to the body.
+  EFFECT
+  /// How much a day.
+  LIMIT
+}
+
+/// One thing that the shopper reads about an ingredient, in one language.
+model IngredientFact {
+  id           String   @id @default(uuid(7))
+  ingredientId String
+  locale       String
+  kind         FactKind
+  text         String
+  /// Only for AVOID: the people, in a few words.
+  who          String?
+  /// Only for LIMIT: milligrams a day for each kilogram of body weight.
+  mgPerKg      Float?
+  /// The exact words of the source. Empty when a person wrote the text.
+  quote        String?
+  /// Empty when only the record as a whole names its sources.
+  sourceId     String?
+
+  ingredient Ingredient        @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  source     IngredientSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([ingredientId, locale])
+  @@index([sourceId])
 }
 
 /// Every name a label may use. The main name is stored here too.
@@ -112,7 +160,8 @@ model IngredientSource {
   /// The day the source was opened and read.
   accessedAt   DateTime @db.Date
 
-  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  ingredient Ingredient       @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  facts      IngredientFact[]
 
   @@unique([ingredientId, url, section])
 }
@@ -127,6 +176,15 @@ model UnknownIngredient {
   status      UnknownStatus @default(NEW)
   firstSeenAt DateTime      @default(now())
   lastSeenAt  DateTime      @updatedAt
+
+  /// True while Clara looks in the official sources. Counts only until
+  /// searchAgainAt, in case a search stops in the middle.
+  isSearching   Boolean   @default(false)
+  /// When Clara looked and found nothing.
+  searchedAt    DateTime?
+  /// Clara does not look before this moment. Empty: never again by herself,
+  /// because she found it once, and a person removed the record.
+  searchAgainAt DateTime? @default(now())
 
   @@index([status, timesSeen])
 }
@@ -228,6 +286,10 @@ enum AiPlatformKind {
 /// The jobs AI does in Clara.
 enum AiTask {
   READ_LABEL
+  /// Writes simple sentences about an ingredient from official texts.
+  FIND_FACTS
+  /// Compares each of those sentences with the words of its source.
+  CHECK_FACTS
 }
 
 model AiPlatform {
@@ -298,7 +360,7 @@ model AiRoute {
 
 /// What Clara asks the AI. The row that started last counts, and rows that were
 /// in use stay. The first one comes with the tables, an admin writes the others.
-/// Clara adds rules to it, see src/features/ai/prompts/read-label.ts.
+/// Clara adds rules to it, see src/features/ai/prompts.
 model AiPrompt {
   id          String    @id @default(uuid(7))
   task        AiTask
@@ -367,6 +429,34 @@ model PhotoReading {
   @@index([createdAt])
 }
 
+enum SearchResult {
+  FOUND
+  /// The official texts say nothing that we can use.
+  NOTHING
+  /// The model gave no answer that we can use.
+  FAILED
+}
+
+/// One search for an ingredient by one model, for the usage page. A search is two
+/// calls: write, and compare with the source. Holds no name of an ingredient.
+model FactSearch {
+  id           String       @id @default(uuid(7))
+  createdAt    DateTime     @default(now())
+  /// Names, not links: the numbers stay when a model is removed.
+  platform     String
+  modelId      String
+  /// 1 is the main model, 2 the first backup that was asked.
+  attempt      Int
+  result       SearchResult
+  ms           Int
+  inputTokens  Int?
+  outputTokens Int?
+  /// US dollars, with the price of that moment. Empty when it is not known.
+  cost         Float?
+
+  @@index([createdAt])
+}
+
 /// What an admin sets on screen. One row, or none: then the numbers in
 /// src/config/limits.ts count.
 model AppSettings {
@@ -374,10 +464,12 @@ model AppSettings {
   /// Photos a day for one shopper, and for the whole site.
   photosPerVisitor Int
   photosPerDay     Int
+  /// Unknown ingredients a day that AI writes about.
+  searchesPerDay   Int @default(50)
 }
 
 /// Counts tries, for example of the sign-up code, to stop endless guessing, and
-/// the photos of a day.
+/// the photos and searches of a day.
 model AttemptCount {
   key       String   @id
   count     Int

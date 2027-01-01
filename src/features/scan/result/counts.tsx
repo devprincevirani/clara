@@ -3,7 +3,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import type { FilteredItems } from "./filters";
 import styles from "./result.module.css";
 
-const lines = ["all", "check", "additives", "sugar", "unknown"] as const;
+const lines = ["all", "check", "warnings", "additives", "sugar", "looking", "unknown"] as const;
 
 /** The title of the page: what is on this label, in numbers. */
 export function Counts({ items }: { items: FilteredItems }) {

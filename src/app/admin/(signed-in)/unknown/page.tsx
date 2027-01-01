@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { factText } from "@/features/ingredients/facts";
 import { listRecords, loadRecord } from "@/features/ingredients/records/repository";
 import { listUnknown } from "@/features/ingredients/records/unknown";
 import { loadAllRecords } from "@/features/staff/overview";
@@ -38,7 +39,7 @@ export default async function UnknownWordsPage({ searchParams }: UnknownWordsPag
       name: record.displayName,
       names: (namesOf.get(record.slug) ?? []).filter((name) => name !== record.displayName),
       insNumber: record.insNumber,
-      explanation: record.explanation,
+      explanation: factText(record, "WHAT") ?? "",
       allergens: record.allergens.map((group) => groups(group)),
       isChecked: record.status === "VERIFIED",
       tile: <TileFront record={record} withAllergens />,

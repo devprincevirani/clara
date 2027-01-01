@@ -41,7 +41,7 @@ const minutes = 24 * 60;
  * with a secret and the day, so nobody can read it or follow it to another day.
  */
 function keyFor(
-  what: "photo" | "list",
+  what: "photo" | "list" | "search",
   day: string,
   who: "site" | { secret: string; value: string },
 ) {
@@ -103,11 +103,27 @@ export function countList(
   return countAttempt(db, key, { max: limits.listsPerAddress, minutes });
 }
 
+/** Counts one search that a list wants to start. False: enough for today from this address. */
+export function countSearchOf(db: Database, secret: string, address: string, now = new Date()) {
+  const key = keyFor("search", dayOf(now), { secret, value: address });
+  return countAttempt(db, key, { max: limits.searches.perAddress, minutes });
+}
+
+/** Counts one search that is about to ask the AI. False: the day is full. */
+export async function countSearch(db: Database, now = new Date()) {
+  const saved = await db.appSettings.findUnique({
+    where: { id: settingsId },
+    select: { searchesPerDay: true },
+  });
+  const max = saved?.searchesPerDay ?? limits.searches.perDay;
+  return countAttempt(db, keyFor("search", dayOf(now), "site"), { max, minutes });
+}
+
 /** Deletes the counts of days that are over. */
 export async function forgetOldCounts(db: Database, now = new Date()) {
   await db.attemptCount.deleteMany({
     where: {
-      OR: [{ key: { startsWith: "photo:" } }, { key: { startsWith: "list:" } }],
+      OR: ["photo:", "list:", "search:"].map((what) => ({ key: { startsWith: what } })),
       startedAt: { lt: new Date(now.getTime() - minutes * 60_000) },
     },
   });

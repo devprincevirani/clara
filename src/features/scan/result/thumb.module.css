@@ -16,6 +16,25 @@
   color: var(--color-tag-ink);
   font-size: 1.25rem;
 }
+/* Looks around, while Clara looks in the official sources. */
+.looking {
+  width: 45%;
+  height: 45%;
+  max-width: 2rem;
+  animation: looks-around 1.8s ease-in-out infinite;
+}
+@keyframes looks-around {
+  0%,
+  100% {
+    transform: translate(-12%, 8%);
+  }
+  33% {
+    transform: translate(10%, -12%);
+  }
+  66% {
+    transform: translate(14%, 10%);
+  }
+}
 .look {
   background: var(--color-notice);
   color: var(--color-notice-ink);
